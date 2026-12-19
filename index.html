@@ -317,6 +317,9 @@
   .form .fh b { font-weight:600; }
   .form .fm { font-size:12px; color:var(--faint); }
   .form .fm .hl { color:var(--accent); }
+  .form.gone { opacity:.45; }
+  .form.gone .fm .hl { color:var(--sub); }
+  .form.gone .fm b { color:var(--text); font-weight:600; }
   .stats { display:flex; flex-wrap:wrap; gap:2px 14px; font-size:12px; color:var(--faint); margin:4px 0 4px; }
   .stats b { color:var(--sub); font-weight:400; font-variant-numeric:tabular-nums; }
   table { border-collapse:collapse; width:100%; font-size:12.5px; }
@@ -557,6 +560,7 @@
       <li>봉쇄 전황이나 조건부 길이 있는 해역은 지도 왼쪽 위에 <span class="k">봉쇄 전황 아이콘</span>(조건부 길만 있으면 체크 아이콘)이 있습니다. 누르면 전황과 <span class="k">격파 완료</span> 체크가 나오고, 체크한 지점을 격파한 상태로 지도에 <span class="k">✕</span> 지금 닫힌 길 · <span class="k">초록 ✓</span> 격파한 지점 · <span class="k">노랑 ↓</span> 약화된 보스가 표시되며 도달 편성과 보스 지점의 전황도 그 상태로 바뀝니다. 보스 약화는 그 지점을 S승 이상으로 격파해야 합니다.</li>
       <li class="lg">지점 상세 '도달 편성' 경로의 지점 아이콘: <span id="aboutIcons"></span></li>
       <li>'도달 편성' 경로의 <span class="k">X 50%</span>는 X 지점에서 다음 지점으로 갈 확률입니다.</li>
+      <li>적 편성에 <span class="k">특수</span>가 있는 지점은 S승으로 격파하기 전에는 특수 편성만, 격파한 뒤에는 평소 편성만 나옵니다. 격파 완료 체크에 따라 지금 안 나오는 쪽이 흐려집니다.</li>
       <li>드롭 묶음 이름 <span class="k">일반·고급·희귀·보스 노드 한정</span>은 게임의 해역 드롭 묶음 이름이고, <span class="k">특수 노드 한정</span>은 그 지점에서만 나오는 함선입니다. 함선 그림 왼쪽 위 글자는 함종 약칭입니다.</li>
     </ul>
 
@@ -971,12 +975,36 @@ function renderMarks(){
   box.innerHTML = h;
 }
 // 격파 상태가 바뀌거나 자료가 도착하면: 표시등·지도 표시·열린 지점 상세를 다시 그린다
+// 적 편성 목록. '특수'(map_node formation_sp, 650.2 에는 8-3 K 하나)가 있는 지점은 S승 격파 전에는 특수 편성만,
+// 격파 후에는 평소 편성만 나온다(사용자 확인 12-20, 클라이언트 lua 는 formation_sp 를 읽지 않음 = 서버가 정함).
+// 봉쇄 전황 창의 격파 완료 체크를 따르고, 지금 안 나오는 쪽은 흐리게 아래로 둔다.
+function formsHTML(n){
+  const gone = !!(cur && doneOf(cur.title).has(n.letter));
+  const nEv = n.formations.filter(f => f.group === '전리품 이벤트').length, nSp = n.formations.filter(f => f.group === '특수').length;
+  const off = f => nSp > 0 && (f.group === '특수' ? gone : f.group === '기본' ? !gone : false);
+  const list = [...n.formations].sort((a, b) => off(a) - off(b));
+  const L = esc(n.letter);
+  // 출현 비중: 특수가 있는 지점은 지금 나오는 쪽 안에서만 가중치로 나눈다(격파 전 = 특수 100%, 격파 후 = 평소 3가지가 나눔)
+  const wsum = nSp ? n.formations.filter(f => !off(f) && f.group !== '전리품 이벤트').reduce((a, f) => a + (f.weight || 0), 0) : 0;
+  const pctOf = f => !nSp ? f.pct : off(f) || f.group === '전리품 이벤트' || !wsum ? null : Math.round(100 * (f.weight || 0) / wsum);
+  const head = nSp ? (gone ? `${n.formations.length - nEv - nSp}가지 · ${L} 격파 후` : `특수 ${nSp} · ${L} S승 격파 전`) : `${n.formations.length - nEv}가지`;
+  return fold('적 편성', `${head}${nEv ? ` · 이벤트 ${nEv}` : ''}`, list.map(f => f.missing ? `<div class="form faint">편성 ${f.id} 자료 없음</div>` : `
+      <div class="form${off(f) ? ' gone' : ''}">
+        <div class="fh"><b>${nm(f.title)}</b></div>
+        <div class="fm">${[nm(f.lineup, false), off(f) ? `<b>안 나옴</b>` : pctOf(f) != null ? `출현 비중 <span class="num">${pctOf(f)}%</span>` : '', f.group === '특수' ? (gone ? `특수 · ${L} 격파 전에만` : `<span class="hl">특수 · ${L} S승 격파 전</span>`) : nSp && f.group === '기본' ? `평소 · ${L} 격파 후` : f.group !== '기본' ? `<span class="hl">${esc(f.group)}</span>` : ''].filter(Boolean).join(' · ')}</div>
+        <div class="stats"><span>구성 <b>${esc(f.summary)}</b></span><span>색적 합 <b>${f.radar_total}</b> (장비 제외 ${f.radar})</span><span>대공 합 <b>${f.aa}</b></span><span>탑재 합 <b>${f.planes}</b></span><span>최저 속력 <b>${f.min_speed}</b></span></div>
+        <table><tr><th>함선</th><th>함종</th><th class="n">Lv</th><th class="n">속력</th><th class="n">색적</th><th class="n">대공</th></tr>
+        ${f.ships.map((s, k) => `<tr><td class="sh">${thumb(fpic(f.id, k), s.type)}<div>${nm(s.name)}<div class="eq">${s.equip.map(e => nm(e, false)).join(' · ')}${s.slots.some(x => x) ? ` · 탑재 ${s.slots.join('/')}` : ''}</div></div></td><td class="t">${esc(s.type)}</td><td class="n">${s.lv}</td><td class="n">${s.speed}</td><td class="n">${s.radar}${s.radar_eq ? `+${s.radar_eq}` : ''}</td><td class="n">${s.aa}</td></tr>`).join('')}
+        </table></div>`).join(''));
+}
 function refreshState(){
   renderBlk(); renderMarks();
   if (curNode != null && $('nroute')) {
     const n = cur.nodes[curNode];
     $('nroute').innerHTML = routeBlock(n);
     if ($('nsit')) $('nsit').outerHTML = sitHTML(n);
+    const fe = $('nforms');
+    if (fe && n.formations.some(f => f.group === '특수')) { const op = fe.querySelector('details') && fe.querySelector('details').open; fe.innerHTML = formsHTML(n); if (op) fe.querySelector('details').open = true; }
   }
 }
 // 아이콘·창 안의 누름은 지도 누름(지점 고르기·닫기)으로 번지지 않게 한다
@@ -1322,17 +1350,7 @@ function showNode(i){
   if (n.spoils) kv.push(row('전리품 가중치', `<span class="num">${n.spoils}</span>`));
   if (kv.length) h += `<dl class="dl">${kv.join('')}</dl>`;
 
-  if (n.formations.length) {
-    const nEv = n.formations.filter(f => f.group === '전리품 이벤트').length;
-    h += fold('적 편성', `${n.formations.length - nEv}가지${nEv ? ` · 이벤트 ${nEv}` : ''}`, n.formations.map(f => f.missing ? `<div class="form faint">편성 ${f.id} 자료 없음</div>` : `
-      <div class="form">
-        <div class="fh"><b>${nm(f.title)}</b></div>
-        <div class="fm">${[nm(f.lineup, false), f.pct != null ? `출현 비중 <span class="num">${f.pct}%</span>` : '', f.group !== '기본' ? `<span class="hl">${esc(f.group)}</span>` : ''].filter(Boolean).join(' · ')}</div>
-        <div class="stats"><span>구성 <b>${esc(f.summary)}</b></span><span>색적 합 <b>${f.radar_total}</b> (장비 제외 ${f.radar})</span><span>대공 합 <b>${f.aa}</b></span><span>탑재 합 <b>${f.planes}</b></span><span>최저 속력 <b>${f.min_speed}</b></span></div>
-        <table><tr><th>함선</th><th>함종</th><th class="n">Lv</th><th class="n">속력</th><th class="n">색적</th><th class="n">대공</th></tr>
-        ${f.ships.map((s, k) => `<tr><td class="sh">${thumb(fpic(f.id, k), s.type)}<div>${nm(s.name)}<div class="eq">${s.equip.map(e => nm(e, false)).join(' · ')}${s.slots.some(x => x) ? ` · 탑재 ${s.slots.join('/')}` : ''}</div></div></td><td class="t">${esc(s.type)}</td><td class="n">${s.lv}</td><td class="n">${s.speed}</td><td class="n">${s.radar}${s.radar_eq ? `+${s.radar_eq}` : ''}</td><td class="n">${s.aa}</td></tr>`).join('')}
-        </table></div>`).join(''));
-  }
+  if (n.formations.length) h += `<div id="nforms">${formsHTML(n)}</div>`;
   if (n.branches.length) {
     const single = n.branches.length === 1 && n.branches[0].default && !n.branches[0].rules.length;
     const li = n.branches.map(b => {
