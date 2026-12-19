@@ -547,9 +547,10 @@
     <h3>계산의 가정과 한계</h3>
     <ul class="ab">
       <li>진로 규칙(게임 코드로 확인): 다음 지점이 여럿이면 지점 번호 순으로 조건을 따져, 조건을 채운 첫 갈래로 갑니다. 채운 갈래가 없으면 가중치 비율에 따라 무작위로 고릅니다.</li>
+      <li>여러 갈래의 조건을 함께 채우면 <span class="k">알파벳 순서</span>로 앞선 지점으로 갑니다(지점 번호 순과 모든 해역에서 같음).</li>
       <li>도달 편성은 그 지점까지 가는 편성을 계산한 것입니다. 조건부 길은 봉쇄 전황 아이콘의 격파 완료 체크로 고른 상태를 따릅니다(처음 = 아무것도 격파하지 않음).</li>
       <li>격파하면 열리거나 닫히는 길, 보스 약화 조건은 출격이 끝나도 남는 해역 진행 기록으로 판정됩니다(게임 코드로 확인). 한 출격 안에서 같은 지점을 다시 지나는 길은 계산하지 않습니다.</li>
-      <li>확정 편성이 여럿이면 그 지점까지 거치는 전투가 적은 순서로 보입니다.</li>
+      <li>확정 조건이 여럿이면 그 지점까지 거치는 전투가 적은 순서로 보입니다.</li>
       <li>속력·레벨·색적·행운 조건은 함종과 따로 맞출 수 있다고 보고 계산했습니다. 함종에 따라 실제로는 맞출 수 없는 조합이 있을 수 있습니다.</li>
       <li>실제 진로 판정은 서버가 할 수 있어, 서버 규칙이 게임 클라이언트와 같다고 보고 계산했습니다. 화면과 다를 수 있습니다.</li>
       <li>드롭 등급별 확률은 서버에서 정해져 공개되지 않습니다. 연료·탄약 소모량도 게임 자료에서 확인하지 못했습니다.</li>
@@ -1026,7 +1027,6 @@ function routeHTML(p, forkMap){
 function fleetHTML(f){
   if (!f) return '';
   let h = '';
-  if (f.examples && f.examples.length) h += `<div class="fx">편성 예: ${f.examples.slice(0, 3).map(esc).join(' / ')}</div>`;
   if (f.need && f.need.length) h += `<div class="small">필요: ${f.need.map(esc).join(' · ')}</div>`;
   if (f.avoid && f.avoid.length) h += `<div class="small">피할 것: ${f.avoid.map(x => esc(x.replace(/ 아님$/, ''))).join(' · ')}</div>`;
   return h;
@@ -1041,12 +1041,14 @@ function routeBlock(n){
   const sure = e.guaranteed || [], B = e.best;
   let h = head;
   if (e.always) return h + `<div class="bg"><p class="bh">조건 없음</p>${routeHTML(sure[0].paths[0], null)}</div>`;
-  const sureCard = (g, k) => `<div class="bg"><p class="bh">확정 편성${sure.length > 1 ? ` <span class="num">${k + 1}</span>` : ''}</p>${fleetHTML(g.fleet)}${routeHTML((g.paths && g.paths[0]) || g, null)}${whyHTML(g.paths && g.paths[0] && g.paths[0].why)}${(g.notes || []).map(x => `<div class="small">${esc(x)}</div>`).join('')}</div>`;
+  // 제목: 필요·피할 것이 있으면 '이 조건이면 확정'(여럿이면 번호), 없으면 '조건 없음' — 편성 예는 12-20 에 뺌
+  const hasCond = g => g.fleet && ((g.fleet.need || []).length || (g.fleet.avoid || []).length);
+  const sureCard = (g, k) => `<div class="bg"><p class="bh">${hasCond(g) ? `이 조건이면 확정${sure.length > 1 ? ` <span class="num">${k + 1}</span>` : ''}` : '조건 없음'}</p>${fleetHTML(g.fleet)}${routeHTML((g.paths && g.paths[0]) || g, null)}${whyHTML(g.paths && g.paths[0] && g.paths[0].why)}${(g.notes || []).map(x => `<div class="small">${esc(x)}</div>`).join('')}</div>`;
   if (sure.length) h += sure.map(sureCard).join('');
   // 확정 편성이 모두 5번째 전투에서야 보스에 닿으면, 확률은 갈려도 더 짧은 최적 조합을 함께 보인다
   if (B && (!sure.length || sure.every(g => g.state === '빨강'))) {
     const fm = new Map((B.forks || []).map(f => [f.node, f]));
-    h += `<div class="bg"><p class="bh">${sure.length ? '더 짧은 길(확정 아님)' : '확정 편성 없음'} · 최적 조합 — 도달 <span class="num">${pc(B.prob)}</span>%</p>` + fleetHTML(B.fleet) +
+    h += `<div class="bg"><p class="bh">${sure.length ? '더 짧은 길(확정 아님)' : '확정되는 조건 없음'} · 최적 조합 — 도달 <span class="num">${pc(B.prob)}</span>%</p>` + fleetHTML(B.fleet) +
       (B.paths || []).map(p => `<div class="leg"><div class="small">${p.boss === false ? '못 감' : '도달'} · 이 길 <span class="num">${pc(p.prob)}</span>%</div>${routeHTML(p, fm)}</div>`).join('');
     if ((B.forks || []).length) h += `<div class="small" style="margin-top:4px">갈림 지점</div><ul class="forks">${B.forks.map(f => `<li>${nodeBtn(f.node)}: ${f.options.map(o => `${esc(o.to)}로 <span class="num">${pc(o.prob)}%</span>${o.reaches_boss ? '' : '(못 감)'}`).join(' · ')}</li>`).join('')}</ul>`;
     h += '</div>';
