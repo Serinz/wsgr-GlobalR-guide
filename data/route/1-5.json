@@ -1,0 +1,1 @@
+{"g":[],"w":[],"e":[],"s":{"":{"A":{"always":1,"guaranteed":[{"state":"정상","fleet":null,"paths":[{"steps":[{"node":"출발","kind":"출발"},{"node":"A","kind":"보스전"}],"why":[{"node":"출발","to":"A","prob":1.0,"why":"외길"}]}]}]}}}}
