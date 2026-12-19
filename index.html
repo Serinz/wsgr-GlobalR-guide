@@ -305,16 +305,16 @@
   /* 함선 그림 바둑판(드롭). 띠 그림(363×88)을 정사각 칸에 cover로 채워 얼굴 쪽만 보인다. */
   ul.sg { list-style:none; margin:0; padding:0; display:grid; grid-template-columns:repeat(auto-fill,minmax(90px,1fr)); gap:10px 8px; }
   ul.sg li { min-width:0; }
-  .tile { display:block; width:100%; padding:0; border:0; background:none; text-align:left; cursor:pointer; color:inherit; -webkit-tap-highlight-color:transparent; }
-  .tile:focus-visible { outline:1px solid var(--text); outline-offset:2px; }
+  .tile { display:block; width:100%; padding:0; border:0; background:none; text-align:left; color:inherit; }
   .pic { position:relative; display:block; aspect-ratio:1; overflow:hidden; background:#0a1018; border:1px solid var(--line); border-radius:2px; }
   .pic img { position:absolute; inset:0; width:100%; height:100%; object-fit:cover; object-position:47% 50%; display:block; }
   .pic .ph0 { position:absolute; inset:0; display:flex; align-items:center; justify-content:center; color:var(--faint); font-size:12px; }
   .pic .ty { position:absolute; left:0; top:0; padding:1px 4px; font-size:10.5px; line-height:14px; letter-spacing:.02em; color:var(--text); background:rgba(8,13,20,.78); border-bottom-right-radius:2px; font-variant-numeric:tabular-nums; }
   .tile .tn { display:block; margin-top:4px; font-size:12px; line-height:1.35; white-space:normal; word-break:keep-all; overflow-wrap:anywhere; }
-  .tile .tz { display:none; font-size:11px; line-height:1.35; color:var(--faint); white-space:normal; word-break:keep-all; overflow-wrap:anywhere; }
-  .tile.z .tz { display:block; }
-  .tile.z .pic { border-color:var(--line2); }
+  .tile .eg { display:none; }
+  .tile.egg.on .eg { display:inline; }
+  .tile.egg { -webkit-tap-highlight-color:transparent; }
+  .tile .tz { display:block; font-size:11px; line-height:1.35; color:var(--faint); white-space:normal; word-break:keep-all; overflow-wrap:anywhere; }
   @media (max-width: 520px) { ul.sg { grid-template-columns:repeat(auto-fill,minmax(72px,1fr)); } }
   /* 적 편성 표의 작은 그림(얼굴 쪽 자름) */
   td.sh { display:flex; gap:8px; align-items:flex-start; }
@@ -500,7 +500,7 @@
 
     <h3>자료 기준</h3>
     <p>게임 클라이언트 <span id="ver" class="num">0.0.650.2</span> 자료에서 읽었습니다.</p>
-    <p>함선 이름과 함종 약칭은 WSGirlobalR 한글 패치 표기를 따릅니다. 드롭 함선 칸을 누르면 보이는 원어명은 한글 패치 도감의 국적어 명칭입니다.</p>
+    <p>함선 이름과 함종 약칭은 WSGirlobalR 한글 패치 표기를 따릅니다. 드롭 함선 이름 아래 작은 글씨는 한글 패치 도감의 국적어 명칭입니다.</p>
 
     <h3>보는 법</h3>
     <ul class="ab">
@@ -753,16 +753,17 @@ function shipGrid(ships){
   return `<ul class="sg">${ships.map(s => {
     const ko = s.ko || s.zh, src = ICONS.ship[s.cid] || '';
     const ty = (ICONS.stype || {})[s.cid] || '';
-    const nat = (ICONS.native || {})[s.cid] || s.zh;   // 누르면 보이는 원어명: 패치 도감의 국적어 명칭(없으면 중문)   // 함종 약칭(패치 용어: lang_extra 우선, 없으면 게임 한국어 language)
-    return `<li><button type="button" class="tile" title="${esc(nat)}" aria-label="${esc(ko)}${nat && nat !== ko ? ' (' + esc(nat) + ')' : ''}">` +
+    const nat = (ICONS.native || {})[s.cid] || s.zh;   // 늘 보이는 원어명: 패치 도감의 국적어 명칭(없으면 중문). 한글 이름과 같으면 생략
+    const egg = EGG[s.cid];   // 숨은 반응: 누르면 원어명 뒤에 붙는 글(사용자 요청 12-19, 퀸시만)
+    return `<li><div class="tile${egg ? ' egg' : ''}">` +
       `<span class="pic"><span class="ph0">${esc([...ko][0] || '?')}</span>${imgTag(src, 88, 88)}${ty ? `<span class="ty">${esc(ty)}</span>` : ''}</span>` +
-      `<span class="tn">${esc(ko)}${s.ko ? '' : '<span class="nok">번역 없음</span>'}</span><span class="tz">${esc(nat)}</span></button></li>`;
+      `<span class="tn">${esc(ko)}${s.ko ? '' : '<span class="nok">번역 없음</span>'}</span>${nat && nat !== ko ? `<span class="tz" lang="und">${esc(nat)}${egg ? `<span class="eg"> ${esc(egg)}</span>` : ''}</span>` : ''}</div></li>`;
   }).join('')}</ul>`;
 }
+const EGG = { '10004012': '0v0' };   // 퀸시
+document.addEventListener('click', e => { const t = e.target.closest('.tile.egg'); if (t) t.classList.toggle('on'); });
 // 묶음별 소제목 + 바둑판. 희귀 묶음 소제목만 강조색
 const groupGrids = gs => gs.map(g => `<div class="grp${g.group === 3 ? ' rare' : ''}">${esc(DROP_GROUP[g.group] || g.group)} · ${g.ships.length}척</div>${shipGrid(g.ships)}`).join('');
-// 칸을 누르면 원문(중문) 이름을 펼친다
-document.addEventListener('click', e => { const t = e.target.closest('.tile'); if (t) t.classList.toggle('z'); });
 
 /* ---- 목록 ---- */
 let IDX = null, pickCh = null;
