@@ -158,6 +158,8 @@
   @media (pointer: coarse) { .gb { height:38px; } }
   #marks { position:absolute; inset:0; pointer-events:none; }
   .mk { position:absolute; transform:translate(-50%,-50%); width:max(13px, 1.6%); aspect-ratio:1; display:flex; }
+  #marks svg.dim { position:absolute; inset:0; width:100%; height:100%; }
+  #marks svg.dim polyline { fill:none; stroke:#1f3648; stroke-width:20; stroke-linecap:round; stroke-linejoin:round; opacity:.8; }
   .mk.mx { width:max(16px, 2.6%); }   /* 지도 크기에 비례(노드 그림 0.7배 ≈ 지도 폭의 5%) */
   .mk svg { width:100%; height:100%; }
   .mk.mx svg { stroke:#e06c5c; stroke-width:2.6; stroke-linecap:round; fill:none; filter:drop-shadow(0 0 1.5px #000); }
@@ -165,6 +167,13 @@
   .mk.ok svg path { stroke:#0b1118; stroke-width:1.8; fill:none; stroke-linecap:round; stroke-linejoin:round; }
   .mk.wk svg circle { fill:#cdb36a; stroke:#0b1118; stroke-width:1.2; }
   .mk.wk svg path { stroke:#0b1118; stroke-width:1.8; fill:none; stroke-linecap:round; stroke-linejoin:round; }
+  /* 주둔(12-20): 격파(초록 ✓)와 구분되게 파랑 깃발 */
+  .mk.gr { width:max(20px, 3.4%); aspect-ratio:52/59; transform:translate(-25%,-25%); }
+  .mk.gr img { width:100%; height:100%; filter:drop-shadow(0 0 1px #000); }
+  .gb.gg img { width:17px; height:19px; opacity:.4; }
+  .gb.gg.on img { opacity:1; }
+  .gb.gg.on { color:var(--text); border-color:#c9ced6; }
+  .k img.gi { width:13px; height:15px; vertical-align:-2px; }
   /* 지점 도달 편성(지점 상세 맨 위, #nroute) */
   .boss { padding-bottom:4px; }
   .boss .sect { margin-top:0; }
@@ -557,22 +566,23 @@
       <li>지점을 누르면 갈라지는 길의 조건이 뜨고, 돋보기를 누르면 그 지점의 전체 정보가 열립니다.</li>
       <li>지도의 지점 그림: <span class="k">빨간 점</span> 전투(공습 포함) · <span class="k">파란 점</span> 회피점(전투 없이 넘어가는 지점) · <span class="k">초록</span> 자원 획득 · <span class="k">보라</span> 자원 손실 · <span class="k">해골</span> 보스 · <span class="k">파란 점선 고리</span> 출발.</li>
       <li>지도의 <span class="k">주황 점선</span>은 조건부 길입니다(어떤 지점을 격파한 뒤 열리거나 닫히는 길).</li>
-      <li>봉쇄 전황이나 조건부 길이 있는 해역은 지도 왼쪽 위에 <span class="k">봉쇄 전황 아이콘</span>(조건부 길만 있으면 체크 아이콘)이 있습니다. 누르면 전황과 <span class="k">격파 완료</span> 체크가 나오고, 체크한 지점을 격파한 상태로 지도에 <span class="k">✕</span> 지금 닫힌 길 · <span class="k">초록 ✓</span> 격파한 지점 · <span class="k">노랑 ↓</span> 약화된 보스가 표시되며 도달 편성과 보스 지점의 전황도 그 상태로 바뀝니다. 보스 약화는 그 지점을 S승 이상으로 격파해야 합니다.</li>
+      <li>봉쇄 전황이나 조건부 길이 있는 해역은 지도 왼쪽 위에 <span class="k">봉쇄 전황 아이콘</span>(조건부 길만 있으면 체크 아이콘)이 있습니다. 누르면 전황과 <span class="k">격파 완료</span> 체크가 나오고, 체크한 지점을 격파한 상태로 지도에 <span class="k">✕</span> 지금 닫힌 길(흐리게) · <span class="k">초록 ✓</span> 격파한 지점 · <span class="k">노랑 ↓</span> 약화된 보스가 표시되며 도달 편성과 보스 지점의 전황도 그 상태로 바뀝니다. 보스 약화는 그 지점을 S승 이상으로 격파해야 합니다. 10-1은 같은 창의 <span class="k">주둔</span> 체크로 주둔한 지점(<span class="k"><img class="gi" src="img/ui/pve_node_guard_galo.png" alt=""> 주둔 표지</span>)에 따라 닫히는 길을 보입니다.</li>
+      <li>'도달 편성' 표지: <span class="k">이 조건이면 확정</span> 그 조건이면 반드시 도착 · <span class="k">조건 없음</span> 어떤 편성이든 도착 · <span class="k">확정되는 조건 없음 · 최적 조합</span> 도착 확률이 가장 높은 조합. <span class="k">필요</span>는 채워야 할 조건, <span class="k">피할 것</span>은 채우면 안 되는 조건이고, 앞의 작은 글자는 그 조건을 따지는 지점입니다.</li>
       <li class="lg">지점 상세 '도달 편성' 경로의 지점 아이콘: <span id="aboutIcons"></span></li>
       <li>'도달 편성' 경로의 <span class="k">X 50%</span>는 X 지점에서 다음 지점으로 갈 확률입니다.</li>
+      <li>적 편성의 <span class="k">출현 비중</span>은 그 지점 평소 편성의 가중치 비율입니다(전리품 이벤트 편성은 넣지 않음).</li>
+      <li>해역 목록의 <span class="k">작은 점</span>과 지점의 <span class="k">전리품 이벤트</span> 표지: 전리품 이벤트 기간에 그 지점 적 편성이 '심해 전리품 수송대'로 바뀝니다.</li>
       <li>적 편성에 <span class="k">특수</span>가 있는 지점은 S승으로 격파하기 전에는 특수 편성만, 격파한 뒤에는 평소 편성만 나옵니다. 격파 완료 체크에 따라 지금 안 나오는 쪽이 흐려집니다.</li>
       <li>드롭 묶음 이름 <span class="k">일반·고급·희귀·보스 노드 한정</span>은 게임의 해역 드롭 묶음 이름이고, <span class="k">특수 노드 한정</span>은 그 지점에서만 나오는 함선입니다. 함선 그림 왼쪽 위 글자는 함종 약칭입니다.</li>
     </ul>
 
     <h3>계산의 가정과 한계</h3>
     <ul class="ab">
-      <li>진로 규칙(게임 코드로 확인): 다음 지점이 여럿이면 지점 번호 순으로 조건을 따져, 조건을 채운 첫 갈래로 갑니다. 채운 갈래가 없으면 가중치 비율에 따라 무작위로 고릅니다.</li>
-      <li>여러 갈래의 조건을 함께 채우면 <span class="k">알파벳 순서</span>로 앞선 지점으로 갑니다(지점 번호 순과 모든 해역에서 같음).</li>
-      <li>도달 편성은 그 지점까지 가는 편성을 계산한 것입니다. 조건부 길은 봉쇄 전황 아이콘의 격파 완료 체크로 고른 상태를 따릅니다(처음 = 아무것도 격파하지 않음).</li>
+      <li>다음 지점이 여럿이면 <span class="k">알파벳 순</span>으로 조건을 따져 처음 채운 갈래로 가고, 채운 갈래가 없으면 가중치 비율로 무작위로 고릅니다(게임 코드로 확인).</li>
+      <li>도달 편성은 그 지점까지 가는 편성을 계산한 것입니다. 조건부 길은 봉쇄 전황 아이콘의 격파 완료·주둔 체크로 고른 상태를 따릅니다(처음 = 아무것도 격파·주둔하지 않음).</li>
       <li>격파하면 열리거나 닫히는 길, 보스 약화 조건은 출격이 끝나도 남는 해역 진행 기록으로 판정됩니다(게임 코드로 확인). 한 출격 안에서 같은 지점을 다시 지나는 길은 계산하지 않습니다.</li>
       <li>확정 조건이 여럿이면 그 지점까지 거치는 전투가 적은 순서로 보입니다.</li>
       <li>속력·레벨·색적·행운 조건은 함종과 따로 맞춘다고 두고 계산합니다. 그래서 함종으로는 채울 수 없는 조합(예: SS만으로 최저 속력 33 이상)도 계산에 들어갑니다.</li>
-      <li>진로 계산은 게임 클라이언트의 규칙을 따릅니다.</li>
       <li>드롭 등급별 확률과 연료·탄약 소모량은 게임 자료에 없어 싣지 않았습니다.</li>
     </ul>
 
@@ -933,6 +943,8 @@ const MK = {
   x: '<svg viewBox="0 0 16 16"><path d="M4 4l8 8M12 4l-8 8"/></svg>',
   ok: '<svg viewBox="0 0 16 16"><circle cx="8" cy="8" r="7"/><path d="M4.6 8.2l2.3 2.2 4.4-4.6"/></svg>',
   wk: '<svg viewBox="0 0 16 16"><circle cx="8" cy="8" r="7"/><path d="M8 4v7.5M4.8 8.4 8 11.6l3.2-3.2"/></svg>',
+  // 주둔: 게임 출격 지도의 주둔 표지(gotofight.lua guard_point.pve_node_guard = data/ui/pve/pve_node_guard_%d.png, 함대 번호 pve_fleet_team_%d 자리에 galo 그림을 넣음: img/ui/pve_node_guard_galo.png, 4배 크기, 안쪽 다각형 중심(25.5,33)에 폭 34px·검은 외곽선)
+  gr: '<img src="img/ui/pve_node_guard_galo.png" alt="">',
 };
 // 봉쇄 전황 아이콘: 게임 그림 data/ui/fight/buff 80005(봉쇄 전황)·80003(6·7장 약화 '아이라의 지원').
 // 근거: ship_pve_buff.json buff_icon — 봉쇄 전황 21023~21033·20015~20056 = 80005, 약화 21016 = 80003, 약화 20016~20057 = 80005.
@@ -945,34 +957,41 @@ function blkIcon(){
 }
 function renderBlk(){
   const m = cur && ROUTE[cur.title], b = $('blk'), p = $('blkp'), s = sitOf();
-  const g = m && m.g || [];
-  if (!s && !g.length) { b.hidden = true; p.hidden = true; b.setAttribute('aria-expanded', 'false'); return; }
+  const g = m && m.g || [], gr = m && m.gr || [];   // gr = 주둔 체크 지점(상태 글자 '~' + 글자)
+  if (!s && !g.length && !gr.length) { b.hidden = true; p.hidden = true; b.setAttribute('aria-expanded', 'false'); return; }
   const d = doneOf(cur.title), ic = blkIcon();
   b.innerHTML = (ic ? `<img src="${ic}" alt="">` : BLK_SVG) + '<span class="bd"></span>';
-  b.classList.toggle('has', g.some(l => d.has(l)));
-  b.setAttribute('aria-label', s ? '봉쇄 전황' : '격파 완료 표시'); b.title = b.getAttribute('aria-label');
+  b.classList.toggle('has', g.some(l => d.has(l)) || gr.some(l => d.has('~' + l)));
+  b.setAttribute('aria-label', s ? '봉쇄 전황' : gr.length && !g.length ? '주둔 표시' : '격파 완료 표시'); b.title = b.getAttribute('aria-label');
   b.hidden = false;
   if (p.hidden) return;
   const x = s && (s.weak && isWeak() ? s.weak : s.base);
   p.innerHTML = (x ? `<div class="bt">${ic ? `<img src="${ic}" alt="">` : ''}${nm(x.title, false)}</div>${sitBody(x, false)}` : '') +
-    (g.length ? `<div class="sect" style="margin:0 0 4px">격파 완료</div><div class="gcs">${g.map(l => `<button type="button" class="gb${d.has(l) ? ' on' : ''}" data-l="${esc(l)}" aria-pressed="${d.has(l)}" title="${esc(l)} 지점 격파 완료"><svg viewBox="0 0 16 16" aria-hidden="true"><circle cx="8" cy="8" r="6"/><path class="ck" d="M5 8.2l2 2 4-4.2"/></svg>${esc(l)}</button>`).join('')}</div>` : '');
+    (g.length ? `<div class="sect" style="margin:0 0 4px">격파 완료</div><div class="gcs">${g.map(l => `<button type="button" class="gb${d.has(l) ? ' on' : ''}" data-l="${esc(l)}" aria-pressed="${d.has(l)}" title="${esc(l)} 지점 격파 완료"><svg viewBox="0 0 16 16" aria-hidden="true"><circle cx="8" cy="8" r="6"/><path class="ck" d="M5 8.2l2 2 4-4.2"/></svg>${esc(l)}</button>`).join('')}</div>` : '') +
+    (gr.length ? `<div class="sect" style="margin:${g.length ? '10px' : '0'} 0 4px">주둔</div><div class="gcs">${gr.map(l => { const k = '~' + l; return `<button type="button" class="gb gg${d.has(k) ? ' on' : ''}" data-l="${esc(k)}" aria-pressed="${d.has(k)}" title="${esc(l)} 지점 주둔"><img src="img/ui/pve_node_guard_galo.png" alt="">${esc(l)}</button>`; }).join('')}</div>` : '');
 }
 function setBlk(open){ $('blkp').hidden = !open; $('blk').setAttribute('aria-expanded', String(open)); renderBlk(); }
 function renderMarks(){
   const m = cur && ROUTE[cur.title], box = $('marks');
   if (!m) { box.innerHTML = ''; return; }
   const at = l => cur.nodes.find(n => n.letter === l), d = doneOf(cur.title);
-  let h = '';
+  let h = '', dim = '';
+  const ch = cur.crop ? cur.crop.h : 720;   // 지도 그림 높이(px, 폭 1280 기준)
   for (const e of m.e || []) {
     if (!edgeClosed(e)) continue;
+    // 닫힌 길 흐리기(12-20): 경로선 그림을 따라 지도 바탕색 굵은 선을 반투명으로 덮는다(e[6], 양 끝은 지점 반지름만큼 줄임)
+    if (e[6] && e[6].length > 1) dim += `<polyline points="${e[6].map(([x, y]) => `${(x * 12.8).toFixed(1)},${(y * ch / 100).toFixed(1)}`).join(' ')}"/>`;
     const a = at(e[0]), b = at(e[1]); if (!a || !b) continue;
     const [x, y] = e[5] || [(a.px + b.px) / 2, (a.py + b.py) / 2];   // e[5] = 경로선 그림 위 자리(node_route.py)
     h += `<span class="mk mx" style="left:${x}%;top:${y}%" title="${esc(e[0])}→${esc(e[1])} 닫힘">${MK.x}</span>`;
   }
   const off = n => `left:${n.px + 1.6}%;top:${n.py + 1.6 * 1280 / (cur.crop ? cur.crop.h : 720)}%`;   // 노드 오른쪽 아래(지도 폭의 1.6%만큼)
-  for (const l of d) { const n = at(l); if (n) h += `<span class="mk ok" style="${off(n)}">${MK.ok}</span>`; }
+  for (const l of d) {
+    const g = l[0] === '~', n = at(g ? l.slice(1) : l);
+    if (n) h += `<span class="mk ${g ? 'gr' : 'ok'}" style="${off(n)}">${g ? MK.gr : MK.ok}</span>`;
+  }
   if (isWeak()) for (const n of cur.nodes.filter(n => n.boss)) h += `<span class="mk wk" style="${off(n)}">${MK.wk}</span>`;
-  box.innerHTML = h;
+  box.innerHTML = (dim ? `<svg class="dim" viewBox="0 0 1280 ${ch}" preserveAspectRatio="none">${dim}</svg>` : '') + h;
 }
 // 격파 상태가 바뀌거나 자료가 도착하면: 표시등·지도 표시·열린 지점 상세를 다시 그린다
 // 적 편성 목록. '특수'(map_node formation_sp, 650.2 에는 8-3 K 하나)가 있는 지점은 S승 격파 전에는 특수 편성만,
@@ -1088,7 +1107,7 @@ function routeBlock(n){
   const e = routeOf(n);
   if (e === undefined) return head + '<p class="faint">계산 중</p>';
   if (!e) return head + '<p class="faint">계산 결과 없음</p>';
-  if (e.never) return head + '<p class="faint">지금 격파 상태로는 갈 수 없음</p>';
+  if (e.never) return head + `<p class="faint">지금 ${stateKey().includes('~') ? '주둔' : '격파'} 상태로는 갈 수 없음</p>`;
   const sure = e.guaranteed || [], B = e.best;
   let h = head;
   if (e.always) return h + `<div class="bg"><p class="bh">조건 없음</p>${routeHTML(sure[0].paths[0], null)}</div>`;
@@ -1434,7 +1453,7 @@ $('scrim').onclick = closeLayer;
    본문은 JSON 문자열, Content-Type은 text/plain(CORS 미리 묻기를 피함). 중계가 비공개 저장소에 이슈로 만든다.
    열 때 기록을 한 단 쌓아(지점 상세·정보 판 위에 얹힘) 뒤로 가기·Esc·취소·×로 닫는다. */
 const REPORT_URL = 'https://script.google.com/macros/s/AKfycbw8Cs7SevLoHokhxTA_SeG_HWf3u8lZtfBdMRVijZXzU1EHS_qK4_LsywpC9nRGTyns/exec';
-const REPORT_TAG = 'wsgrMapGuide-report-v1', SITE_UPDATED = '2026-12-19', K_DEV = 'wsgr_map_devid', REPORT_MAX = 1000;
+const REPORT_TAG = 'wsgrMapGuide-report-v1', SITE_UPDATED = '2026-12-20', K_DEV = 'wsgr_map_devid', REPORT_MAX = 1000;
 const REPORT_ERR = {
   cooldown: '방금 보내셨습니다. 2분 뒤 다시 보내 주세요.',
   daily_limit: '오늘 접수 한도가 찼습니다. 내일 다시 보내 주세요.',
