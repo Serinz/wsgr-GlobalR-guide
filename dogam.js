@@ -1,5 +1,8 @@
 /* 함선 도감(ship.html), 요리·전시품 도감(goods.html), 내 모항(fleet.html)이 함께 쓰는 계산·저장 */
 const $ = i => document.getElementById(i);
+/* 본문 스크롤: 사이트가 아니라 main 이 스크롤한다. 처음부터 키보드(스페이스·PageDown)로도 내려가게 초점을 둔다 */
+const SC = document.querySelector('main');
+SC.tabIndex = -1; SC.focus({preventScroll:true});
 const esc = s => String(s ?? '').replace(/[&<>"]/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));
 const kz = p => p ? (p.ko || p.zh || '') : '';
 const sg = d => d ? (d > 0 ? '+' : '−') + Math.abs(+d.toFixed(2)) : '';
@@ -22,6 +25,8 @@ const val = (f, o, k) => { const s = f.stat[k]; return k in o.up ? s[0] + o.up[k
 /* ── 스킬 수치 (650.2 클라이언트 코드에서 읽은 규칙, 근거는 build_ship.py 머리글) ──
    own: 함선 자신의 스탯에 늘 들어감 / pre: 출격 전 함대에 드는 속력·색적 / bat: 전투가 시작돼야 드는 고정 수치 */
 const ATTR = [null,'hp','atk','def','torpedo','miss','air_def',null,null,'antisub','speed','radar','range','luck','hit_repair','miss_repair','crit_repair','hit'];
+/* 스킬 설명. 0레벨은 게임의 각성 전 글 */
+const skTx = (k, lv) => lv ? kz(k.lv[Math.min(lv, k.lv.length) - 1]) : kz(k.z) || '아직 각성하지 않은 스킬입니다.';
 const fxOf = (f, s) => s.sk.lv ? f.skills.find(k => k.t === s.sk.t)?.fx[s.sk.lv - 1] || {} : {};
 /* ── 모항 버프: 진열 3점, 요리 하나, 레이싱 하나, 공정국. 근거는 build_port.py 머리글 ── */
 let PORT = null;     // data/port.json

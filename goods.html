@@ -47,7 +47,7 @@ $('q').oninput = $('fk').onchange = $('fc').onchange = draw;
 function route(){
   kind = location.hash === '#desk' ? 'desk' : 'dish'; document.title = `${kind === 'desk' ? '전시품' : '요리'} · WSGirlobalR 도감`;
   document.querySelectorAll('[data-k]').forEach(a => a.classList.toggle('on', a.dataset.k === kind));
-  $('q').value = ''; fill(); draw(); scrollTo(0, 0);
+  $('q').value = ''; fill(); draw(); SC.scrollTop = 0;
 }
 loadPort().then(() => { $('ver').textContent = PORT.version; load(); route(); addEventListener('hashchange', route); addEventListener('storage', e => { if (e.key === KEY) { load(); draw(); } }); addEventListener('pageshow', e => { if (e.persisted) { load(); draw(); } }); })
   .catch(() => $('cnt').textContent = '자료를 읽지 못했습니다.');
