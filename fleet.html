@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>내 모항 · WSGirlobalR 도감</title>
-<link rel="stylesheet" href="dogam.css">
+<link rel="stylesheet" href="dogam.css?v=8a1917a3">
 </head>
 <body>
 <nav class="bar"><a href="sea.html">해역</a><a href="ship.html">함선</a><a href="equip.html">장비</a><a href="goods.html#dish">요리</a><a href="goods.html#desk">전시품</a><a href="#" class="on">내 모항</a><span class="ver num" id="ver"></span><a href="credits.html" class="cr" aria-label="크레딧" title="크레딧">ⓘ</a></nav>
@@ -25,13 +25,15 @@
   <article id="edit" hidden></article>
 </main>
 <dialog id="pick"></dialog>
-<script src="names.js"></script>
-<script src="dogam.js"></script>
+<script src="names.js?v=8a1917a3"></script>
+<script src="dogam.js?v=8a1917a3"></script>
 <script>
 let J = My.read(), EQ = new Map(), EQL = [], E = null;   // E = 편집 중인 함선 {s, f}
 const DOC = {}, form = s => DOC[s.no]?.forms.find(f => f.cid === s.cid);
 const need = nos => Promise.all([...new Set(nos)].filter(n => !DOC[n]).map(n => Names.json(`data/ship/${n}.json`).then(d => { if (d) DOC[n] = d; }).catch(() => {})));
-const save = () => My.write(J);
+const raw = () => { try { return localStorage.getItem(KEY); } catch { return null; } };
+let seen = raw();   // 이 화면이 마지막으로 읽거나 쓴 저장 내용
+const save = () => { const ok = My.write(J); seen = raw(); return ok; };
 const byNo = (s, q) => { const n = dexNo(q); return !!n && (s.no === String(n) || form(s).index === n); };
 const keys = f => [kz(f.name), f.name.zh, f.native].filter(Boolean).map(norm);
 const byId = id => J.ships.find(s => s.id === id);
@@ -359,12 +361,15 @@ function route(){
   if (key !== shown) SC.scrollTop = key ? 0 : keep;
   shown = key;
 }
-const reload = () => { J = My.read(); J.port = portFix(J.port); return need(J.ships.map(s => s.no)).then(route); };
+const reload = () => { seen = raw(); J = My.read(); J.port = portFix(J.port); return need(J.ships.map(s => s.no)).then(route); };
 Promise.all([Names.json('data/equips.json'), loadPort(), need(J.ships.map(s => s.no))]).then(([q]) => {
   J.port = portFix(J.port);
   $('ver').textContent = q.version; EQL = q.equips; EQL.forEach(e => { e.k = [kz(e.name), e.name.zh].filter(Boolean).map(norm); EQ.set(e.cid, e); });
   route(); addEventListener('hashchange', route);
-  addEventListener('storage', e => { if (e.key === KEY && !D.open) reload(); });   // 다른 탭에서 등록·편집한 것 반영
+  /* 다른 탭에서 등록·편집한 것 반영. 창을 연 채 저장하면 다른 탭의 등록을 덮어쓰므로 창부터 닫는다 */
+  const sync = () => { if (raw() !== seen) { if (D.open) D.close(); reload(); } };
+  addEventListener('storage', sync); addEventListener('focus', sync);
+  document.addEventListener('visibilitychange', () => { if (!document.hidden) sync(); });
   addEventListener('pageshow', e => { if (e.persisted) reload(); });
 }).catch(() => { $('empty').hidden = false; $('empty').textContent = '자료를 읽지 못했습니다.'; });
 </script>

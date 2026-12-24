@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>함선 · WSGirlobalR 도감</title>
-<link rel="stylesheet" href="dogam.css">
+<link rel="stylesheet" href="dogam.css?v=8a1917a3">
 </head>
 <body>
 <nav class="bar"><a href="sea.html" id="toMap">해역</a><a href="#" class="on">함선</a><a href="equip.html">장비</a><a href="goods.html#dish">요리</a><a href="goods.html#desk">전시품</a><a href="fleet.html">내 모항</a><span class="ver num" id="ver"></span><a href="credits.html" class="cr" aria-label="크레딧" title="크레딧">ⓘ</a></nav>
@@ -20,8 +20,8 @@
   </div>
   <article id="doc" hidden></article>
 </main>
-<script src="names.js"></script>
-<script src="dogam.js"></script>
+<script src="names.js?v=8a1917a3"></script>
+<script src="dogam.js?v=8a1917a3"></script>
 <script>
 const MAP = 'sea.html';
 const GROUP = {4:'보스 노드 한정', 3:'희귀', 2:'고급', 1:'일반'};
@@ -85,7 +85,7 @@ function drawDoc(){
       ${sect('소개', kz(f.desc) ? `<p class="desc txt">${esc(kz(f.desc)).replace(/\n/g, '<br>')}</p>` : '')}
     </div></div>`;
   const on = (id, fn) => { const e = $(id); if (e) e.onclick = v => { const b = v.target.closest('button'); if (b) { fn(+b.dataset.v); const y = SC.scrollTop; drawDoc(); SC.scrollTop = y; const n = $(id); n && n.querySelector(`[data-v="${b.dataset.v}"]`)?.focus({preventScroll:true}); } }; };
-  const mine = () => My.read().ships.filter(s => s.no === cur.no).length, cnt = () => $('mine').textContent = mine() ? `내 모항에 ${mine()}척` : '';
+  const cnt = mineCnt;
   cnt();
   $('reg').onclick = () => { const j = My.read(), id = j.next++; j.ships.push({id, no:cur.no, cid:f.cid, ...fresh(f)}); if (My.write(j)) { cnt(); toast(`${nm} 등록`, '편집', `fleet.html#${id}`); } };
   on('sl', v => LV = v);
@@ -95,6 +95,7 @@ function drawDoc(){
 const gain = (a, b) => { const r = !b ? [] : STAT.map(([k, n]) => [n, b.stat[k][1] - a.stat[k][1]]).concat([['속도', b.speed - a.speed]]).filter(x => x[1]); return r.length ? `<div class="gain">${r.map(([n, d]) => `<span>${n} <b class="${d < 0 ? 'dn' : ''}">${d > 0 ? '+' : '−'}${Math.abs(+d.toFixed(2))}</b></span>`).join('')}</div>` : ''; };
 const cost = e => `<div class="cost"><span>레벨 <b>${e.level}</b></span>${e.need.map(n => `<span>${esc(kz(n.name))} <b>${n.value}</b></span>`).join('')}</div>`;
 
+const mineCnt = () => { const n = My.read().ships.filter(s => s.no === cur.no).length; $('mine').textContent = n ? `내 모항에 ${n}척` : ''; };
 function route(){
   const [no, cid] = decodeURIComponent(location.hash.slice(1)).split('/');
   const s = no && IDX.ships.find(x => x.no === no);
@@ -112,6 +113,7 @@ Names.json('data/ships.json').then(j => {
   $('ft').innerHTML = opt(j.types, '함종 전체'); $('fc').innerHTML = opt(j.countries, '국적 전체');
   $('q').oninput = $('ft').onchange = $('fc').onchange = drawList;
   drawList(); route(); window.onhashchange = route;
+  addEventListener('pageshow', e => { if (e.persisted && cur && !$('doc').hidden) mineCnt(); }); addEventListener('storage', () => { if (cur && !$('doc').hidden) mineCnt(); });
 }).catch(() => { $('cnt').textContent = '자료를 읽지 못했습니다.'; });
 </script>
 </body>

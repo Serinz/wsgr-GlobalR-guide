@@ -21,6 +21,13 @@ const Names = (() => {
     return o;
   }
   /* 자료를 읽고 이름을 덮어 준다. 없는 파일은 null */
-  const json = u => Promise.all([fetch(u).then(r => r.ok ? r.json() : null), ready]).then(([d]) => put(d));
+  const again = u => fetch(u).catch(() => new Promise(r => setTimeout(r, 700)).then(() => fetch(u)));   // 끊기면 한 번 더
+  const json = u => Promise.all([again(u + '?v=8a1917a3').then(r => r.ok ? r.json() : null), ready]).then(([d]) => put(d));
   return {json, put, ready, table: () => T};
 })();
+
+/* 새 판이 올라왔는데 옛 화면이 열렸으면 한 번만 새로 읽는다 */
+fetch('ver.json', {cache:'no-store'}).then(r => r.json()).then(({v}) => {
+  if (v === '8a1917a3' || sessionStorage.getItem('wsgr.ver') === v) return;
+  sessionStorage.setItem('wsgr.ver', v); location.reload();
+}).catch(() => {});
