@@ -7,7 +7,7 @@
 <link rel="stylesheet" href="dogam.css">
 </head>
 <body>
-<nav class="bar"><a href="sea.html" id="toMap">해역</a><a href="#" class="on">함선</a><a href="goods.html#dish">요리</a><a href="goods.html#desk">전시품</a><a href="fleet.html">내 모항</a><span class="ver num" id="ver"></span><a href="credits.html" class="cr" aria-label="크레딧" title="크레딧">ⓘ</a></nav>
+<nav class="bar"><a href="sea.html" id="toMap">해역</a><a href="#" class="on">함선</a><a href="equip.html">장비</a><a href="goods.html#dish">요리</a><a href="goods.html#desk">전시품</a><a href="fleet.html">내 모항</a><span class="ver num" id="ver"></span><a href="credits.html" class="cr" aria-label="크레딧" title="크레딧">ⓘ</a></nav>
 <main>
   <div id="list">
     <div class="find">
@@ -64,7 +64,7 @@ function drawDoc(){
   document.title = nm + ' · WSGirlobalR 도감';
   const slots = Array.from({length: Math.max(f.slots, f.equip.length)}, (_, i) => {
     const e = f.equip[i], c = f.cap[i] || f.missile[i];
-    return `<li class="${e ? '' : 'no'}">${e ? `<img src="img/equip/${e.pic}.webp" alt="" loading="lazy">` : '<span class="e0"></span>'}<span>${e ? esc(kz(e)) + `<small>${bonus(e)}</small>` : '빈 칸'}</span>${c ? `<span class="cp num">탑재 ${c}</span>` : ''}</li>`;
+    return (x => e ? `<li class="s"><a class="sl" href="equip.html#${e.cid}">${x}</a></li>` : `<li class="no">${x}</li>`)(`${e ? `<img src="img/equip/${e.pic}.webp" alt="" loading="lazy">` : '<span class="e0"></span>'}<span>${e ? esc(kz(e)) + `<small>${bonus(e)}</small>` : '빈 칸'}</span>${c ? `<span class="cp num">탑재 ${c}</span>` : ''}`);
   }).join('');
   const skillLv = Math.max(0, ...f.skills.map(s => s.lv.length));
   const lv = Math.min(LV, skillLv);
