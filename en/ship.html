@@ -1,0 +1,122 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Ships · WSGirlobalR Guide</title>
+<link rel="stylesheet" href="dogam.css?v=0e7fea65">
+</head>
+<body>
+<nav class="bar"><a href="sea.html" id="toMap">Maps</a><a href="#" class="on">Ships</a><a href="equip.html">Gear</a><a href="goods.html#dish">Recipes</a><a href="goods.html#desk">Displays</a><a href="school.html">Academy</a><a href="quiz.html">Quiz</a><a href="fleet.html">Harbor</a><span class="ver num" id="ver"></span><a class="lg" href="../ship.html" lang="ko" hreflang="ko">한국어</a><a href="credits.html" class="cr" aria-label="Credits" title="Credits">ⓘ</a></nav>
+<main>
+  <div id="list">
+    <div class="find">
+      <input id="q" type="search" placeholder="Name, number or Chinese name" aria-label="Search ships" autocomplete="off">
+      <select id="ft" aria-label="Type"></select><select id="fc" aria-label="Nation"></select>
+    </div>
+    <p class="cnt" id="cnt"></p>
+    <ul class="sg" id="grid"></ul>
+    <p class="none" id="none" hidden>No matching ships.</p>
+  </div>
+  <article id="doc" hidden></article>
+</main>
+<script src="names.js?v=0e7fea65"></script>
+<script src="calc.js?v=0e7fea65"></script>
+<script src="dogam.js?v=0e7fea65"></script>
+<script>
+const MAP = 'sea.html';
+const GROUP = {4:'Boss node only', 3:'Rare', 2:'Advanced', 1:'Normal'};
+let IDX = null, cur = null, fcid = 0, LV = 0, scrollKeep = 0;
+
+function drawList(){
+  const q = $('q').value.trim(), t = $('ft').value, c = $('fc').value, hit = finder(q), nq = norm(q), n = dexNo(q), at = s => n ? s.n.indexOf(n) : -1;
+  const r = IDX.ships.filter(s => (!t || s.type === t) && (!c || s.country === c) && (at(s) >= 0 || hit(s.k)));
+  if (nq) r.sort((a, b) => (at(b) >= 0) - (at(a) >= 0) || b.k.some(x => x.startsWith(nq)) - a.k.some(x => x.startsWith(nq)));
+  $('cnt').textContent = r.length + (r.length === 1 ? ' ship' : ' ships');
+  $('none').hidden = !!r.length;
+  $('grid').innerHTML = r.map(s => `<li><a class="tile" href="#${s.no}${at(s) > 0 ? '/' + s.cids[at(s)] : ''}"><span class="pic"><img src="../img/ship/${esc(s.pic)}.webp" alt="" loading="lazy" decoding="async"><span class="ty">${esc(s.type)}</span><span class="ty na">${esc(s.country)}</span><span class="ty no">No. ${at(s) >= 0 ? n : s.n[0]}</span></span><span class="tn">${esc(s.ko)}</span>${s.nat && s.nat !== s.ko ? `<span class="tz" lang="und">${esc(s.nat)}</span>` : ''}${s.tag ? `<span class="tz">${esc(s.tag)}</span>` : ''}</a></li>`).join('');
+}
+
+
+function statHtml(f){
+  const li = (n, a, b = a, c = '') => `<div><span>${n}</span>${a === b ? '' : `<em>${esc(a)}</em><u aria-label="to">→</u>`}<b class="${a === b ? '' : c}">${esc(b)}</b></div>`;
+  return STAT.map(([k, n]) => li(n, f.stat[k][0], f.stat[k][1], f.stat[k].length > 2 ? 'c-lv' : 'c-up')).join('') + li('Speed', f.speed + ' kt') + li('Range', f.range);
+}
+function dropHtml(f){
+  let h = '';
+  for (const g of [4, 3, 2, 1]) {
+    const a = f.drops.filter(d => d.group === g);
+    if (a.length) h += `<p class="lbl${g === 3 ? ' rare' : ''}">${GROUP[g]}</p>` + mapLinks(a);
+  }
+  const n = f.drops.filter(d => d.node);
+  if (n.length) h += '<p class="lbl">Node exclusive</p>' + mapLinks(n);
+  const ac = f.access.filter(a => !(f.drops.length && a.startsWith('Obtained via Map Drop')));
+  if (ac.length) h += `<p class="acc${f.drops.length ? ' lbl' : ''}">${ac.map(esc).join(' · ')}</p>`;
+  return h;
+}
+const mapLinks = a => `<div class="maps">${a.map(d => `<a href="${MAP}#${d.map}"><b>${d.map}</b><span>${esc(kz(d.name))}${d.node ? ` · Node ${esc(d.node)}` : ''}</span></a>`).join('')}</div>`;
+
+function drawDoc(){
+  const fs = cur.forms, f = fs.find(x => x.cid === fcid) || fs[0];
+  const base = fs.find(x => x.evo && x.evo.to === f.cid), after = f.evo;
+  const nm = kz(f.name), sect = (t, b, x = '') => b ? `<section><h2>${t}${x}</h2>${b}</section>` : '';
+  const seg = (id, a, on) => `<span class="seg" id="${id}">${a.map(([v, t]) => `<button type="button" data-v="${v}" aria-pressed="${v === on}">${t}</button>`).join('')}</span>`;
+  const label = (x, i) => fs.some(y => y.evo && y.evo.to === x.cid) ? 'Retrofit' : x.evo ? 'Base' : kz(x.name);
+  document.title = nm + ' · WSGirlobalR Guide';
+  const slots = Array.from({length: Math.max(f.slots, f.equip.length)}, (_, i) => {
+    const e = f.equip[i], c = f.cap[i] || f.missile[i];
+    return (x => e ? `<li class="s"><a class="sl" href="equip.html#${e.cid}">${x}</a></li>` : `<li class="no">${x}</li>`)(`${e ? `<img src="../img/equip/${e.pic}.webp" alt="" loading="lazy">` : '<span class="e0"></span>'}<span>${e ? esc(kz(e)) + `<small>${bonus(e)}</small>` : 'Empty'}</span>${c ? `<span class="cp num">Capacity ${c}</span>` : ''}`);
+  }).join('');
+  const skillLv = Math.max(0, ...f.skills.map(s => s.lv.length));
+  const skillLo = Math.min(...f.skills.map(s => s.lo || 0)), lv = Math.min(skillLv, Math.max(skillLo, LV ?? Math.max(...f.skills.map(s => s.lo || 0))));
+  $('doc').innerHTML = `<div class="doc">
+    <div class="art"><img src="../img/shipm/${esc(f.pic)}.webp" alt="${esc(nm)}" width="218" height="585"></div>
+    <header class="hd"><h1>${esc(nm)}</h1><div>${f.native && f.native !== nm ? `<span class="nat" lang="und">${esc(f.native)}</span>` : ''}${f.name.zh && f.name.zh !== f.native ? `<span class="zh" lang="zh">${esc(f.name.zh)}</span>` : ''}</div>
+      <div class="meta"><b>${esc(f.type_full)}</b><span>${esc(f.country)}</span><span aria-label="${f.star} stars">${'★'.repeat(f.star)}</span>${kz(f.cls_no) ? `<span>${esc(kz(f.cls_no))}</span>` : ''}${kz(f.cls) && !kz(f.cls_no).includes(kz(f.cls)) ? `<span>${esc(kz(f.cls))}</span>` : ''}<span class="num">No. ${f.index}</span></div>
+      ${fs.length > 1 ? `<div class="forms">${seg('sf', fs.map((x, i) => [x.cid, label(x, i)]), f.cid)}</div>` : ''}
+      <div class="acts"><button type="button" class="btn pri" id="reg">Add to My Harbor</button><a href="fleet.html" id="mine"></a></div></header>
+    <div class="body">
+      ${sect('Stats', `<div class="st">${statHtml(f)}</div>`, `<span class="key">Initial → <span class="c-lv">Lv ${f.max_level}</span>, <span class="c-up">fully enhanced</span></span>`)}
+      ${sect('How to Obtain', base ? '' : dropHtml(f))}
+      ${base ? sect('Retrofit', cost(base.evo) + gain(base, f)) : after ? sect('Retrofit', cost(after) + gain(f, fs.find(x => x.cid === after.to))) : ''}
+      ${sect('Skills', f.skills.map(s => `<div class="skill"><b>${esc(kz(s.title))}</b><p class="txt">${esc(skTx(s, lv)).replace(/\n/g, '<br>')}</p></div>`).join(''), skillLv ? seg('sl', Array.from({length: skillLv - skillLo + 1}, (_, i) => [i + skillLo, 'Lv ' + (i + skillLo)]), lv) : '')}
+      ${sect('Equipment', `<ul class="eq">${slots}</ul>${f.cats.length ? `<p class="lbl">Can equip</p><p class="acc txt">${f.cats.map(c => esc(kz(c))).join(' · ')}</p>` : ''}`)}
+      ${sect('Resupply', `<div class="cost"><span>Fuel <b>${f.oil}</b></span><span>Ammo <b>${f.ammo}</b></span></div>`)}
+      ${sect('Skins', f.skins.length ? `<p class="acc txt">${f.skins.map(s => esc(kz(s))).join(' · ')}</p>` : '')}
+      ${sect('About', kz(f.desc) ? `<p class="desc txt">${esc(kz(f.desc)).replace(/\n/g, '<br>')}</p>` : '')}
+    </div></div>`;
+  const on = (id, fn) => { const e = $(id); if (e) e.onclick = v => { const b = v.target.closest('button'); if (b) { fn(+b.dataset.v); const y = SC.scrollTop; drawDoc(); SC.scrollTop = y; const n = $(id); n && n.querySelector(`[data-v="${b.dataset.v}"]`)?.focus({preventScroll:true}); } }; };
+  const cnt = mineCnt;
+  cnt();
+  $('reg').onclick = () => { const j = My.read(), id = j.next++; j.ships.push({id, no:cur.no, cid:f.cid, ...fresh(f)}); if (My.write(j)) { cnt(); toast(`${nm} added`, 'Edit', `fleet.html#${id}`); } };
+  on('sl', v => LV = v);
+  on('sf', v => { fcid = v; history.replaceState(history.state, '', `#${cur.no}/${v}`); });
+}
+
+const gain = (a, b) => { const r = !b ? [] : STAT.map(([k, n]) => [n, b.stat[k][1] - a.stat[k][1]]).concat([['Speed', b.speed - a.speed]]).filter(x => x[1]); return r.length ? `<div class="gain">${r.map(([n, d]) => `<span>${n} <b class="${d < 0 ? 'dn' : ''}">${d > 0 ? '+' : '−'}${Math.abs(+d.toFixed(2))}</b></span>`).join('')}</div>` : ''; };
+const cost = e => `<div class="cost"><span>Level <b>${e.level}</b></span>${e.need.map(n => `<span>${esc(kz(n.name))} <b>${n.value}</b></span>`).join('')}</div>`;
+
+const mineCnt = () => { const n = My.read().ships.filter(s => s.no === cur.no).length; $('mine').textContent = n ? `${n} in My Harbor` : ''; };
+function route(){
+  const [no, cid] = decodeURIComponent(location.hash.slice(1)).split('/');
+  const s = no && IDX.ships.find(x => x.no === no);
+  backBar(!!s);
+  if (!s) { $('doc').hidden = true; $('list').hidden = false; document.title = 'Ships · WSGirlobalR Guide'; SC.scrollTop = scrollKeep; return; }
+  if (!$('list').hidden) scrollKeep = SC.scrollTop;
+  Names.json(`data/ship/${no}.json`).then(d => {
+    if (cur !== d) LV = null; cur = d; fcid = +cid || d.forms[0].cid;
+    drawDoc(); $('list').hidden = true; $('doc').hidden = false; SC.scrollTop = 0;
+  }).catch(() => { $('doc').innerHTML = '<p class="none">Could not load the data.</p>'; $('list').hidden = true; $('doc').hidden = false; });
+}
+Names.json('data/ships.json').then(j => {
+  IDX = j; $('ver').textContent = j.version;
+  j.ships.forEach(s => { s.k = s.q.map(norm); });
+  const opt = (a, t) => `<option value="">${t}</option>` + a.map(x => `<option>${esc(x)}</option>`).join('');
+  $('ft').innerHTML = opt(j.types, 'All types'); $('fc').innerHTML = opt(j.countries, 'All nations');
+  $('q').oninput = $('ft').onchange = $('fc').onchange = drawList;
+  drawList(); route(); window.onhashchange = route;
+  addEventListener('pageshow', e => { if (e.persisted && cur && !$('doc').hidden) mineCnt(); }); addEventListener('storage', () => { if (cur && !$('doc').hidden) mineCnt(); });
+}).catch(() => { $('cnt').textContent = 'Could not load the data.'; });
+</script>
+</body>
+</html>

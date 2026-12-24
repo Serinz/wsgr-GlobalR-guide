@@ -1,0 +1,57 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Recipes · WSGirlobalR Guide</title>
+<link rel="stylesheet" href="dogam.css?v=0e7fea65">
+</head>
+<body>
+<nav class="bar"><a href="sea.html">Maps</a><a href="ship.html">Ships</a><a href="equip.html">Gear</a><a href="#dish" data-k="dish">Recipes</a><a href="#desk" data-k="desk">Displays</a><a href="school.html">Academy</a><a href="quiz.html">Quiz</a><a href="fleet.html">Harbor</a><span class="ver num" id="ver"></span><a class="lg" href="../goods.html" lang="ko" hreflang="ko">한국어</a><a href="credits.html" class="cr" aria-label="Credits" title="Credits">ⓘ</a></nav>
+<main>
+  <div class="find"><input id="q" type="search" placeholder="Name, effect or Chinese name" aria-label="Search" autocomplete="off">
+    <select id="fk" aria-label="Stats"></select><select id="fc" aria-label="Nation"></select></div>
+  <p class="cnt" id="cnt" role="status"></p>
+  <ul class="gl" id="gl"></ul>
+</main>
+<script src="names.js?v=0e7fea65"></script>
+<script src="calc.js?v=0e7fea65"></script>
+<script src="dogam.js?v=0e7fea65"></script>
+<script>
+
+let J, kind = 'dish';
+const REG = {dish:'dishes', desk:'desks'}, NAME = Object.fromEntries([...STAT, ['speed', 'Speed']]);
+const load = () => { J = My.read(); J.port = portFix(J.port); };
+function fill(){
+  const L = PORT[kind], ks = [...new Set(L.flatMap(x => Object.keys(x.st)))].sort((a, b) => Object.keys(NAME).indexOf(a) - Object.keys(NAME).indexOf(b)), cs = new Set(L.flatMap(x => x.co || []));
+  $('fk').innerHTML = '<option value="">All stats</option>' + ks.map(k => `<option value="${k}">${NAME[k]}</option>`).join('') + (L.some(x => !Object.keys(x.st).length) ? '<option value="etc">Other effects</option>' : '');
+  $('fc').innerHTML = '<option value="">All nations</option><option value="0">No nation limit</option>' + PORT.co.filter(([c]) => cs.has(c)).map(([c, n]) => `<option value="${c}">${esc(n)}</option>`).join('');
+}
+function draw(){
+  const hit = finder($('q').value), k = $('fk').value, c = $('fc').value, p = J.port;
+  const L = PORT[kind].filter(x => hit([kz(x.name), x.name.zh, kz(x.ef), kz(x.who)].map(norm)) && (!k || (k === 'etc' ? !Object.keys(x.st).length : k in x.st)) && (!c || (+c ? x.co?.includes(+c) : !x.co)));
+  $('cnt').textContent = `${L.length} items` + (p[REG[kind]].length ? ` · ${p[REG[kind]].length} added` : '');
+  $('gl').innerHTML = L.map(x => {
+    const on = p[REG[kind]].includes(x.cid), ef = kz(x.ef), ds = kz(x.desc).replace(ef, '').trim();
+    return `<li><img src="../img/goods/${x.cid}.webp" alt="" loading="lazy"><h3>${esc(kz(x.name))}${x.star ? `<small>${'★'.repeat(x.star)}</small>` : ''}</h3><div class="ef">${esc(kind === 'dish' ? `${kz(x.who)} ${ef}` : ef)}</div>${kind === 'dish' ? `<div class="gm num"><span>${x.min} min</span><span>Fuel ${x.use[0]}</span><span>Ammo ${x.use[1]}</span><span>Steel ${x.use[2]}</span><span>Aluminum ${x.use[3]}</span></div>` : ''}${ds ? `<p>${esc(ds)}</p>` : '<p></p>'}<button type="button" class="btn${on ? ' in' : ''}" data-c="${x.cid}" aria-pressed="${on}">${on ? 'Added' : 'Add to My Harbor'}</button></li>`;
+  }).join('') || '<li class="none">No matches.</li>';
+}
+$('gl').onclick = e => {
+  const b = e.target.closest('[data-c]'); if (!b) return; load();
+  const p = J.port, a = p[REG[kind]], c = +b.dataset.c, i = a.indexOf(c), nm = kz(PORT[kind].find(x => x.cid === c).name);
+  if (i < 0) a.push(c); else { a.splice(i, 1); if (kind === 'dish') { if (p.dish === c) p.dish = 0; } else p.desk = p.desk.filter(x => x !== c); }
+  if (!My.write(J)) return load();
+  draw(); $('gl').querySelector(`[data-c="${c}"]`)?.focus({preventScroll:true});
+  toast(i < 0 ? `${nm} added` : `${nm} removed`, i < 0 ? 'Use it in My Harbor' : '', 'fleet.html#port');
+};
+$('q').oninput = $('fk').onchange = $('fc').onchange = draw;
+function route(){
+  kind = location.hash === '#desk' ? 'desk' : 'dish'; document.title = `${kind === 'desk' ? 'Displays' : 'Recipes'} · WSGirlobalR Guide`;
+  document.querySelectorAll('[data-k]').forEach(a => a.classList.toggle('on', a.dataset.k === kind));
+  $('q').value = ''; fill(); draw(); SC.scrollTop = 0;
+}
+loadPort().then(() => { $('ver').textContent = PORT.version; load(); route(); addEventListener('hashchange', route); addEventListener('storage', e => { if (e.key === KEY) { load(); draw(); } }); addEventListener('pageshow', e => { if (e.persisted) { load(); draw(); } }); })
+  .catch(() => $('cnt').textContent = 'Could not load the data.');
+</script>
+</body>
+</html>

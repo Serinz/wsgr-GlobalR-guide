@@ -137,7 +137,7 @@ const cannot = (f, e) => !f.rule.bore.includes(e.bore) || !e.ships.includes(f.ru
 /* 내 모항: 이 기기(브라우저)에만 저장. port = {nick:닉네임, av:아바타 번호, desks·dishes:등록한 것, desk:진열 중(3점까지), dish:적용 중, race:[가구, 국적 0=모두], ws:{공정국 칸:단계}}, ships = [{id,no,cid,lv,up,sk:{t,lv},eq:[장비 cid 또는 0],tac:학원 전술(자리값)}], fleets = [{name, slots:[id 또는 0 ×6]}] */
 const KEY = 'wsgr.myfleet.v1';
 const My = {
-  read(){ try { const j = JSON.parse(localStorage.getItem(KEY)); if (j && Array.isArray(j.ships) && Array.isArray(j.fleets) && j.fleets.length) { j.port = {...port0(), ...j.port}; j.ships.forEach(s => s.tac ||= tacOf()); return j; } } catch {} return {next:1, port:port0(), cur:0, ships:[], fleets:[{name:'제1함대', slots:[0,0,0,0,0,0]}]}; },
+  read(){ try { const j = JSON.parse(localStorage.getItem(KEY)); if (j && Array.isArray(j.ships) && Array.isArray(j.fleets) && j.fleets.length) { j.port = {...port0(), ...j.port}; j.ships.forEach(s => s.tac ||= tacOf()); j.fleets.forEach(x => x.name = String(x.name ?? '').replace(/^(?:\uC81C(\d+)\uD568\uB300|Fleet (\d+))$/, (_, a, b) => `제${a || b}함대`)); return j; } } catch {} return {next:1, port:port0(), cur:0, ships:[], fleets:[{name:'제1함대', slots:[0,0,0,0,0,0]}]}; },
   write(j){ try { localStorage.setItem(KEY, JSON.stringify(j)); return true; } catch { toast('저장하지 못했습니다. 브라우저의 사이트 저장 공간을 확인해 주세요.'); return false; } },
 };
 /* 학원 전술(12-24). 자료는 data/school.json, 근거는 build_school.py 머리글. 저장·개조·내보내기·불러오기에서 그대로 따라다닌다.

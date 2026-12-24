@@ -1,0 +1,1 @@
+{"g":[],"w":[],"e":[],"s":{"":{"A":{"always":1,"guaranteed":[{"state":"OK","fleet":null,"paths":[{"steps":[{"node":"Start","kind":"Start"},{"node":"A","kind":"Boss battle"}],"why":[{"node":"Start","to":"A","prob":1.0,"why":"Only path"}]}]}]}}}}

@@ -1,0 +1,16 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>WSGirlobalR Guide</title>
+<style>html { background:#0d141d; color:#dbe2ea; } a { color:inherit; }</style>
+<script>
+
+const lang = (() => { try { return localStorage.getItem('wsgr.lang'); } catch (e) {} })() || (/^ko/i.test(navigator.language || 'ko') ? 'ko' : 'en');
+const dir = lang === 'en' && document.documentElement.lang === 'ko' ? 'en/' : lang === 'ko' && document.documentElement.lang === 'en' ? '../' : '';
+location.replace(location.hash.length > 1 ? 'sea.html' + location.search + location.hash : dir + 'fleet.html');
+</script>
+</head>
+<body><noscript><a href="fleet.html">Harbor</a> <a href="sea.html">Maps</a></noscript></body>
+</html>

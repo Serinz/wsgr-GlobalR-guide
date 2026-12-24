@@ -1,0 +1,50 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Credits · WSGirlobalR Guide</title>
+<link rel="stylesheet" href="dogam.css?v=0e7fea65">
+</head>
+<body>
+<nav class="bar"><a href="sea.html">Maps</a><a href="ship.html">Ships</a><a href="equip.html">Gear</a><a href="goods.html#dish">Recipes</a><a href="goods.html#desk">Displays</a><a href="school.html">Academy</a><a href="quiz.html">Quiz</a><a href="fleet.html">Harbor</a><span class="ver num" id="ver"></span><a class="lg" href="../credits.html" lang="ko" hreflang="ko">한국어</a><a href="#" class="cr on" aria-label="Credits" title="Credits">ⓘ</a></nav>
+<main class="crd">
+  <h1>WSGirlobalR Guide</h1>
+<p class="lgp"><a class="lg" href="../" lang="ko" hreflang="ko">한국어</a></p>
+  <p>An unofficial, non-profit fan guide in English to the maps, ships, equipment, recipes, display items, Academy tactics and quiz of Warship Girls R.</p>
+
+  <section><h2>Made by</h2>
+    <dl>
+      <dt>Author</dt><dd>SERINZ<span lang="zh">韩</span> @serinzKOR</dd>
+      <dt>Started</dt><dd class="num">October 11, 2026</dd>
+    </dl>
+  </section>
+
+  <section><h2>Original Game</h2>
+    <dl>
+      <dt>Game</dt><dd>Warship Girls R <span lang="zh">战舰少女R</span></dd>
+      <dt>Developer</dt><dd>Moe Fantasy</dd>
+    </dl>
+    <p>All rights to the game data, artwork and names belong to the developer. The maps were composed from in-game images.</p>
+  </section>
+
+  <section><h2>Data</h2>
+    <dl>
+      <dt>Game data</dt><dd>Chinese server client <span class="num" id="cv"></span></dd>
+      <dt>English names</dt><dd>WSGirlobalR English patch</dd>
+    </dl>
+  </section>
+
+  <section><h2>References</h2>
+    <dl>
+      <dt><a href="https://www.zjsnrwiki.com/" target="_blank" rel="noopener" lang="zh">舰R百科</a></dt><dd>Cross-checking stat formulas, detour rates and blockade conditions</dd>
+      <dt>TapTap user posts</dt><dd>Racing buff <a href="https://www.taptap.cn/moment/15207216562833111" target="_blank" rel="noopener">duration</a> and <a href="https://www.taptap.cn/moment/39064192992413165" target="_blank" rel="noopener">nation condition</a></dd>
+      <dt><a href="https://js.ntwikis.com/" target="_blank" rel="noopener" lang="zh">舰少资料库</a></dt><dd>Guide layout</dd>
+    </dl>
+  </section>
+</main>
+<script>
+fetch('data/maps.json').then(r => r.json()).then(j => { document.getElementById('cv').textContent = document.getElementById('ver').textContent = j.version; }).catch(() => {});
+</script>
+</body>
+</html>

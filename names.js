@@ -3,12 +3,13 @@
    한 번 읽은 이름표는 기기에 두고 바로 쓰며, 새것은 뒤에서 받아 다음에 열 때부터 쓴다. 만드는 곳: make_names.py */
 const Names = (() => {
   const SEC = {s:'ship', c:'class', n:'class_no', e:'equip', k:'skin', a:'skill', i:'item', d:'dish', f:'furniture', m:'map', x:'enemy', g:'formation'};
+  const EN = document.documentElement.lang === 'en';      // 영어판(make_en.py)은 자료에 박아 둔 이름만 쓴다
   const LOCAL = /^(localhost|127\.0\.0\.1)$/.test(location.hostname), KEY = 'wsgr.names.ko';
   const URL_ = LOCAL ? 'data/names.json' : 'https://raw.githubusercontent.com/Serinz/wsgr-GlobalR-patch/main/ko/names.json';
   const good = j => j && j.schema === 1 && j.lang === 'ko' && j.names ? j : null;
   let T = null;
-  if (!LOCAL) try { T = good(JSON.parse(localStorage.getItem(KEY))); } catch (e) {}
-  const net = fetch(URL_).then(r => r.ok ? r.text() : null).then(t => { const j = t && good(JSON.parse(t)); if (j && !LOCAL) try { localStorage.setItem(KEY, t); } catch (e) {} return j; }).catch(() => null);
+  if (!LOCAL && !EN) try { T = good(JSON.parse(localStorage.getItem(KEY))); } catch (e) {}
+  const net = EN ? Promise.resolve(null) : fetch(URL_).then(r => r.ok ? r.text() : null).then(t => { const j = t && good(JSON.parse(t)); if (j && !LOCAL) try { localStorage.setItem(KEY, t); } catch (e) {} return j; }).catch(() => null);
   const ready = T ? Promise.resolve() : Promise.race([net.then(j => { T = j; }), new Promise(r => setTimeout(r, 2000))]);
   const get = r => T?.names[SEC[r[0]]]?.[r.slice(1)];
   function put(o){
@@ -22,12 +23,14 @@ const Names = (() => {
   }
   /* 자료를 읽고 이름을 덮어 준다. 없는 파일은 null */
   const again = u => fetch(u).catch(() => new Promise(r => setTimeout(r, 700)).then(() => fetch(u)));   // 끊기면 한 번 더
-  const json = u => Promise.all([again(u + '?v=76f7b7a3').then(r => r.ok ? r.json() : null), ready]).then(([d]) => put(d));
+  const json = u => Promise.all([again(u + '?v=0e7fea65').then(r => r.ok ? r.json() : null), ready]).then(([d]) => put(d));
+  /* 언어 바꾸기: 보던 자리 그대로 다른 언어 화면으로 가고, 고른 언어를 기억한다 */
+  addEventListener('click', e => { const a = e.target.closest?.('a.lg'); if (!a) return; if (!a.closest('.lgp')) a.hash = location.hash; try { localStorage.setItem('wsgr.lang', a.lang); } catch (x) {} }, true);
   return {json, put, ready, table: () => T};
 })();
 
 /* 새 판이 올라왔는데 옛 화면이 열렸으면 한 번만 새로 읽는다 */
 fetch('ver.json', {cache:'no-store'}).then(r => r.json()).then(({v}) => {
-  if (v === '76f7b7a3' || sessionStorage.getItem('wsgr.ver') === v) return;
+  if (v === '0e7fea65' || sessionStorage.getItem('wsgr.ver') === v) return;
   sessionStorage.setItem('wsgr.ver', v); location.reload();
 }).catch(() => {});

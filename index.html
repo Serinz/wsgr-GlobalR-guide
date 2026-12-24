@@ -6,8 +6,10 @@
 <title>WSGirlobalR 도감</title>
 <style>html { background:#0d141d; color:#dbe2ea; } a { color:inherit; }</style>
 <script>
-/* 첫 화면은 내 모항. 해역 이름이 붙은 예전 주소(#1-1 등)는 해역 화면으로 보낸다 */
-location.replace(location.hash.length > 1 ? 'sea.html' + location.search + location.hash : 'fleet.html');
+/* 첫 화면은 내 모항. 언어는 고른 것, 없으면 브라우저 언어(한국어가 아니면 영어판, 12-24). 해역 이름이 붙은 예전 주소(#1-1 등)는 해역 화면으로 보낸다 */
+const lang = (() => { try { return localStorage.getItem('wsgr.lang'); } catch (e) {} })() || (/^ko/i.test(navigator.language || 'ko') ? 'ko' : 'en');
+const dir = lang === 'en' && document.documentElement.lang === 'ko' ? 'en/' : lang === 'ko' && document.documentElement.lang === 'en' ? '../' : '';
+location.replace(location.hash.length > 1 ? 'sea.html' + location.search + location.hash : dir + 'fleet.html');
 </script>
 </head>
 <body><noscript><a href="fleet.html">내 모항</a> <a href="sea.html">해역</a></noscript></body>

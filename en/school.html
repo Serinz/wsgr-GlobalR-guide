@@ -1,0 +1,50 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Academy · WSGirlobalR Guide</title>
+<link rel="stylesheet" href="dogam.css?v=0e7fea65">
+</head>
+<body>
+<nav class="bar"><a href="sea.html">Maps</a><a href="ship.html">Ships</a><a href="equip.html">Gear</a><a href="goods.html#dish">Recipes</a><a href="goods.html#desk">Displays</a><a href="#" class="on">Academy</a><a href="quiz.html">Quiz</a><a href="fleet.html">Harbor</a><span class="ver num" id="ver"></span><a class="lg" href="../school.html" lang="ko" hreflang="ko">한국어</a><a href="credits.html" class="cr" aria-label="Credits" title="Credits">ⓘ</a></nav>
+<main class="sch">
+  <div class="find"><input id="q" type="search" placeholder="Tactic name, effect or Chinese name" aria-label="Search tactics" autocomplete="off"><span class="seg" id="ty" role="group" aria-label="Tactic type"></span><button type="button" class="nfo" id="nf" aria-label="About the Academy">ⓘ</button></div>
+  <div id="ls"></div>
+  <p class="none" id="none" hidden>No matching tactics.</p>
+</main>
+<dialog id="pick" class="small"></dialog>
+<script src="names.js?v=0e7fea65"></script>
+<script src="calc.js?v=0e7fea65"></script>
+<script src="dogam.js?v=0e7fea65"></script>
+<script>
+
+let ty = 0;
+const D = $('pick');
+D.onclose = () => { if (history.state?.dlg) history.back(); };
+D.onclick = e => { if (e.target === D || e.target.closest('[data-x]')) D.close(); };
+addEventListener('popstate', () => { if (D.open) D.close(); });
+$('nf').onclick = () => {
+  D.innerHTML = `<div class="dh"><b>About the Academy</b><button type="button" data-x aria-label="Close">×</button></div><div class="nf">
+    <h3>Setting tactics</h3><p>From Level ${SCHOOL.open}, a ship can set one offensive, one defensive and one special tactic, three in total. A tactic must be learned to stage 1 before it can be set.</p>
+    <h3>EXP</h3><p>Stages 1, 2 and 3 need ${SCHOOL.tac[0].exp.join('/')}. No Tactics EXP is gained in Chapters 1–4 (except 2-5 and 2-6), Exercises, friend Exercises or Normal-difficulty event maps.</p>
+    <h3>Cost</h3><p>Paid in Retrofit Cores when you start learning. If you stop, progress is kept but the cost is not refunded, and you pay again to resume. A cost written as 3/5/7 is the price when starting from stage 0, 1 and 2.</p>
+    <h3>Stacking</h3><p>A tactic that affects the whole fleet applies only once, even if several ships set it.</p></div>`;
+  D.setAttribute('aria-label', 'About the Academy'); D.showModal(); history.pushState({dlg:1}, '');
+};
+const one = a => [...new Set(a)].join('/');
+function draw(){
+  const hit = finder($('q').value); let n = 0;
+  $('ls').innerHTML = SCHOOL.teach.map((t, i) => {
+    const L = SCHOOL.tac.filter(q => q.g === i && (!ty || q.t === ty) && hit([kz(q.name), q.name.zh, tacTx(q), TT[q.t]].map(norm))); n += L.length;
+    return L.length ? `<section><header><img src="../img/teacher/${t.pic}.webp" alt="" width="84" height="84"><h2>${esc(kz(t.name))}</h2>${t.buy ? `<p class="num">Spoils Shop · ${esc(kz(t.buy.item))} · ${t.buy.spoils} Spoils</p>` : '<p>Available from the start</p>'}</header><ul class="gl tk">${L.map(q => `<li><img src="../img/tac/${q.id}.webp" alt="" loading="lazy"><h3>${esc(kz(q.name))}<small>${TT[q.t]}${q.ton ? ` · ${STON[q.ton]} only` : ''}</small></h3><div class="ef num">${esc(tacTx(q))}</div><p>${esc(kz(q.by))}</p><div class="gm num" title="Cost"><img src="../img/tac/c${q.core}.webp" alt=""><span>${esc(kz(q.res))} ${one(q.cost)}</span></div></li>`).join('')}</ul></section>` : '';
+  }).join('');
+  $('none').hidden = !!n;
+}
+const seg = () => $('ty').innerHTML = ['All', ...TT.slice(1)].map((t, i) => `<button type="button" data-t="${i}" aria-pressed="${i === ty}">${t}</button>`).join('');
+$('ty').onclick = e => { const b = e.target.closest('button'); if (!b) return; ty = +b.dataset.t; seg(); draw(); SC.scrollTop = 0; $('ty').children[ty].focus({preventScroll:true}); };
+$('q').oninput = draw;
+loadSchool().then(() => { $('ver').textContent = SCHOOL.version; seg(); draw(); }).catch(() => { $('none').hidden = false; $('none').textContent = 'Could not load the data.'; });
+</script>
+</body>
+</html>

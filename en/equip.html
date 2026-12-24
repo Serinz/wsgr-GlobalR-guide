@@ -1,0 +1,69 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Equipment · WSGirlobalR Guide</title>
+<link rel="stylesheet" href="dogam.css?v=0e7fea65">
+</head>
+<body>
+<nav class="bar"><a href="sea.html">Maps</a><a href="ship.html">Ships</a><a href="#" class="on">Gear</a><a href="goods.html#dish">Recipes</a><a href="goods.html#desk">Displays</a><a href="school.html">Academy</a><a href="quiz.html">Quiz</a><a href="fleet.html">Harbor</a><span class="ver num" id="ver"></span><a class="lg" href="../equip.html" lang="ko" hreflang="ko">한국어</a><a href="credits.html" class="cr" aria-label="Credits" title="Credits">ⓘ</a></nav>
+<main>
+  <div id="list">
+    <div class="find"><input id="q" type="search" placeholder="Name, number or effect" aria-label="Search" autocomplete="off">
+      <select id="fk" aria-label="Category"></select><select id="fs" aria-label="Stats"></select><select id="ft" aria-label="Type"></select></div>
+    <p class="cnt" id="cnt" role="status"></p>
+    <ul class="el" id="el"></ul>
+    <p class="empty" id="none" hidden>No matching equipment.</p>
+  </div>
+  <article id="doc" hidden></article>
+</main>
+<script src="names.js?v=0e7fea65"></script>
+<script src="calc.js?v=0e7fea65"></script>
+<script src="dogam.js?v=0e7fea65"></script>
+<script>
+
+let EQ = [], INFO = {}, keep = 0;
+const star = n => '★'.repeat(n), catOf = e => kz(e.cat);
+function fill(){
+  const opt = (id, all, a) => $(id).innerHTML = `<option value="">${all}</option>` + a.map(([v, t]) => `<option value="${esc(v)}">${esc(t)}</option>`).join('');
+  opt('fk', 'All categories', [...new Set(EQ.map(catOf))].map(c => [c, c]));
+  opt('fs', 'All stats', ESTAT.filter(([k]) => EQ.some(e => e.st[k] > 0)));
+  const ty = new Map(EQ.flatMap(e => INFO[e.cid].ty).map(([t]) => [t, t])); opt('ft', 'All types', [...ty]);
+}
+function draw(){
+  const v = $('q').value, hit = finder(v), no = dexNo(v), k = $('fk').value, s = $('fs').value, t = $('ft').value;
+  const a = EQ.filter(e => (!k || catOf(e) === k) && (!s || e.st[s] > 0) && (!t || INFO[e.cid].ty.some(x => x[0] === t)) && (no && e.index === no || hit(e.k)));
+  if (s) a.sort((x, y) => y.st[s] - x.st[s]); if (no) a.sort((x, y) => (y.index === no) - (x.index === no));
+  $('cnt').textContent = a.length + (a.length === 1 ? ' item' : ' items'); $('none').hidden = !!a.length;
+  $('el').innerHTML = a.map(e => `<li><a href="#${e.cid}"><img src="../img/equip/${e.pic}.webp" alt="" loading="lazy" decoding="async"><span>${esc(kz(e.name))}<small>${esc(bonus(e) || catOf(e))}</small></span><em aria-label="${e.star} stars">★${e.star}</em></a></li>`).join('');
+}
+function drawDoc(e){
+  const d = INFO[e.cid], nm = kz(e.name), sect = (t, b) => b ? `<section><h2>${t}</h2>${b}</section>` : '';
+  const ship = a => a?.length ? `<ul class="tys">${a.map(s => `<li><a href="ship.html#${s.no}/${s.cid}">${esc(kz(s))}${s.evo ? '<small>Retrofit</small>' : ''}<small>${esc(s.ty)}</small></a></li>`).join('')}</ul>` : '';
+  const st = ESTAT.filter(([k]) => e.st[k]).map(([k, n]) => [n, sg(e.st[k])]); if (d.range) st.push(['Range', d.range]);
+  document.title = nm + ' · WSGirlobalR Guide';
+  $('doc').innerHTML = `<div class="ed"><div class="eh"><img src="../img/equip/${e.pic}.webp" alt="" width="96" height="96"><header class="hd"><h1>${esc(nm)}</h1>${e.name.zh && e.name.zh !== nm ? `<div><span class="zh" lang="zh">${esc(e.name.zh)}</span></div>` : ''}
+      <div class="meta"><b>${esc(catOf(e))}</b><span aria-label="${e.star} stars">${star(e.star)}</span><span class="num">No. ${e.index}</span></div></header></div>
+    <div class="body">
+      ${sect('Stats', st.length ? `<div class="st">${st.map(([n, x]) => `<div><span>${n}</span><b class="c-eq">${esc(x)}</b></div>`).join('')}</div>` : '')}
+      ${sect('Effect', kz(e.desc) ? `<p class="txt">${esc(kz(e.desc)).replace(/\n/g, '<br>')}</p>` : '')}
+      ${d.only ? sect('Exclusive to', ship(d.only)) : sect('Ship types that can equip' + (d.co ? ` <span class="key">${esc(d.co.join(', '))} only</span>` : ''), `<ul class="tys">${d.ty.map(([t, n]) => `<li${n < 2 ? ' class="p"' : ''}>${esc(t)}${n < 2 && !d.co ? '<small>some</small>' : ''}</li>`).join('')}</ul>`)}
+      ${sect('Ships that start with it', ship(d.by))}
+      ${sect('About', kz(d.tx) ? `<p class="desc txt">${esc(kz(d.tx)).replace(/\n/g, '<br>')}</p>` : '')}
+    </div></div>`;
+}
+function route(){
+  const e = EQ.find(x => x.cid === +location.hash.slice(1));
+  if (e) { if (!$('list').hidden) keep = SC.scrollTop; drawDoc(e); } else document.title = 'Equipment · WSGirlobalR Guide';
+  backBar(!!e); $('list').hidden = !!e; $('doc').hidden = !e; SC.scrollTop = e ? 0 : keep;
+}
+$('q').oninput = $('fk').onchange = $('fs').onchange = $('ft').onchange = draw;
+Promise.all([Names.json('data/equips.json'), Names.json('data/equip_docs.json')]).then(([a, b]) => {
+  EQ = a.equips; INFO = b.docs; $('ver').textContent = a.version;
+  EQ.forEach(e => e.k = [kz(e.name), e.name.zh, catOf(e), kz(e.desc)].filter(Boolean).map(norm));
+  fill(); draw(); route(); addEventListener('hashchange', route);
+}).catch(() => $('cnt').textContent = 'Could not load the data.');
+</script>
+</body>
+</html>
