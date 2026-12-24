@@ -120,12 +120,13 @@ const eqSum = (s, k) => eqOf(s).reduce((t, e) => t + (e.st[k] || 0), 0);
 function drawEdit(){
   const {s, f} = E, nm = kz(f.name), ups = UPS.filter(([k]) => room(f, k));
   document.title = `${nm} · 내 모항`;
+  const next = f.evo && DOC[s.no].forms.find(x => x.cid === f.evo.to);
   const row = (id, name, min, max, lo) => `<div class="rw" data-k="${id}"><div class="t"><label for="n_${id}">${name}</label><output></output></div><div class="c"><input type="range" min="${min}" max="${max}" aria-label="${name}"><input id="n_${id}" type="number" inputmode="numeric" min="${min}" max="${max}"><button type="button" class="btn" data-v="${min}">${lo}</button><button type="button" class="btn" data-v="${max}">최대</button></div></div>`;
   $('edit').innerHTML = `<div class="doc">
     <div class="art"><img src="img/shipm/${esc(f.pic)}.webp" alt="${esc(nm)}" width="218" height="585"></div>
     <header class="hd"><h1>${esc(nm)}</h1><div>${f.native && f.native !== nm ? `<span class="nat" lang="und">${esc(f.native)}</span>` : ''}</div>
       <div class="meta"><b>${esc(f.type_full)}</b><span>${esc(f.country)}</span><span aria-label="별 ${f.star}개">${'★'.repeat(f.star)}</span></div>
-      <div class="acts"><button type="button" class="btn" id="reset">초기화</button><button type="button" class="btn" id="del">보유 함선에서 삭제</button><a href="ship.html#${esc(s.no)}/${s.cid}">도감 보기</a></div></header>
+      <div class="acts">${next ? `<button type="button" class="btn pri" id="evo">개조</button>` : ''}<button type="button" class="btn" id="reset">초기화</button><button type="button" class="btn" id="del">보유 함선에서 삭제</button><a href="ship.html#${esc(s.no)}/${s.cid}">도감 보기</a></div></header>
     <div class="body">
       <section><h2>능력치<span class="cur"><span class="c-lv">레벨</span><span class="c-up">강화</span><span class="c-eq">장비</span><span class="c-pt">모항</span><span class="c-sk">스킬</span></span></h2><div class="st" id="st"></div></section>
       <section><h2>레벨·강화${ups.length ? '<span class="cur"><button type="button" class="btn" data-all="0">강화 모두 0</button><button type="button" class="btn" data-all="1">강화 모두 최대</button></span>' : ''}</h2><div class="ups">${row('lv', '레벨', f.min_lv, f.max_level, f.min_lv)}${ups.map(([k, n]) => row(k, n, 0, room(f, k), 0)).join('')}</div></section>
@@ -140,6 +141,12 @@ function drawEdit(){
   ub.onclick = e => { const b = e.target.closest('button'); if (b) put(b.closest('.rw').dataset.k, b.dataset.v); };
   $('edit').querySelectorAll('[data-all]').forEach(b => b.onclick = () => { ups.forEach(([k]) => s.up[k] = +b.dataset.all ? room(f, k) : 0); save(); paint(); });
   $('eq').onclick = e => { const b = e.target.closest('[data-s]'); if (b) pickEquip(+b.dataset.s); };
+  /* 개조(게임 도움말 uihelpinfo_16_2·3·5, 17_6): 레벨은 그대로(개조 레벨보다 낮으면 개조 레벨), 강화는 0, 장비는 새 기본 장비, 스킬 레벨은 유지 */
+  if (next) $('evo').onclick = () => {
+    const old = structuredClone(s), d = fresh(next), keep = next.skills.some(k => k.t === s.sk.t);
+    Object.assign(s, {cid:next.cid, lv:Math.min(next.max_level, Math.max(s.lv, f.evo.level)), up:d.up, eq:d.eq, sk:keep ? s.sk : d.sk}); save(); route(); $('reset').focus({preventScroll:true});
+    toast(`${nm} 개조 · Lv ${s.lv}`, '되돌리기', () => { const t = byId(old.id); if (t) { Object.assign(t, old); save(); route(); } });
+  };
   $('reset').onclick = () => { const old = structuredClone(s); Object.assign(s, fresh(f)); save(); drawEdit(); toast(`Lv ${s.lv}, 강화 0, 스킬 0, 기본 장비로 초기화`, '되돌리기', () => { const t = byId(old.id); if (t) { Object.assign(t, old); save(); route(); } }); };
   $('del').onclick = () => {
     const i = J.ships.indexOf(s), was = J.fleets.map(x => [...x.slots]);
