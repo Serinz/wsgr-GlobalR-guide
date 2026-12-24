@@ -25,7 +25,7 @@
 <script>
 const MAP = 'sea.html';
 const GROUP = {4:'보스 노드 한정', 3:'희귀', 2:'고급', 1:'일반'};
-let IDX = null, cur = null, fcid = 0, LV = 3, scrollKeep = 0;
+let IDX = null, cur = null, fcid = 0, LV = 0, scrollKeep = 0;
 
 function drawList(){
   const q = $('q').value.trim(), t = $('ft').value, c = $('fc').value, hit = finder(q), nq = norm(q), n = dexNo(q), at = s => n ? s.n.indexOf(n) : -1;
@@ -101,7 +101,7 @@ function route(){
   if (!s) { $('doc').hidden = true; $('list').hidden = false; document.title = '함선 · WSGirlobalR 도감'; SC.scrollTop = scrollKeep; return; }
   if (!$('list').hidden) scrollKeep = SC.scrollTop;
   Names.json(`data/ship/${no}.json`).then(d => {
-    cur = d; fcid = +cid || d.forms[0].cid;
+    if (cur !== d) LV = 0; cur = d; fcid = +cid || d.forms[0].cid;
     drawDoc(); $('list').hidden = true; $('doc').hidden = false; SC.scrollTop = 0;
   }).catch(() => { $('doc').innerHTML = '<p class="none">자료를 읽지 못했습니다.</p>'; $('list').hidden = true; $('doc').hidden = false; });
 }
