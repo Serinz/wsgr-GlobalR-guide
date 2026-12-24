@@ -368,7 +368,9 @@
   .pic { position:relative; display:block; aspect-ratio:1; overflow:hidden; background:#0a1018; border:1px solid var(--line); border-radius:2px; }
   .pic img { position:absolute; inset:0; width:100%; height:100%; object-fit:cover; object-position:47% 50%; display:block; }
   .pic .ph0 { position:absolute; inset:0; display:flex; align-items:center; justify-content:center; color:var(--faint); font-size:12px; }
-  .pic .ty { position:absolute; left:0; top:0; padding:1px 4px; font-size:10.5px; line-height:14px; letter-spacing:.02em; color:var(--text); background:rgba(8,13,20,.78); border-bottom-right-radius:2px; font-variant-numeric:tabular-nums; }
+  .pic .ty { position:absolute; left:0; bottom:0; padding:0 5px; font-size:11px; color:var(--text); background:rgba(13,20,29,.85); }   /* 함선 도감(dogam.css)과 같은 꼴 */
+  .pic .ty.na { left:auto; right:0; }
+  .pic .ty.no { top:0; bottom:auto; font-variant-numeric:tabular-nums; }
   .tile .tn { display:block; margin-top:4px; font-size:12px; line-height:1.35; white-space:normal; word-break:keep-all; overflow-wrap:anywhere; }
   .tile .eg { display:none; }
   .tile.egg.on .eg { display:inline; }
@@ -809,7 +811,7 @@ const row = (dt, dd) => `<div><dt>${dt}</dt><dd>${dd}</dd></div>`;
 /* ---- 함선 그림 ----
    data/ship_icons.json = 원본 ship_icons.json 의 ship{cid→경로}·formation{편성 id→경로 배열} 만 옮긴 사본.
    드롭 함선은 cid로, 적 함선은 지점 편성의 id(formations[].id)와 ships[] 순서로 찾는다. */
-let ICONS = { ship:{}, formation:{}, stype:{}, native:{} };
+let ICONS = { ship:{}, formation:{}, stype:{}, nation:{}, no:{}, native:{} };
 const DROP_GROUP = { 1:'일반', 2:'고급', 3:'희귀', 4:'보스 노드 한정' };
 const fpic = (fid, k) => (ICONS.formation[fid] || [])[k] || '';
 const imgTag = (src, w, h) => src ? `<img src="${esc(src)}" alt="" width="${w}" height="${h}" loading="lazy" decoding="async" onerror="this.remove()">` : '';
@@ -817,11 +819,11 @@ const thumb = (src, ph) => `<span class="thm"><span class="ph0">${esc(ph)}</span
 function shipGrid(ships){
   return `<ul class="sg">${ships.map(s => {
     const ko = s.ko || s.zh, src = ICONS.ship[s.cid] || '';
-    const ty = (ICONS.stype || {})[s.cid] || '';
+    const ty = (ICONS.stype || {})[s.cid] || '', na = (ICONS.nation || {})[s.cid] || '', no = (ICONS.no || {})[s.cid];
     const nat = (ICONS.native || {})[s.cid] || s.zh;   // 늘 보이는 원어명: 패치 도감의 국적어 명칭(없으면 중문). 한글 이름과 같으면 생략
     const egg = EGG[s.cid];   // 숨은 반응: 누르면 원어명 뒤에 붙는 글(사용자 요청 12-19, 퀸시만)
     return `<li><div class="tile${egg ? ' egg' : ''}">` +
-      `<span class="pic"><span class="ph0">${esc([...ko][0] || '?')}</span>${imgTag(src, 88, 88)}${ty ? `<span class="ty">${esc(ty)}</span>` : ''}</span>` +
+      `<span class="pic"><span class="ph0">${esc([...ko][0] || '?')}</span>${imgTag(src, 88, 88)}${ty ? `<span class="ty">${esc(ty)}</span>` : ''}${na ? `<span class="ty na">${esc(na)}</span>` : ''}${no ? `<span class="ty no">No. ${no}</span>` : ''}</span>` +
       `<span class="tn">${esc(ko)}${s.ko ? '' : '<span class="nok">번역 없음</span>'}</span>${nat && nat !== ko ? `<span class="tz" lang="und">${esc(nat)}${egg ? `<span class="eg"> ${esc(egg)}</span>` : ''}</span>` : ''}</div></li>`;
   }).join('')}</ul>`;
 }
