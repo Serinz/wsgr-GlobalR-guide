@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>내 모항 · WSGirlobalR 도감</title>
-<link rel="stylesheet" href="dogam.css?v=8a1917a3">
+<link rel="stylesheet" href="dogam.css?v=e837b44e">
 </head>
 <body>
 <nav class="bar"><a href="sea.html">해역</a><a href="ship.html">함선</a><a href="equip.html">장비</a><a href="goods.html#dish">요리</a><a href="goods.html#desk">전시품</a><a href="#" class="on">내 모항</a><span class="ver num" id="ver"></span><a href="credits.html" class="cr" aria-label="크레딧" title="크레딧">ⓘ</a></nav>
@@ -25,8 +25,9 @@
   <article id="edit" hidden></article>
 </main>
 <dialog id="pick"></dialog>
-<script src="names.js?v=8a1917a3"></script>
-<script src="dogam.js?v=8a1917a3"></script>
+<script src="names.js?v=e837b44e"></script>
+<script src="calc.js?v=e837b44e"></script>
+<script src="dogam.js?v=e837b44e"></script>
 <script>
 let J = My.read(), EQ = new Map(), EQL = [], E = null;   // E = 편집 중인 함선 {s, f}
 const DOC = {}, form = s => DOC[s.no]?.forms.find(f => f.cid === s.cid);
@@ -292,7 +293,7 @@ $('vw').onclick = e => { const b = e.target.closest('button'); if (b) location.h
 
 /* ── 내보내기·불러오기: 다른 기기나 에뮬레이터로 옮기기 ── */
 const pack = () => JSON.stringify({app:'wsgr-myfleet', v:1, saved:new Date().toISOString(),
-  ships:J.ships.map(s => ({id:s.id, name:form(s) ? kz(form(s).name) : undefined, no:s.no, cid:s.cid, lv:s.lv, up:s.up, sk:s.sk, eq:s.eq})), fleets:J.fleets.map(x => ({name:x.name, slots:x.slots})), port:J.port}, null, 1);
+  ships:J.ships.map(s => ({id:s.id, name:form(s) ? kz(form(s).name) : undefined, no:s.no, cid:s.cid, lv:s.lv, up:s.up, sk:s.sk, eq:s.eq, tac:s.tac})), fleets:J.fleets.map(x => ({name:x.name, slots:x.slots})), port:J.port}, null, 1);
 /* 받은 글을 검사해 쓸 수 있는 꼴로 고친다. 모르는 함선·장비, 범위를 벗어난 수치, 규칙에 어긋난 장착과 편성은 걸러 낸다 */
 async function unpack(text){
   let j; try { j = JSON.parse(text); } catch { throw '내 모항 파일이 아니거나 내용이 잘렸습니다.'; }
@@ -309,6 +310,7 @@ async function unpack(text){
     s.up = Object.fromEntries(UPS.map(([k]) => [k, int(x.up?.[k], 0, room(f, k))]));
     s.sk = t ? {t:t.t, lv:int(x.sk.lv, 0, t.lv.length)} : d.sk;
     s.eq = d.eq.map((_, i) => { const c = +x.eq?.[i] || 0, e = EQ.get(c); if (!c) return 0; if (e && (!cannot(f, e) || f.equip.some(q => q.cid === c))) return c; fix++; return 0; });
+    s.tac = tacOf(x.tac);
     map.set(+x.id, s.id); ships.push(s);
   }
   const at = id => ships[id - 1];
@@ -356,7 +358,7 @@ function route(){
   if (f) { if (!$('home').hidden) keep = SC.scrollTop; E = {s, f}; drawEdit(); }
   else if (pv) { E = null; document.title = '모항 정보 · 내 모항'; drawPort(); }
   else { E = null; document.title = '내 모항 · WSGirlobalR 도감'; drawHome(); }
-  $('home').hidden = !!f || pv; $('edit').hidden = !f; $('port').hidden = !pv; $('vw').hidden = !!f;
+  backBar(!!f); $('home').hidden = !!f || pv; $('edit').hidden = !f; $('port').hidden = !pv; $('vw').hidden = !!f;
   $('vw').querySelectorAll('button').forEach(b => b.setAttribute('aria-pressed', (b.dataset.h === 'port') === pv));
   if (key !== shown) SC.scrollTop = key ? 0 : keep;
   shown = key;

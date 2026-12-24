@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>함선 · WSGirlobalR 도감</title>
-<link rel="stylesheet" href="dogam.css?v=8a1917a3">
+<link rel="stylesheet" href="dogam.css?v=e837b44e">
 </head>
 <body>
 <nav class="bar"><a href="sea.html" id="toMap">해역</a><a href="#" class="on">함선</a><a href="equip.html">장비</a><a href="goods.html#dish">요리</a><a href="goods.html#desk">전시품</a><a href="fleet.html">내 모항</a><span class="ver num" id="ver"></span><a href="credits.html" class="cr" aria-label="크레딧" title="크레딧">ⓘ</a></nav>
@@ -20,8 +20,9 @@
   </div>
   <article id="doc" hidden></article>
 </main>
-<script src="names.js?v=8a1917a3"></script>
-<script src="dogam.js?v=8a1917a3"></script>
+<script src="names.js?v=e837b44e"></script>
+<script src="calc.js?v=e837b44e"></script>
+<script src="dogam.js?v=e837b44e"></script>
 <script>
 const MAP = 'sea.html';
 const GROUP = {4:'보스 노드 한정', 3:'희귀', 2:'고급', 1:'일반'};
@@ -89,7 +90,7 @@ function drawDoc(){
   cnt();
   $('reg').onclick = () => { const j = My.read(), id = j.next++; j.ships.push({id, no:cur.no, cid:f.cid, ...fresh(f)}); if (My.write(j)) { cnt(); toast(`${nm} 등록`, '편집', `fleet.html#${id}`); } };
   on('sl', v => LV = v);
-  on('sf', v => { fcid = v; history.replaceState(null, '', `#${cur.no}/${v}`); });
+  on('sf', v => { fcid = v; history.replaceState(history.state, '', `#${cur.no}/${v}`); });
 }
 /* 개조로 달라지는 값(최대 레벨·강화 최대끼리 비교) */
 const gain = (a, b) => { const r = !b ? [] : STAT.map(([k, n]) => [n, b.stat[k][1] - a.stat[k][1]]).concat([['속도', b.speed - a.speed]]).filter(x => x[1]); return r.length ? `<div class="gain">${r.map(([n, d]) => `<span>${n} <b class="${d < 0 ? 'dn' : ''}">${d > 0 ? '+' : '−'}${Math.abs(+d.toFixed(2))}</b></span>`).join('')}</div>` : ''; };
@@ -99,6 +100,7 @@ const mineCnt = () => { const n = My.read().ships.filter(s => s.no === cur.no).l
 function route(){
   const [no, cid] = decodeURIComponent(location.hash.slice(1)).split('/');
   const s = no && IDX.ships.find(x => x.no === no);
+  backBar(!!s);
   if (!s) { $('doc').hidden = true; $('list').hidden = false; document.title = '함선 · WSGirlobalR 도감'; SC.scrollTop = scrollKeep; return; }
   if (!$('list').hidden) scrollKeep = SC.scrollTop;
   Names.json(`data/ship/${no}.json`).then(d => {

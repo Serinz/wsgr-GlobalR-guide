@@ -531,6 +531,59 @@
   .vsw button:hover { color:var(--text); }
   .vsw button.on { color:var(--text); border-bottom-color:var(--accent); }
 
+  /* 내 함대로(지점별 추천 편성)와 지도 위 도달 확률 — 12-24 */
+  .mfl { position:absolute; right:1.2%; top:2%; z-index:4; max-width:46%; height:32px; padding:0 8px; background:var(--bg2); border:1px solid var(--line2); border-radius:2px; color:var(--text); font:inherit; font-size:12.5px; cursor:pointer; }
+  .mfl[hidden] { display:none; }
+  .mfl:focus-visible { outline:1px solid var(--text); outline-offset:1px; }
+  @media (pointer: coarse) { .mfl { height:38px; } }
+  /* 세로 휴대폰은 지도가 작아 지점을 가리므로 지도 바깥 위로 뺀다 */
+  @media (orientation: portrait) and (max-width: 820px) { .mfl { top:auto; bottom:calc(100% + 8px); right:8px; max-width:70%; } }
+  /* 가로 휴대폰: 지도 오른쪽에 빈 자리가 있으면 그리로 */
+  @media (orientation: landscape) and (max-height: 500px) { .mfl { top:3px; right:3px; width:112px; height:30px; } .mfl.lf { top:52px; right:auto; left:calc(100% + 5px); width:98px; max-width:none; height:36px; } }
+  .mk.pr { width:auto; aspect-ratio:auto; padding:0 5px; background:rgba(11,17,24,.88); border-radius:2px; color:var(--text); font-size:clamp(9.5px, 1.05vw, 13px); font-weight:700; line-height:1.5; font-variant-numeric:tabular-nums; white-space:nowrap; }
+  .mk.pr.all { color:#9fd0b4; }
+  #marks svg.way { position:absolute; inset:0; width:100%; height:100%; }
+  #marks svg.way polyline { fill:none; stroke:#5fd6a0; stroke-width:15; stroke-linecap:round; stroke-linejoin:round; }
+  #nrec:empty { display:none; }
+  #nrec { padding-bottom:12px; margin-bottom:12px; border-bottom:1px solid var(--line); }
+  #nrec .sect { display:flex; align-items:center; min-height:30px; }
+  .seg { display:flex; max-width:600px; margin:0 0 9px; border:1px solid var(--line2); border-radius:2px; letter-spacing:0; }
+  .seg button { flex:1 1 auto; height:28px; padding:0 8px; white-space:nowrap; border:0; background:none; color:var(--sub); cursor:pointer; font:inherit; font-size:12px; }
+  .seg button + button { border-left:1px solid var(--line2); }
+  .seg button[aria-pressed="true"] { background:var(--text); color:var(--bg); font-weight:700; }
+  .seg button:focus-visible, .rfl a:focus-visible { outline:1px solid var(--text); outline-offset:1px; }
+  @media (pointer: coarse) { .seg button { height:36px; padding:0 12px; } }
+  .rfl { display:grid; grid-template-columns:repeat(6, minmax(0,1fr)); gap:5px; max-width:600px; margin:0 0 8px; padding:0; list-style:none; }
+  .rfl li { min-width:0; }
+  .rfl a, .rfl .fr { display:block; color:inherit; text-decoration:none; }
+  .rfl .pic { position:relative; display:block; aspect-ratio:1; overflow:hidden; background:var(--bg2); border:1px solid var(--line); border-radius:2px; }
+  .rfl img { width:100%; height:100%; object-fit:cover; display:block; }
+  .rfl .ty { position:absolute; left:0; bottom:0; padding:0 4px; background:rgba(11,17,24,.85); color:var(--text); font-size:10px; font-weight:700; line-height:1.5; }
+  .rfl .fl { position:absolute; left:0; top:0; padding:0 4px; background:rgba(11,17,24,.85); color:var(--sub); font-size:10px; line-height:1.5; }
+  .rfl .nn { display:block; overflow:hidden; font-size:11.5px; line-height:1.35; margin-top:3px; color:var(--text); display:-webkit-box; -webkit-line-clamp:2; -webkit-box-orient:vertical; word-break:keep-all; overflow-wrap:anywhere; }
+  .rfl .lv { font-size:10.5px; color:var(--faint); font-variant-numeric:tabular-nums; }
+  .rfl .fr .pic { display:flex; align-items:center; justify-content:center; border-style:dashed; border-color:var(--line2); font-size:13px; font-weight:700; color:var(--text); }
+  .rfl .fr.any .pic { color:var(--faint); font-weight:400; font-size:12px; }
+  .boss .bh .big { font-size:17px; color:var(--text); font-weight:700; font-variant-numeric:tabular-nums; }
+  .boss .bh .big.all { color:#9fd0b4; }
+  .boss .fo { margin:6px 0 0; font-size:13px; color:var(--text); }
+  .boss .fo b { margin-right:7px; font-size:11.5px; font-weight:600; color:#d6a19b; }
+  .boss .fo i { margin-left:9px; font-style:normal; font-size:12px; color:#8fb3a0; }
+  .boss .fo i.no { color:#d6a19b; }
+  .boss .sup { margin:4px 0 0; font-size:12px; color:var(--sub); font-variant-numeric:tabular-nums; }
+  .boss .warn { margin:10px 0 0; padding:6px 9px; border-left:2px solid #cdb36a; background:rgba(205,179,106,.08); font-size:12px; line-height:1.5; color:var(--sub); }
+  .cd .yes { color:#8fb3a0; margin-left:4px; }
+  .boss .act { display:flex; align-items:center; gap:10px; margin-top:8px; font-size:12.5px; }
+  .boss .act .btn { padding:6px 12px; font-size:12.5px; }
+  .boss .act .btn[disabled] { opacity:.5; cursor:default; }
+  .boss .act a { color:var(--sub); }
+  .boss .reg { margin:8px 0 0; font-size:12.5px; color:var(--sub); }
+  .boss .reg a { color:var(--text); }
+  .boss .lk { color:#d6a19b; }
+  #toast { position:fixed; left:50%; bottom:22px; z-index:60; display:flex; align-items:center; gap:14px; max-width:calc(100vw - 24px); padding:10px 16px; transform:translateX(-50%); background:var(--text); color:var(--bg); border-radius:3px; font-size:13.5px; }
+  #toast[hidden] { display:none; }
+  #toast a { color:var(--bg); font-weight:700; text-underline-offset:3px; white-space:nowrap; }
+
   @media (prefers-reduced-motion: reduce) { .panel, .panel.open, .map, .stage, .info, .info.open, .hint { transition:none !important; } }
 </style>
 </head>
@@ -546,7 +599,7 @@
 </div>
 
 <main class="stage" id="stage">
-  <div class="map" id="map"><img id="mapimg" alt="" draggable="false"><div id="hots"></div><div id="marks" aria-hidden="true"></div><button type="button" class="blk" id="blk" aria-haspopup="dialog" aria-expanded="false" aria-controls="blkp" hidden></button><div class="blkp" id="blkp" role="dialog" aria-label="봉쇄 전황" hidden></div><div class="card" id="card" role="dialog" aria-label="지점 요약"></div><div class="hint" id="hint" aria-hidden="true"></div></div>
+  <div class="map" id="map"><img id="mapimg" alt="" draggable="false"><div id="hots"></div><div id="marks" aria-hidden="true"></div><select class="mfl" id="mfl" aria-label="내 함대의 길" title="내 함대의 길" hidden></select><button type="button" class="blk" id="blk" aria-haspopup="dialog" aria-expanded="false" aria-controls="blkp" hidden></button><div class="blkp" id="blkp" role="dialog" aria-label="봉쇄 전황" hidden></div><div class="card" id="card" role="dialog" aria-label="지점 요약"></div><div class="hint" id="hint" aria-hidden="true"></div></div>
   <button type="button" class="wideb" id="wideb" aria-pressed="false" aria-label="지도 폭에 맞추기" title="지도 폭에 맞추기" hidden></button>
   <button type="button" class="infob" id="infob" aria-haspopup="dialog" aria-expanded="false" aria-controls="info"><svg class="chev" viewBox="0 0 12 12" aria-hidden="true"><path d="M2.5 7.5 6 4l3.5 3.5"/></svg><span>해역 정보</span><span class="dot" aria-hidden="true"></span></button>
 </main>
@@ -589,6 +642,9 @@
       <li>봉쇄 전황이나 조건부 길이 있는 해역은 지도 왼쪽 위에 <span class="k">봉쇄 전황 아이콘</span>(조건부 길만 있으면 체크 아이콘)이 있습니다. 누르면 전황과 <span class="k">격파 완료</span> 체크가 나오고, 체크한 지점을 격파한 상태로 지도에 <span class="k">✕</span> 지금 닫힌 길(흐리게) · <span class="k">초록 ✓</span> 격파한 지점 · <span class="k">노랑 ↓</span> 약화된 보스가 표시되며 도달 편성과 보스 지점의 전황도 그 상태로 바뀝니다. 보스 약화는 그 지점을 S승 이상으로 격파해야 합니다. 10-1은 같은 창의 <span class="k">주둔</span> 체크로 주둔한 지점(<span class="k"><img class="gi" src="img/ui/pve_node_guard_galo.png" alt=""> 주둔 표지</span>)에 따라 닫히는 길을 보입니다.</li>
       <li>'도달 편성' 표지: <span class="k">이 조건이면 확정</span> 그 조건이면 반드시 도착 · <span class="k">조건 없음</span> 어떤 편성이든 도착 · <span class="k">확정되는 조건 없음 · 최적 조합</span> 도착 확률이 가장 높은 조합. <span class="k">필요</span>는 채워야 할 조건, <span class="k">피할 것</span>은 채우면 안 되는 조건이고, 앞의 작은 글자는 그 조건을 따지는 지점입니다.</li>
       <li class="lg">지점 상세 '도달 편성' 경로의 지점 아이콘: <span id="aboutIcons"></span></li>
+      <li><span class="k">내 함대로</span>는 내 모항에 등록한 함선으로 그 지점에 갈 함대를 고릅니다. 먼저 도달 확률이 높은 편성을 찾고, 그 안에서 기준에 맞춥니다. <span class="k">균형</span> 전투력을 크게 잃지 않는 선에서 보급량이 적은 쪽 · <span class="k">최고 전투력</span> 능력치와 레벨이 높은 쪽 · <span class="k">최소 자원소모</span> 연료와 탄약의 최대 보급량이 적은 쪽</li>
+      <li>지도의 <span class="k">내 함대의 길</span>에서 저장한 함대를 고르면 그 함대가 지나갈 길이 초록으로, 도달 확률이 지점 아래에 나옵니다. 확률이 낮은 길은 흐리고, 숫자가 없는 지점은 가지 않는 곳입니다.</li>
+      <li><span class="k">적 잠수함</span>·<span class="k">적 대함유도탄</span>은 그 길에서 만날 수 있는 지점입니다. 옆의 %는 그런 편성이 나올 비율이며, 없으면 늘 나옵니다.</li>
       <li>'도달 편성' 경로의 <span class="k">X 50%</span>는 X 지점에서 다음 지점으로 갈 확률입니다.</li>
       <li>적 편성의 <span class="k">출현 비중</span>은 그 지점 평소 편성의 가중치 비율입니다(전리품 이벤트 편성은 넣지 않음).</li>
       <li>해역 목록의 <span class="k">작은 점</span>과 지점의 <span class="k">전리품 이벤트</span> 표지: 전리품 이벤트 기간에 그 지점 적 편성이 '심해 전리품 수송대'로 바뀝니다.</li>
@@ -599,6 +655,8 @@
     <h3>계산의 가정과 한계</h3>
     <ul class="ab">
       <li>다음 지점이 여럿이면 <span class="k">알파벳 순</span>으로 조건을 따져 처음 채운 갈래로 가고, 채운 갈래가 없으면 가중치 비율로 무작위로 고릅니다(게임 코드로 확인).</li>
+      <li>내 함대로는 프로그램이 분기 조건과 함선 능력치만으로 계산한 결과입니다. 적 편성과의 상성, 진형, 스킬 효과의 궁합은 따지지 않으므로 실제로 알맞은 조합은 다를 수 있습니다.</li>
+      <li>대잠 가능한 함선은 주간 포격전에서 잠수함을 공격할 수 있는 함종(CVL·CAV·CL·DD·AADG·CLT)입니다. CVL은 폭격기·공격기·정찰기를 실어야 합니다. 길을 바꾸지 않고 넣을 자리가 없으면 '대잠 가능한 함선 없음'으로 나옵니다.</li>
       <li>도달 편성은 그 지점까지 가는 편성을 계산한 것입니다. 조건부 길은 봉쇄 전황 아이콘의 격파 완료·주둔 체크로 고른 상태를 따릅니다(처음 = 아무것도 격파·주둔하지 않음).</li>
       <li>격파하면 열리거나 닫히는 길, 보스 약화 조건은 출격이 끝나도 남는 해역 진행 기록으로 판정됩니다(게임 코드로 확인). 한 출격 안에서 같은 지점을 다시 지나는 길은 계산하지 않습니다.</li>
       <li>확정 조건이 여럿이면 그 지점까지 거치는 전투가 적은 순서로 보입니다.</li>
@@ -653,7 +711,9 @@
   </div>
 </div>
 
-<script src="names.js?v=8a1917a3"></script>
+<script src="names.js?v=e837b44e"></script>
+<script src="calc.js?v=e837b44e"></script>
+<script src="rec.js?v=e837b44e"></script>
 <script>
 const K_GUIDE = 'wsgr_map_guide_ok', K_OPEN = 'wsgr_map_open_all', K_ROT = 'wsgr_map_rotate_ok';
 // 가로로 눕힌 폰 = 정보 패널이 지도 위에 겹쳐 나오는 화면
@@ -1011,6 +1071,7 @@ function renderMarks(){
     const g = l[0] === '~', n = at(g ? l.slice(1) : l);
     if (n) h += `<span class="mk ${g ? 'gr' : 'ok'}" style="${off(n)}">${g ? MK.gr : MK.ok}</span>`;
   }
+  h += fleetMarks();
   if (isWeak()) for (const n of cur.nodes.filter(n => n.boss)) h += `<span class="mk wk" style="${off(n)}">${MK.wk}</span>`;
   box.innerHTML = (dim ? `<svg class="dim" viewBox="0 0 1280 ${ch}" preserveAspectRatio="none">${dim}</svg>` : '') + h;
 }
@@ -1041,7 +1102,7 @@ function refreshState(){
   renderBlk(); renderMarks();
   if (curNode != null && $('nroute')) {
     const n = cur.nodes[curNode];
-    $('nroute').innerHTML = routeBlock(n);
+    $('nroute').innerHTML = routeBlock(n); drawRec();
     if ($('nsit')) $('nsit').outerHTML = sitHTML(n);
     const fe = $('nforms');
     if (fe && n.formations.some(f => f.group === '특수')) { const op = fe.querySelector('details') && fe.querySelector('details').open; fe.innerHTML = formsHTML(n); if (op) fe.querySelector('details').open = true; }
@@ -1156,6 +1217,122 @@ document.addEventListener('click', e => {
   revealNode(i);
   hot.classList.add('flash'); setTimeout(() => hot.classList.remove('flash'), 1600);
 });
+
+/* ---- 내 함대로: 지점별 추천 편성(12-24, 계산은 rec.js) ----
+   내 모항 함선으로 그 지점에 가는 함대 하나. 함선이 없으면 함종 구성만 보인다. 지도 오른쪽 위에서 함대를 고르면 지점마다 도달 확률 */
+const MY = {raw:null, J:null, list:null, eq:null, doc:{}, p:null, memo:{}, fleet:-1, lines:null};
+const LAST = 'wsgr.sea.fleet';      // 지도에서 고른 함대(이름). 다시 열어도 그대로
+let crit = localStorage.getItem('wsgr.rec') || 'bal';
+const myRaw = () => { try { return localStorage.getItem(KEY); } catch { return null; } };
+const eqOf = s => s.eq.map(c => MY.eq.get(c)).filter(Boolean);
+/* 저장 내용이 바뀌었으면 다시 읽는다. MY.list 가 null 이면 읽는 중 */
+function syncMine(){
+  const raw = myRaw(); if (MY.p && raw === MY.raw) return;
+  const J = My.read(), key = MY.fleet >= 0 && MY.J ? MY.J.fleets[MY.fleet]?.name : null;
+  Object.assign(MY, {raw, J, list:null, memo:{}}); if (key !== null && J.fleets[MY.fleet]?.name !== key) MY.fleet = -1;
+  const done = () => { if (MY.raw === raw) { drawPicker(); if (cur) refreshState(); } };
+  if (!J.ships.length) { MY.list = []; MY.p = Promise.resolve(); done(); return; }
+  MY.p = Promise.all([MY.eq || Names.json('data/equips.json').then(q => MY.eq = new Map(q.equips.map(e => [e.cid, e]))), PORT || loadPort(),
+    ...[...new Set(J.ships.map(s => s.no))].filter(n => !MY.doc[n]).map(n => Names.json(`data/ship/${n}.json`).then(d => { if (d) MY.doc[n] = d; }))]).then(() => {
+    if (MY.raw !== raw) return;
+    J.port = portFix(J.port);
+    MY.list = J.ships.map(s => ({s, f:MY.doc[s.no]?.forms.find(f => f.cid === s.cid)})).filter(x => x.f); done();
+  }).catch(() => { if (MY.raw === raw) { MY.p = null; MY.fail = true; if (cur) drawRec(); } });
+}
+const graphNow = () => { const m = ROUTE[cur.title], shut = (m && m.e || []).filter(edgeClosed); return Rec.graph(cur, (a, b) => shut.some(e => e[0] === a && e[1] === b)); };
+const seats = i => MY.J.fleets[i].slots.map(id => MY.list.find(x => x.s.id === id) || null);
+function drawPicker(){
+  const L = MY.list && MY.list.length ? MY.J.fleets.map((x, i) => [i, x.name || `제${i + 1}함대`]).filter(([i]) => seats(i).some(Boolean)) : [];
+  if (!L.some(([i]) => i === MY.fleet)) { let w = null; try { w = localStorage.getItem(LAST); } catch {} MY.fleet = w === null || !MY.list ? -1 : L.find(([, n]) => n === w)?.[0] ?? -1; }
+  $('mfl').hidden = !L.length;
+  $('mfl').innerHTML = `<option value="-1">내 함대의 길</option>` + L.map(([i, n]) => `<option value="${i}"${i === MY.fleet ? ' selected' : ''}>${esc(n)}</option>`).join(''); placePicker();
+}
+$('mfl').onchange = e => { MY.fleet = +e.target.value; try { MY.fleet < 0 ? localStorage.removeItem(LAST) : localStorage.setItem(LAST, e.target.selectedOptions[0].textContent); } catch {} refreshState(); };
+$('mfl').addEventListener('click', e => e.stopPropagation());
+/* 가로 휴대폰: 지도 오른쪽 여백이 넉넉하면 칸을 그리로 뺀다(지점을 가리지 않게) */
+function placePicker(){
+  $('mfl').classList.toggle('lf', OV.matches && $('stage').getBoundingClientRect().right - $('map').getBoundingClientRect().right > 104);
+}
+function fleetMarks(){
+  placePicker();
+  if (MY.fleet < 0 || !MY.list || !ROUTE[cur.title]) return '';
+  if (!MY.lines) { MY.lines = {}; Names.json('data/lines.json').then(d => { MY.lines = d || {}; renderMarks(); }).catch(() => {}); }
+  const F = Rec.measure(seats(MY.fleet), eqOf, MY.J.port), G = graphNow(), T = c => Rec.test(c, F), P = F ? Rec.reachAll(G, T) : {}, ch = cur.crop ? cur.crop.h : 720, k = 1280 / ch, W = MY.lines[cur.title] || {};
+  const way = Object.entries(F ? Rec.flow(G, T) : {}).map(([e, p]) => W[e] ? `<polyline opacity="${(.22 + .43 * p).toFixed(2)}" points="${W[e].map(([x, y]) => `${(x * 12.8).toFixed(1)},${(y * ch / 100).toFixed(1)}`).join(' ')}"/>` : '').join('');
+  return (way ? `<svg class="way" viewBox="0 0 1280 ${ch}" preserveAspectRatio="none">${way}</svg>` : '') + cur.nodes.filter(n => !n.start && P[n.letter]).map(n => { const p = P[n.letter]; return `<span class="mk pr${p > .9999 ? ' all' : ''}" style="left:${n.px}%;top:${n.py + 3.1 * k}%">${pc(p)}%</span>`; }).join('');
+}
+/* 길마다 갈림 확률: routeHTML 이 쓰는 꼴로 */
+const legs = L => L.slice(0, 4).map(p => { const f = new Map(p.steps.map((x, i) => [x.node, {options:[{to:p.steps[i + 1]?.node, prob:x.p ?? 1}]}])); return `<div class="leg">${L.length > 1 ? `<div class="small">이 길 <span class="num">${pc(p.prob)}</span>%</div>` : ''}${routeHTML(p, f)}</div>`; }).join('') + (L.length > 4 ? `<div class="small">그 밖의 길 ${L.length - 4}가지</div>` : '');
+const metHTML = L => { const S = new Map(); L.forEach(p => p.steps.forEach(x => (x.by || []).forEach(c => S.set(x.node + c.ko, [x.node, c.ko])))); return S.size ? `<div class="cl">${[...S.values()].map(([l, t]) => `<span class="cd"><span class="at">${esc(l)}</span>${esc(t)}<span class="yes" role="img" aria-label="채움">✓</span></span>`).join('')}</div>` : ''; };
+const bigP = p => `도달 <span class="big${p > .9999 ? ' all' : ''}">${pc(p)}%</span>`;
+const foeOf = n => { const gone = doneOf(cur.title).has(n.letter), sp = n.formations.some(f => f.group === '특수'); return Rec.foes(n, f => sp && (f.group === '특수' ? gone : f.group === '기본' && !gone)); };
+/* 그 길에서 만나는 적 잠수함·대함유도탄. asw = 함대의 대잠 가능 척수(모르면 null) */
+function foeHTML(L, asw){
+  const at = [...new Set(L.flatMap(p => p.steps.map(x => x.node)))].map(l => cur.nodes.find(n => n.letter === l)).filter(n => n && !n.start).map(n => [n.letter, foeOf(n)]);
+  const line = (k, t, x = '') => { const a = at.filter(([, f]) => f[k]); return a.length ? `<p class="fo"><b>${t}</b>${a.map(([l, f]) => `${esc(l)}${f[k] < .9999 ? ` <span class="num small">${Math.round(100 * f[k])}%</span>` : ''}`).join(' · ')}${x}</p>` : ''; };
+  const s = line('sub', '적 잠수함', asw === null ? '<i>대잠 가능한 함선 필요</i>' : asw ? `<i>대잠 가능 ${asw}척</i>` : '<i class="no">대잠 가능한 함선 없음</i>'), m = line('asm', '적 대함유도탄');
+  return s + m || '<p class="fo small">적 잠수함·대함유도탄 없음</p>';
+}
+const WARN = '<p class="warn">프로그램이 계산한 결과입니다. 실제로 알맞은 조합은 다를 수 있습니다.</p>';
+function drawRec(){
+  const el = $('nrec'), n = cur && cur.nodes[curNode]; if (!el || !n || n.start) return;
+  const e = routeOf(n);
+  if (!e || e.never) { el.innerHTML = ''; return; }
+  const none = MY.list && !MY.list.length;
+  const head = `<div class="sect">내 함대로</div>${none ? '' : `<div class="seg" role="group" aria-label="고르는 기준">${Rec.CRIT.map(([k, t]) => `<button type="button" data-crit="${k}" aria-pressed="${k === crit}">${t}</button>`).join('')}</div>`}`;
+  if (!MY.list) { el.innerHTML = head + (MY.p ? '<p class="faint">계산 중</p>' : '<p class="faint">내 모항 자료를 읽지 못했습니다.</p>'); return; }
+  const key = [cur.title, stateKey(), n.letter, none ? '' : crit].join('|'), G = graphNow();
+  if (!(key in MY.memo)) {
+    el.innerHTML = head + '<p class="faint">계산 중</p>';
+    const raw = MY.raw; setTimeout(() => { if (MY.raw !== raw || key in MY.memo) return; MY.memo[key] = none ? Rec.shape(G, n.letter) : Rec.solve(G, n.letter, MY.list, eqOf, MY.J.port, crit, cur.nodes.filter(x => foeOf(x).sub).map(x => x.letter)); drawRec(); }, 20);
+    return;
+  }
+  const r = MY.memo[key]; let h = head;
+  if (none) { el.innerHTML = r ? h + shapeHTML(r, G, n.letter) + '<p class="reg"><a href="ship.html">함선 도감</a>에서 함선을 등록하면 추천 함대가 나옵니다.</p>' + WARN : ''; return; }
+  if (MY.fleet >= 0) {
+    const F = Rec.measure(seats(MY.fleet), eqOf, MY.J.port), L = F ? Rec.paths(G, n.letter, c => Rec.test(c, F)) : [];
+    h += `<div class="bg"><p class="bh">${esc(MY.J.fleets[MY.fleet].name)} · ${bigP(L.reduce((t, p) => t + p.prob, 0))}</p>${legs(L)}</div>`;
+  }
+  h += '<div class="bg">';
+  if (!r.p) h += '<p class="bh">지금 함선으로는 갈 수 없음</p>';
+  else {
+    const L = Rec.paths(G, n.letter, c => Rec.test(c, r.F));
+    h += `<ul class="rfl">${r.T.map(({s, f}, i) => `<li><a href="fleet.html#${s.id}" title="${esc(kz(f.name))}"><span class="pic"><img src="img/ship/${esc(f.pic)}.webp" alt="" loading="lazy" decoding="async">${i ? '' : '<span class="fl">기함</span>'}<span class="ty">${esc(f.type)}</span></span><span class="nn">${esc(kz(f.name))}</span><span class="lv">Lv ${s.lv}</span></a></li>`).join('')}</ul>`;
+    const use = k => r.T.reduce((t, x) => t + x.f[k], 0);
+    h += `<p class="bh">${bigP(r.p)}</p>${metHTML(L)}${legs(L)}${foeHTML(L, r.asw)}<p class="sup">최대 보급 연료 ${use('oil')} · 탄약 ${use('ammo')}</p>`;
+  }
+  if (r.lack && r.lack.length) {
+    const t = r.lack.map(x => x.ty !== undefined ? `${x.ty ? Rec.TYN[x.ty] || '' : '함선'} ${x.n}척` : Rec.boxText({[x.q]:[x.lo, x.hi]})[0]).join(', ');
+    h += `<p class="bh lk">${r.ideal.p > .9999 ? '확정' : `${pc(r.ideal.p)}%`}까지 모자란 것: ${esc(t)}</p>`;
+  }
+  if (r.p) { const ids = r.T.map(x => x.s.id), has = MY.J.fleets.some(x => x.slots.filter(Boolean).join() === ids.join()); h += `<div class="act"><button type="button" class="btn" id="recsave"${has ? ' disabled' : ''}>${has ? '저장됨' : '내 함대로 저장'}</button></div>`; }
+  el.innerHTML = h + '</div>' + WARN;
+}
+/* 함종 구성만: 정해진 자리와 자유 자리 */
+function shapeHTML(r, G, l){
+  /* 정해지지 않은 수치가 낮을 때와 높을 때 길이 같으면 그 길을 보인다 */
+  const cnt = Object.fromEntries(r.need), way = hi => Rec.paths(G, l, c => { const [q, s] = Rec.NUM[c.type] || [], b = r.box[q]; return q ? (b ? s > 0 ? (b[0] >= c.num - 1e-5) : (b[1] <= c.num + 1e-5) : hi === (s > 0)) : Rec.test(c, {n:r.free + r.need.reduce((t, x) => t + x[1], 0), cnt, flag:r.flag || 0}); });
+  const A = way(false), B = way(true), one = JSON.stringify(A) === JSON.stringify(B);
+  const S = r.need.flatMap(([t, k]) => Array(k).fill(t)); if (r.flag) { S.splice(S.indexOf(r.flag), 1); S.unshift(r.flag); }
+  const c = [...Rec.boxText(r.box), ...(r.noFlag.length ? [`기함은 ${r.noFlag.map(t => Rec.TYN[t]).join('·')} 제외`] : []), ...r.ban.map(([t, k]) => k ? `자유 자리에 ${Rec.TYN[t]} ${k}척까지` : `자유 자리에 ${Rec.TYN[t]} 제외`)];
+  return `<ul class="rfl">${S.map((t, i) => `<li><span class="fr"><span class="pic">${esc(Rec.TYN[t] || '')}${r.flag && !i ? '<span class="fl">기함</span>' : ''}</span></span></li>`).join('')}${'<li><span class="fr any"><span class="pic">자유</span></span></li>'.repeat(r.free)}</ul><p class="bh">${bigP(r.p)}</p>${c.length ? `<div class="cl">${c.map(x => `<span class="cd">${esc(x)}</span>`).join('')}</div>` : ''}${one ? legs(A) + foeHTML(A, null) : ''}`;
+}
+$('side').addEventListener('click', e => {
+  const c = e.target.closest('[data-crit]');
+  if (c) { crit = c.dataset.crit; try { localStorage.setItem('wsgr.rec', crit); } catch {} drawRec(); $('nrec').querySelector(`[data-crit="${crit}"]`)?.focus({preventScroll:true}); e.stopPropagation(); return; }
+  if (!e.target.closest('#recsave')) return;
+  e.stopPropagation(); syncMine();
+  const n = cur.nodes[curNode], r = MY.memo[[cur.title, stateKey(), n.letter, crit].join('|')]; if (!r || !r.p) return;     // 그사이 다른 탭에서 바뀌었으면 다시 계산
+  const J = My.read(), ids = r.T.map(x => x.s.id), slots = [...ids, 0, 0, 0, 0, 0, 0].slice(0, 6), spare = J.fleets.findIndex(x => !x.slots.some(Boolean));
+  if (spare < 0 && J.fleets.length >= 12) { toast('함대는 12개까지 저장할 수 있습니다.', '내 모항', 'fleet.html'); return; }
+  const it = {name:`${cur.title} ${n.letter}`, slots};
+  J.cur = spare < 0 ? J.fleets.push(it) - 1 : (J.fleets[spare] = it, spare);
+  if (My.write(J)) { const m = MY.memo; syncMine(); MY.memo = m; MY.p.then(() => toast(`${it.name} 함대 저장`, '열기', 'fleet.html')); }
+});
+OV.addEventListener('change', () => setTimeout(placePicker, 300));
+addEventListener('storage', syncMine); addEventListener('focus', syncMine); addEventListener('pageshow', e => { if (e.persisted) syncMine(); });
+document.addEventListener('visibilitychange', () => { if (!document.hidden) syncMine(); });
+syncMine();
 
 /* ---- 지도 ---- */
 function renderMap(d){
@@ -1382,6 +1559,7 @@ function showNode(i){
   let h = `<div class="pbar"><span class="grab" aria-hidden="true"></span><button class="back" id="sideb" aria-label="지도로 돌아가기">← 지도</button><h2 class="ph">${n.start ? '출발 지점' : `${esc(n.letter)} 지점 <span class="k">· ${esc(kind)}</span>`}</h2><button class="x" id="sidex" aria-label="지점 정보 닫기" title="닫기"></button></div>`;
   const meta = metaOf(n);
   if (meta.length) h += `<div class="meta">${meta.join(' · ')}</div>`;
+  if (!n.start) h += '<section class="boss" id="nrec" aria-label="내 함대로"></section>';
   if (!n.start) h += `<section class="boss" id="nroute" aria-label="도달 편성">${routeBlock(n)}</section>`;
   h += sitHTML(n);
   if (n.limited) h += `<div class="note">전리품 이벤트 때 적 편성이 '심해 전리품 수송대'로 바뀝니다.${n.event_task ? ' 전리품 이벤트 한정 임무 대상.' : ''}</div>`;
@@ -1416,7 +1594,7 @@ function showNode(i){
   }
   if (!n.formations.length && !n.branches.length && !n.gain.length && !n.loss.length) h += '<div class="empty" style="margin-top:12px">이 지점에는 따로 적을 정보가 없습니다.</div>';
   h += '<div class="repl"><button type="button" class="btn repb" id="repNode">이 지점 제보</button></div>';
-  $('side').innerHTML = h;
+  $('side').innerHTML = h; drawRec();
   $('side').scrollTop = 0;
   $('repNode').onclick = () => openReport('node');
   $('sidex').onclick = () => closeAll(true);
