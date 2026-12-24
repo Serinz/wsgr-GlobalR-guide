@@ -110,6 +110,14 @@ function fleetStat(T, eqOf, war, port){
     }
     from.push({i, got, own:Object.fromEntries(Object.keys(S[i].v).map(k => [k, S[i].v[k] - S[i].p[k]]).filter(([, d]) => d)), more:!!g.more, det:g.det || 0, on:!!skLv(x.f, x.s)});
   });
+  /* 함대에 드는 학원 전술: 전투가 시작되면 그 함종에 더한다. 같은 전술은 앞 자리 것 하나만 든다 */
+  const seen = new Set();
+  if (war) T.forEach((x, i) => x && tacOn(x.f, x.s).forEach(o => {
+    if (!o || !o.q.fx || seen.has(o.q.id)) return; seen.add(o.q.id);
+    const {k, ty, v} = o.q.fx, d = v[o.lv - 1], hit = new Set(T.map((y, n) => y && y.f.rule.ty === ty ? n : -1).filter(n => n >= 0));
+    hit.forEach(n => { row[n].v[k] += d; const t = row[n].t ||= {}; t[k] = (t[k] || 0) + d; });
+    if (hit.size) from.find(q => q.i === i).got.push({kind:'tac', name:kz(o.q.name), hit, st:{[k]:d}});
+  }));
   const on = row.filter(Boolean), sp = on.map(x => x.v.speed), sum = k => on.reduce((t, x) => Math.floor(t + x.v[k] + 1e-9), 0);
   /* 우회·항행 방향에 쓰는 속력: 주력과 호위의 평균 가운데 낮은 쪽을 버림. 수중함은 수상함이 없을 때만 (fight_info.lua proto 113, ship_type_rule) */
   const cls = t => [13,14,15].includes(t) ? 2 : [7,8,9,10,11,12,16,20,25,28,97].includes(t) ? 1 : 0, G = [[], [], []];
@@ -132,11 +140,23 @@ const My = {
   read(){ try { const j = JSON.parse(localStorage.getItem(KEY)); if (j && Array.isArray(j.ships) && Array.isArray(j.fleets) && j.fleets.length) { j.port = {...port0(), ...j.port}; j.ships.forEach(s => s.tac ||= tacOf()); return j; } } catch {} return {next:1, port:port0(), cur:0, ships:[], fleets:[{name:'제1함대', slots:[0,0,0,0,0,0]}]}; },
   write(j){ try { localStorage.setItem(KEY, JSON.stringify(j)); return true; } catch { toast('저장하지 못했습니다. 브라우저의 사이트 저장 공간을 확인해 주세요.'); return false; } },
 };
-/* 학원 전술 자리값 — 12-24 사용자 요청. 화면은 아직 없고, 저장·개조·내보내기·불러오기에서 그대로 따라다닌다.
+/* 학원 전술(12-24). 자료는 data/school.json, 근거는 build_school.py 머리글. 저장·개조·내보내기·불러오기에서 그대로 따라다닌다.
    lv = {전술 번호(tactics.json 의 tactics_id): 배운 단계 0~3}, on = [공격, 방어, 특수] 자리에 단 전술 번호(0 = 없음). 게임 규칙: 종류마다 하나, 모두 3개, 레벨 90부터 */
 const tacOf = x => {
   const lv = {}; Object.entries(x && typeof x.lv === 'object' && x.lv || {}).slice(0, 200).forEach(([k, v]) => { if (/^\d{1,10}$/.test(k)) lv[k] = Math.min(3, Math.max(0, Math.round(+v) || 0)); });
   return {lv, on:[0, 1, 2].map(i => { const t = Array.isArray(x?.on) ? +x.on[i] || 0 : 0; return t in lv ? t : 0; })};
+};
+let SCHOOL = null;     // data/school.json
+const loadSchool = () => Names.json('data/school.json').then(d => SCHOOL = d);
+const TT = [null, '공격', '방어', '특수'];
+/* 배울 수 있으면 '', 아니면 까닭 */
+const tacNo = (q, f) => q.ton && q.ton !== f.rule.ton ? `${STON[q.ton]} 전용` : '';
+/* 지금 효과가 드는 전술 [공격, 방어, 특수] → {q, lv} 또는 null. 레벨 90 미만이거나 배울 수 없는 것은 뺀다 */
+const tacOn = (f, s) => [1, 2, 3].map((t, i) => { const q = SCHOOL && s.lv >= SCHOOL.open && SCHOOL.tac.find(q => q.id === s.tac.on[i]), lv = q ? s.tac.lv[q.id] || 0 : 0; return q && q.t === t && lv && !tacNo(q, f) ? {q, lv} : null; });
+/* 단계 글을 하나로: 달라지는 수만 4/6/8 로 잇는다. 되풀이되는 '겹치지 않음' 안내는 ⓘ 창에 있어 뺀다 */
+const tacTx = (q, lv) => {
+  const a = q.lv.map(x => kz(x).replace(/\s*[(（][^()（）]*중첩[^()（）]*[)）]/g, '').split(/(\d+)/));
+  return lv ? a[lv - 1].join('') : a[0].map((p, i) => i % 2 && a.some(x => x[i] !== p) ? a.map(x => x[i]).join('/') : p).join('');
 };
 const slotN = f => Math.max(f.slots, f.equip.length);
 /* 처음 상태: 레벨 1(개조한 함선은 개조 레벨), 강화 0, 스킬 0, 기본 장비 */

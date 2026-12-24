@@ -417,3 +417,36 @@ main.qz { display:grid; grid-template-columns:300px minmax(0,1fr); padding:0 max
   #qx { display:block; } .qh { padding:6px 16px; } .qh #no { display:block; } .qh #no2 { display:none; } .qb { padding:6px 16px 24px; } .qb h1 { font-size:17.5px; }
   .qg { grid-template-columns:repeat(auto-fill,minmax(48px,1fr)); } .qg a { line-height:42px; } .qf button { height:40px; font-size:13.5px; }
 }
+/* 학원(12-24) */
+.sch .find { align-items:center; } .sch .find .seg button { height:38px; padding:0 13px; } .sch .find .nfo { width:40px; height:40px; margin:0 -6px 0 -4px; }
+.sch section { margin-top:22px; } .sch section:first-child { margin-top:8px; }
+.sch header { display:grid; grid-template-columns:84px minmax(0,1fr); gap:0 14px; align-items:end; margin-bottom:10px; border-bottom:1px solid var(--line2); }
+.sch header img { grid-row:1 / 3; display:block; }
+.sch header h2 { margin:0; padding:0; border:0; font-size:18px; align-self:end; }
+.sch header p { margin:0; padding-bottom:10px; font-size:13px; color:var(--sub); align-self:start; }
+.gl.tk li { grid-template-columns:64px minmax(0,1fr); grid-template-rows:auto auto auto 1fr; }
+.gl.tk li > img { width:64px; height:64px; }
+.gl.tk .ef { color:var(--sk); line-height:1.5; word-break:keep-all; }
+.gl.tk p { margin:4px 0 6px; }
+.gl.tk .gm { align-items:center; align-self:end; gap:6px; } .gl.tk .gm img { width:28px; height:auto; }
+.eq .sl:disabled { cursor:default; opacity:.45; } .eq .sl:disabled:hover { border-color:var(--line2); }
+.eq.tc { grid-template-columns:repeat(auto-fill,minmax(260px,1fr)); } .eq.tc li, .eq.tc .sl { align-self:stretch; height:100%; } .eq.tc small { color:var(--sk); word-break:keep-all; } .sks span:empty { display:none; } .eq.tc em { margin-left:4px; font-style:normal; font-size:12.5px; color:var(--sub); }
+.eq.tc .e0 { border:1px dashed var(--line2); border-radius:2px; }
+@media (max-width:480px) { .bar a { font-size:13px; } .sch .find input { flex-basis:100%; } }
+/* 전술 고르는 창: 아이콘 칸 */
+#pick .now .seg button.x { color:var(--sub); font-size:18px; line-height:1; } #pick .now .seg button.x:hover { color:var(--text); }
+#pick.tcd { height:fit-content; }
+#pick .tk { padding:4px 18px 16px; } #pick .tk section { margin:0; padding:10px 0 12px; } #pick .tk section + section { border-top:1px solid var(--line); }
+#pick .tk h3 { margin:0 0 7px; padding:0; border:0; background:none; font-size:13px; color:var(--sub); }
+#pick .tk ul { display:grid; grid-template-columns:repeat(5,minmax(0,1fr)); gap:6px; }
+#pick .tk li { display:block; min-height:0; padding:0; border:0; }
+#pick .tk li button { position:relative; display:flex; flex-direction:column; align-items:center; gap:3px; width:100%; height:100%; min-height:72px; padding:6px 3px; border:1px solid var(--line2); border-radius:2px; background:none; font-size:12.5px; line-height:1.3; text-align:center; word-break:keep-all; cursor:pointer; }
+#pick .tk li button:hover { border-color:var(--sub); }
+#pick .tk li button[aria-pressed="true"] { border-color:var(--sk); background:var(--bg2); font-weight:700; }
+#pick .tk li button:disabled { opacity:.4; cursor:default; border-color:var(--line2); }
+#pick .tk li img { width:36px; height:36px; flex:none; } #pick .tk li small { display:block; font-size:11px; }
+#pick .tk li i { position:absolute; top:3px; right:3px; min-width:18px; border-radius:2px; background:var(--line2); font-size:12px; font-style:normal; font-weight:700; line-height:18px; }
+#pick .tk li button[aria-pressed="true"] i { background:var(--sk); color:#10151f; }
+#pick .now { display:flex; align-items:center; gap:14px; min-height:40px; margin-top:8px; }   /* 고르지 않아도 자리를 남겨, 누를 때 칸이 움직이지 않게 */ #pick .now p { flex:1; margin:0; color:var(--sk); font-size:13.5px; line-height:1.45; word-break:keep-all; }
+#pick .now .seg { flex:none; } #pick .now .seg button { display:block; width:42px; min-height:0; height:38px; padding:0; border:0; text-align:center; } #pick .now .seg button + button { border-left:1px solid var(--line2); } #pick .now .seg button[aria-pressed="true"] { background:var(--text); }
+@media (max-width:480px) { #pick .tk { padding:0 12px 12px; } #pick .tk section { padding:8px 0 9px; } #pick .tk h3 { margin-bottom:5px; } #pick .tk ul { grid-template-columns:repeat(3,minmax(0,1fr)); gap:5px; } #pick .tk li button { min-height:58px; padding:4px 2px; gap:1px; } #pick .tk li img { width:32px; height:32px; } #pick .now { gap:10px; min-height:59px; margin-top:6px; } #pick .now .seg button { width:37px; } #pick .now p { font-size:13px; } }
