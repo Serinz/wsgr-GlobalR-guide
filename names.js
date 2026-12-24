@@ -1,0 +1,26 @@
+/* 이름표: 게임 번호 → 한국어 이름. 패치 저장소의 ko/names.json 을 읽어, 자료에 박아 둔 이름을 덮는다.
+   자료의 이름에는 번호 r 이 붙어 있다(글자 = 구역). 이름표를 못 읽으면 박아 둔 이름을 그대로 쓴다.
+   한 번 읽은 이름표는 기기에 두고 바로 쓰며, 새것은 뒤에서 받아 다음에 열 때부터 쓴다. 만드는 곳: make_names.py */
+const Names = (() => {
+  const SEC = {s:'ship', c:'class', n:'class_no', e:'equip', k:'skin', a:'skill', i:'item', d:'dish', f:'furniture', m:'map', x:'enemy', g:'formation'};
+  const LOCAL = /^(localhost|127\.0\.0\.1)$/.test(location.hostname), KEY = 'wsgr.names.ko';
+  const URL_ = LOCAL ? 'data/names.json' : 'https://raw.githubusercontent.com/Serinz/wsgr-GlobalR-patch/main/ko/names.json';
+  const good = j => j && j.schema === 1 && j.lang === 'ko' && j.names ? j : null;
+  let T = null;
+  if (!LOCAL) try { T = good(JSON.parse(localStorage.getItem(KEY))); } catch (e) {}
+  const net = fetch(URL_).then(r => r.ok ? r.text() : null).then(t => { const j = t && good(JSON.parse(t)); if (j && !LOCAL) try { localStorage.setItem(KEY, t); } catch (e) {} return j; }).catch(() => null);
+  const ready = T ? Promise.resolve() : Promise.race([net.then(j => { T = j; }), new Promise(r => setTimeout(r, 2000))]);
+  const get = r => T?.names[SEC[r[0]]]?.[r.slice(1)];
+  function put(o){
+    if (!T || !o || typeof o !== 'object') return o;
+    if (Array.isArray(o)) { o.forEach(put); return o; }
+    const n = o.r && get(o.r);
+    if (n && n !== o.ko) { if (o.q) o.q = [...new Set([...o.q, n])]; o.ko = n; }     // q = 찾기에 쓰는 이름들
+    if (o.tag) o.tag = get('n' + (o.cid || o.cids[0])) || o.tag;                        // 이름이 같은 함선을 가르는 함급 순번
+    for (const k in o) if (o[k] && typeof o[k] === 'object') put(o[k]);
+    return o;
+  }
+  /* 자료를 읽고 이름을 덮어 준다. 없는 파일은 null */
+  const json = u => Promise.all([fetch(u).then(r => r.ok ? r.json() : null), ready]).then(([d]) => put(d));
+  return {json, put, ready, table: () => T};
+})();

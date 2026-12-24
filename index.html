@@ -633,6 +633,7 @@
   </div>
 </div>
 
+<script src="names.js"></script>
 <script>
 const K_GUIDE = 'wsgr_map_guide_ok', K_OPEN = 'wsgr_map_open_all', K_ROT = 'wsgr_map_rotate_ok';
 // 가로로 눕힌 폰 = 정보 패널이 지도 위에 겹쳐 나오는 화면
@@ -842,7 +843,7 @@ function renderChips(ch){
   $('chips').querySelectorAll('button').forEach(b => b.onclick = () => chooseArea(b.dataset.t));
 }
 const iconsP = fetch('data/ship_icons.json').then(r => r.json()).then(j => { ICONS = j; }).catch(() => {});   // 그림 표가 없어도 글자 자리표시로 돈다
-Promise.all([fetch('data/maps.json').then(r => r.json()), iconsP]).then(([idx]) => {
+Promise.all([Names.json('data/maps.json'), iconsP]).then(([idx]) => {
   IDX = idx;
   $('ver').textContent = idx.version;
   const chs = [...new Set(idx.maps.map(chOf))];
@@ -855,7 +856,7 @@ Promise.all([fetch('data/maps.json').then(r => r.json()), iconsP]).then(([idx]) 
 function load(t){
   $('pickt').textContent = t;
   loadRoute(t);
-  fetch(`data/${t}.json`).then(r => r.json()).then(d => { cur = d; closeAll(false); renderHead(d); renderMap(d); $('blkp').hidden = true; refreshState(); panFX = panFY = .5; fit(); showHint(); });
+  Names.json(`data/${t}.json`).then(d => { cur = d; closeAll(false); renderHead(d); renderMap(d); $('blkp').hidden = true; refreshState(); panFX = panFY = .5; fit(); showHint(); });
 }
 
 /* ---- 해역 머리 + 요약 ---- */
