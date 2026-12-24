@@ -15,7 +15,9 @@ const val = (f, o, k) => { const s = f.stat[k]; return k in o.up ? s[0] + o.up[k
 const ATTR = [null,'hp','atk','def','torpedo','miss','air_def',null,null,'antisub','speed','radar','range','luck','hit_repair','miss_repair','crit_repair','hit'];
 /* 스킬 설명. 0레벨은 게임의 각성 전 글 */
 const skTx = (k, lv) => lv ? kz(k.lv[Math.min(lv, k.lv.length) - 1]) : kz(k.z) || '아직 각성하지 않은 스킬입니다.';
-const fxOf = (f, s) => s.sk.lv ? f.skills.find(k => k.t === s.sk.t)?.fx[s.sk.lv - 1] || {} : {};
+/* 스킬 레벨. k.lo = 얻을 때 이미 오른 레벨(없으면 0), k.lv 의 길이 = 가장 높은 레벨. 예전에 저장한 값도 이 범위로 읽는다 */
+const skLv = (f, s) => { const k = f.skills.find(k => k.t === s.sk.t) || f.skills[0]; return k ? Math.min(k.lv.length, Math.max(k.lo || 0, s.sk.lv)) : 0; };
+const fxOf = (f, s) => f.skills.find(k => k.t === s.sk.t)?.fx[skLv(f, s) - 1] || {};
 /* ── 모항 버프: 진열 3점, 요리 하나, 레이싱 하나, 공정국. 근거는 build_port.py 머리글 ── */
 let PORT = null;     // data/port.json
 const loadPort = () => Names.json('data/port.json').then(d => PORT = d);
@@ -106,7 +108,7 @@ function fleetStat(T, eqOf, war, port){
       hit.forEach(n => Object.entries(p.st).forEach(([k, d]) => { row[n].v[k] = k === 'speed' ? Math.max(0, row[n].v[k] + d * mul) : row[n].v[k] + d * mul; }));
       if (hit.size) got.push({kind, hit, st:Object.fromEntries(Object.entries(p.st).map(([k, d]) => [k, d * mul]))});
     }
-    from.push({i, got, own:Object.fromEntries(Object.keys(S[i].v).map(k => [k, S[i].v[k] - S[i].p[k]]).filter(([, d]) => d)), more:!!g.more, det:g.det || 0, on:!!x.s.sk.lv});
+    from.push({i, got, own:Object.fromEntries(Object.keys(S[i].v).map(k => [k, S[i].v[k] - S[i].p[k]]).filter(([, d]) => d)), more:!!g.more, det:g.det || 0, on:!!skLv(x.f, x.s)});
   });
   const on = row.filter(Boolean), sp = on.map(x => x.v.speed), sum = k => on.reduce((t, x) => Math.floor(t + x.v[k] + 1e-9), 0);
   /* 우회·항행 방향에 쓰는 속력: 주력과 호위의 평균 가운데 낮은 쪽을 버림. 수중함은 수상함이 없을 때만 (fight_info.lua proto 113, ship_type_rule) */
@@ -138,7 +140,7 @@ const tacOf = x => {
 };
 const slotN = f => Math.max(f.slots, f.equip.length);
 /* 처음 상태: 레벨 1(개조한 함선은 개조 레벨), 강화 0, 스킬 0, 기본 장비 */
-const fresh = f => ({lv:f.min_lv, up:Object.fromEntries(UPS.map(([k]) => [k, 0])), sk:{t:f.skills[0]?.t || 0, lv:0}, eq:Array.from({length:slotN(f)}, (_, i) => f.equip[i]?.cid || 0), tac:tacOf()});
+const fresh = f => ({lv:f.min_lv, up:Object.fromEntries(UPS.map(([k]) => [k, 0])), sk:{t:f.skills[0]?.t || 0, lv:f.skills[0]?.lo || 0}, eq:Array.from({length:slotN(f)}, (_, i) => f.equip[i]?.cid || 0), tac:tacOf()});
 
 let toastT;
 function toast(msg, label, fn){

@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>함선 · WSGirlobalR 도감</title>
-<link rel="stylesheet" href="dogam.css?v=5596ea6e">
+<link rel="stylesheet" href="dogam.css?v=50a9af53">
 </head>
 <body>
 <nav class="bar"><a href="sea.html" id="toMap">해역</a><a href="#" class="on">함선</a><a href="equip.html">장비</a><a href="goods.html#dish">요리</a><a href="goods.html#desk">전시품</a><a href="quiz.html">퀴즈</a><a href="fleet.html">내 모항</a><span class="ver num" id="ver"></span><a href="credits.html" class="cr" aria-label="크레딧" title="크레딧">ⓘ</a></nav>
@@ -20,9 +20,9 @@
   </div>
   <article id="doc" hidden></article>
 </main>
-<script src="names.js?v=5596ea6e"></script>
-<script src="calc.js?v=5596ea6e"></script>
-<script src="dogam.js?v=5596ea6e"></script>
+<script src="names.js?v=50a9af53"></script>
+<script src="calc.js?v=50a9af53"></script>
+<script src="dogam.js?v=50a9af53"></script>
 <script>
 const MAP = 'sea.html';
 const GROUP = {4:'보스 노드 한정', 3:'희귀', 2:'고급', 1:'일반'};
@@ -68,7 +68,7 @@ function drawDoc(){
     return (x => e ? `<li class="s"><a class="sl" href="equip.html#${e.cid}">${x}</a></li>` : `<li class="no">${x}</li>`)(`${e ? `<img src="img/equip/${e.pic}.webp" alt="" loading="lazy">` : '<span class="e0"></span>'}<span>${e ? esc(kz(e)) + `<small>${bonus(e)}</small>` : '빈 칸'}</span>${c ? `<span class="cp num">탑재 ${c}</span>` : ''}`);
   }).join('');
   const skillLv = Math.max(0, ...f.skills.map(s => s.lv.length));
-  const lv = Math.min(LV, skillLv);
+  const skillLo = Math.min(...f.skills.map(s => s.lo || 0)), lv = Math.min(skillLv, Math.max(skillLo, LV ?? Math.max(...f.skills.map(s => s.lo || 0))));      // 처음에는 얻을 때의 레벨
   $('doc').innerHTML = `<div class="doc">
     <div class="art"><img src="img/shipm/${esc(f.pic)}.webp" alt="${esc(nm)}" width="218" height="585"></div>
     <header class="hd"><h1>${esc(nm)}</h1><div>${f.native && f.native !== nm ? `<span class="nat" lang="und">${esc(f.native)}</span>` : ''}${f.name.zh && f.name.zh !== f.native ? `<span class="zh" lang="zh">${esc(f.name.zh)}</span>` : ''}</div>
@@ -79,7 +79,7 @@ function drawDoc(){
       ${sect('능력치', `<div class="st">${statHtml(f)}</div>`, `<span class="key">처음 → <span class="c-lv">Lv ${f.max_level}</span>, <span class="c-up">강화 최대</span></span>`)}
       ${sect('얻는 곳', base ? '' : dropHtml(f))}
       ${base ? sect('개조', cost(base.evo) + gain(base, f)) : after ? sect('개조', cost(after) + gain(f, fs.find(x => x.cid === after.to))) : ''}
-      ${sect('스킬', f.skills.map(s => `<div class="skill"><b>${esc(kz(s.title))}</b><p class="txt">${esc(skTx(s, lv)).replace(/\n/g, '<br>')}</p></div>`).join(''), skillLv ? seg('sl', Array.from({length: skillLv + 1}, (_, i) => [i, 'Lv ' + i]), lv) : '')}
+      ${sect('스킬', f.skills.map(s => `<div class="skill"><b>${esc(kz(s.title))}</b><p class="txt">${esc(skTx(s, lv)).replace(/\n/g, '<br>')}</p></div>`).join(''), skillLv ? seg('sl', Array.from({length: skillLv - skillLo + 1}, (_, i) => [i + skillLo, 'Lv ' + (i + skillLo)]), lv) : '')}
       ${sect('장비', `<ul class="eq">${slots}</ul>${f.cats.length ? `<p class="lbl">장착 가능 종류</p><p class="acc txt">${f.cats.map(c => esc(kz(c))).join(' · ')}</p>` : ''}`)}
       ${sect('보급', `<div class="cost"><span>연료 <b>${f.oil}</b></span><span>탄약 <b>${f.ammo}</b></span></div>`)}
       ${sect('의상', f.skins.length ? `<p class="acc txt">${f.skins.map(s => esc(kz(s))).join(' · ')}</p>` : '')}
@@ -104,7 +104,7 @@ function route(){
   if (!s) { $('doc').hidden = true; $('list').hidden = false; document.title = '함선 · WSGirlobalR 도감'; SC.scrollTop = scrollKeep; return; }
   if (!$('list').hidden) scrollKeep = SC.scrollTop;
   Names.json(`data/ship/${no}.json`).then(d => {
-    if (cur !== d) LV = 0; cur = d; fcid = +cid || d.forms[0].cid;
+    if (cur !== d) LV = null; cur = d; fcid = +cid || d.forms[0].cid;
     drawDoc(); $('list').hidden = true; $('doc').hidden = false; SC.scrollTop = 0;
   }).catch(() => { $('doc').innerHTML = '<p class="none">자료를 읽지 못했습니다.</p>'; $('list').hidden = true; $('doc').hidden = false; });
 }

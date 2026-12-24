@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>내 모항 · WSGirlobalR 도감</title>
-<link rel="stylesheet" href="dogam.css?v=5596ea6e">
+<link rel="stylesheet" href="dogam.css?v=50a9af53">
 </head>
 <body>
 <nav class="bar"><a href="sea.html">해역</a><a href="ship.html">함선</a><a href="equip.html">장비</a><a href="goods.html#dish">요리</a><a href="goods.html#desk">전시품</a><a href="quiz.html">퀴즈</a><a href="#" class="on">내 모항</a><span class="ver num" id="ver"></span><a href="credits.html" class="cr" aria-label="크레딧" title="크레딧">ⓘ</a></nav>
@@ -25,9 +25,9 @@
   <article id="edit" hidden></article>
 </main>
 <dialog id="pick"></dialog>
-<script src="names.js?v=5596ea6e"></script>
-<script src="calc.js?v=5596ea6e"></script>
-<script src="dogam.js?v=5596ea6e"></script>
+<script src="names.js?v=50a9af53"></script>
+<script src="calc.js?v=50a9af53"></script>
+<script src="dogam.js?v=50a9af53"></script>
 <script>
 let J = My.read(), EQ = new Map(), EQL = [], E = null;   // E = 편집 중인 함선 {s, f}
 const DOC = {}, form = s => DOC[s.no]?.forms.find(f => f.cid === s.cid);
@@ -82,7 +82,7 @@ function drawTot(){
     <table class="tt num"><thead><tr><th></th>${on.map(i => `<th scope="col"><img src="img/ship/${esc(T[i].f.pic)}.webp" alt="${esc(kz(T[i].f.name))}" title="${esc(kz(T[i].f.name))}"></th>`).join('')}<th scope="col">합계</th></tr></thead>
     <tbody>${ROWS.map(([k, n]) => `<tr><th scope="row">${n}</th>${on.map(i => cell(R.row[i], k)).join('')}<td class="s">${tot(k)}${k === 'speed' ? '<small>평균</small>' : ''}</td></tr>`).join('')}</tbody></table>
     <ul class="sks">${src.map(x => `<li class="src"><b>${esc(x[0])}</b><i class="c-pt">${esc(x[1])}</i><span>${x[2]}척</span></li>`).join('')}${wn ? `<li class="src"><b>공정국</b><span>${wn}척</span></li>` : ''}${R.from.map(x => { const {s, f} = T[x.i], k = f.skills.find(q => q.t === s.sk.t); if (!k) return ''; const a = [Object.keys(x.own).length && st(x.own) ? `자신 ${st(x.own)}` : '', ...x.got.map(g => `${who(g.hit)} ${st(g.st)}`), x.det ? `우회 성공률 +${x.det}%` : ''].filter(Boolean);
-      return `<li><details><summary><b>${esc(kz(f.name))}</b><span>${esc(kz(k.title))} Lv ${s.sk.lv}</span><i class="c-sk">${esc(a.join(' / '))}</i>${x.on && x.more ? '<em>그 밖의 전투 효과 있음</em>' : ''}</summary><p class="txt">${esc(skTx(k, s.sk.lv)).replace(/\n/g, '<br>')}</p></details></li>`; }).join('')}</ul>`;
+      return `<li><details><summary><b>${esc(kz(f.name))}</b><span>${esc(kz(k.title))} Lv ${skLv(f, s)}</span><i class="c-sk">${esc(a.join(' / '))}</i>${x.on && x.more ? '<em>그 밖의 전투 효과 있음</em>' : ''}</summary><p class="txt">${esc(skTx(k, skLv(f, s))).replace(/\n/g, '<br>')}</p></details></li>`; }).join('')}</ul>`;
 }
 $('tot').onclick = e => { const b = e.target.closest('[data-w]'); if (b) { war = b.dataset.w === '1'; drawTot(); $('tot').querySelector(`[data-w="${+war}"]`).focus({preventScroll:true}); } };
 function drawGrid(){
@@ -150,7 +150,7 @@ function drawEdit(){
     Object.assign(s, {cid:next.cid, lv:Math.min(next.max_level, Math.max(s.lv, f.evo.level)), up:d.up, eq:d.eq, sk:keep ? s.sk : d.sk}); save(); route(); $('reset').focus({preventScroll:true});
     toast(`${nm} 개조 · Lv ${s.lv}`, '되돌리기', () => { const t = byId(old.id); if (t) { Object.assign(t, old); save(); route(); } });
   };
-  $('reset').onclick = () => { const old = structuredClone(s); Object.assign(s, fresh(f)); save(); drawEdit(); toast(`Lv ${s.lv}, 강화 0, 스킬 0, 기본 장비로 초기화`, '되돌리기', () => { const t = byId(old.id); if (t) { Object.assign(t, old); save(); route(); } }); };
+  $('reset').onclick = () => { const old = structuredClone(s); Object.assign(s, fresh(f)); save(); drawEdit(); toast(`Lv ${s.lv}, 강화 0, 스킬 ${s.sk.lv}, 기본 장비로 초기화`, '되돌리기', () => { const t = byId(old.id); if (t) { Object.assign(t, old); save(); route(); } }); };
   $('del').onclick = () => {
     const i = J.ships.indexOf(s), was = J.fleets.map(x => [...x.slots]);
     J.ships.splice(i, 1); J.fleets.forEach(x => x.slots = x.slots.map(v => v === s.id ? 0 : v)); save(); location.hash = '';
@@ -175,12 +175,12 @@ function paintEq(){
   $('mis').hidden = !on.some(e => e.type === 34 || e.type === 35) || on.some(e => e.type === 32 || e.type === 33);
 }
 function paintSk(){
-  const {s, f} = E, k = f.skills.find(x => x.t === s.sk.t) || f.skills[0];
+  const {s, f} = E, k = f.skills.find(x => x.t === s.sk.t) || f.skills[0], lv = skLv(f, s);
   const seg = (a, on, n) => `<span class="seg">${a.map(([v, t]) => `<button type="button" data-${n}="${v}" aria-pressed="${v === on}">${esc(t)}</button>`).join('')}</span>`;
-  $('sk').innerHTML = `<h2>스킬${seg([0, ...k.lv.map((_, i) => i + 1)].map(v => [v, 'Lv ' + v]), s.sk.lv, 'l')}</h2>` +
+  $('sk').innerHTML = `<h2>스킬${seg([0, ...k.lv.map((_, i) => i + 1)].filter(v => v >= (k.lo || 0)).map(v => [v, 'Lv ' + v]), lv, 'l')}</h2>` +
     (f.skills.length > 1 ? `<div class="forms" style="margin:0 0 10px">${seg(f.skills.map(x => [x.t, kz(x.title)]), k.t, 't')}</div>` : '') +
-    `<div class="skill">${f.skills.length > 1 ? '' : `<b>${esc(kz(k.title))}</b>`}<p class="txt">${esc(skTx(k, s.sk.lv)).replace(/\n/g, '<br>')}</p></div>`;
-  $('sk').onclick = e => { const b = e.target.closest('button'); if (!b) return; const q = b.dataset.l !== undefined ? `[data-l="${b.dataset.l}"]` : `[data-t="${b.dataset.t}"]`; if (b.dataset.l !== undefined) s.sk = {t:k.t, lv:+b.dataset.l}; else s.sk.t = +b.dataset.t; save(); paint(); paintSk(); $('sk').querySelector(q)?.focus({preventScroll:true}); };
+    `<div class="skill">${f.skills.length > 1 ? '' : `<b>${esc(kz(k.title))}</b>`}<p class="txt">${esc(skTx(k, lv)).replace(/\n/g, '<br>')}</p></div>`;
+  $('sk').onclick = e => { const b = e.target.closest('button'); if (!b) return; const q = b.dataset.l !== undefined ? `[data-l="${b.dataset.l}"]` : `[data-t="${b.dataset.t}"]`; if (b.dataset.l !== undefined) s.sk = {t:k.t, lv:+b.dataset.l}; else { s.sk.t = +b.dataset.t; s.sk.lv = skLv(f, s); } save(); paint(); paintSk(); $('sk').querySelector(q)?.focus({preventScroll:true}); };
 }
 
 /* 장비 고르기: 장착 불가는 회색으로 맨 아래 */
@@ -308,7 +308,7 @@ async function unpack(text){
     const d = fresh(f), t = f.skills.find(k => k.t === +x.sk?.t);
     s.lv = int(x.lv, f.min_lv, f.max_level);
     s.up = Object.fromEntries(UPS.map(([k]) => [k, int(x.up?.[k], 0, room(f, k))]));
-    s.sk = t ? {t:t.t, lv:int(x.sk.lv, 0, t.lv.length)} : d.sk;
+    s.sk = t ? {t:t.t, lv:int(x.sk.lv, t.lo || 0, t.lv.length)} : d.sk;
     s.eq = d.eq.map((_, i) => { const c = +x.eq?.[i] || 0, e = EQ.get(c); if (!c) return 0; if (e && (!cannot(f, e) || f.equip.some(q => q.cid === c))) return c; fix++; return 0; });
     s.tac = tacOf(x.tac);
     map.set(+x.id, s.id); ships.push(s);
