@@ -599,7 +599,7 @@
 </div>
 
 <main class="stage" id="stage">
-  <div class="map" id="map"><img id="mapimg" alt="" draggable="false"><div id="hots"></div><div id="marks" aria-hidden="true"></div><select class="mfl" id="mfl" aria-label="내 함대의 길" title="내 함대의 길" hidden></select><button type="button" class="blk" id="blk" aria-haspopup="dialog" aria-expanded="false" aria-controls="blkp" hidden></button><div class="blkp" id="blkp" role="dialog" aria-label="봉쇄 전황" hidden></div><div class="card" id="card" role="dialog" aria-label="지점 요약"></div><div class="hint" id="hint" aria-hidden="true"></div></div>
+  <div class="map" id="map"><img id="mapimg" alt="" draggable="false"><div id="hots"></div><div id="marks" aria-hidden="true"></div><select class="mfl" id="mfl" aria-label="내 함대" title="내 함대" hidden></select><button type="button" class="blk" id="blk" aria-haspopup="dialog" aria-expanded="false" aria-controls="blkp" hidden></button><div class="blkp" id="blkp" role="dialog" aria-label="봉쇄 전황" hidden></div><div class="card" id="card" role="dialog" aria-label="지점 요약"></div><div class="hint" id="hint" aria-hidden="true"></div></div>
   <button type="button" class="wideb" id="wideb" aria-pressed="false" aria-label="지도 폭에 맞추기" title="지도 폭에 맞추기" hidden></button>
   <button type="button" class="infob" id="infob" aria-haspopup="dialog" aria-expanded="false" aria-controls="info"><svg class="chev" viewBox="0 0 12 12" aria-hidden="true"><path d="M2.5 7.5 6 4l3.5 3.5"/></svg><span>해역 정보</span><span class="dot" aria-hidden="true"></span></button>
 </main>
@@ -643,7 +643,7 @@
       <li>'도달 편성' 표지: <span class="k">이 조건이면 확정</span> 그 조건이면 반드시 도착 · <span class="k">조건 없음</span> 어떤 편성이든 도착 · <span class="k">확정되는 조건 없음 · 최적 조합</span> 도착 확률이 가장 높은 조합. <span class="k">필요</span>는 채워야 할 조건, <span class="k">피할 것</span>은 채우면 안 되는 조건이고, 앞의 작은 글자는 그 조건을 따지는 지점입니다.</li>
       <li class="lg">지점 상세 '도달 편성' 경로의 지점 아이콘: <span id="aboutIcons"></span></li>
       <li><span class="k">내 함대로</span>는 내 모항에 등록한 함선으로 그 지점에 갈 함대를 고릅니다. 먼저 도달 확률이 높은 편성을 찾고, 그 안에서 기준에 맞춥니다. <span class="k">균형</span> 전투력을 크게 잃지 않는 선에서 보급량이 적은 쪽 · <span class="k">최고 전투력</span> 능력치와 레벨이 높은 쪽 · <span class="k">최소 자원소모</span> 연료와 탄약의 최대 보급량이 적은 쪽</li>
-      <li>지도의 <span class="k">내 함대의 길</span>에서 저장한 함대를 고르면 그 함대가 지나갈 길이 초록으로, 도달 확률이 지점 아래에 나옵니다. 확률이 낮은 길은 흐리고, 숫자가 없는 지점은 가지 않는 곳입니다.</li>
+      <li>지도의 <span class="k">내 함대</span>에서 저장한 함대를 고르면 그 함대가 지나갈 길이 초록으로, 도달 확률이 지점 아래에 나옵니다. 확률이 낮은 길은 흐리고, 숫자가 없는 지점은 가지 않는 곳입니다.</li>
       <li><span class="k">적 잠수함</span>·<span class="k">적 대함유도탄</span>은 그 길에서 만날 수 있는 지점입니다. 옆의 %는 그런 편성이 나올 비율이며, 없으면 늘 나옵니다.</li>
       <li>'도달 편성' 경로의 <span class="k">X 50%</span>는 X 지점에서 다음 지점으로 갈 확률입니다.</li>
       <li>적 편성의 <span class="k">출현 비중</span>은 그 지점 평소 편성의 가중치 비율입니다(전리품 이벤트 편성은 넣지 않음).</li>
@@ -711,9 +711,9 @@
   </div>
 </div>
 
-<script src="names.js?v=33ee3f5a"></script>
-<script src="calc.js?v=33ee3f5a"></script>
-<script src="rec.js?v=33ee3f5a"></script>
+<script src="names.js?v=953de604"></script>
+<script src="calc.js?v=953de604"></script>
+<script src="rec.js?v=953de604"></script>
 <script>
 const K_GUIDE = 'wsgr_map_guide_ok', K_OPEN = 'wsgr_map_open_all', K_ROT = 'wsgr_map_rotate_ok';
 // 가로로 눕힌 폰 = 정보 패널이 지도 위에 겹쳐 나오는 화면
@@ -1245,7 +1245,7 @@ function drawPicker(){
   const L = MY.list && MY.list.length ? MY.J.fleets.map((x, i) => [i, x.name || `제${i + 1}함대`]).filter(([i]) => seats(i).some(Boolean)) : [];
   if (!L.some(([i]) => i === MY.fleet)) { let w = null; try { w = localStorage.getItem(LAST); } catch {} MY.fleet = w === null || !MY.list ? -1 : L.find(([, n]) => n === w)?.[0] ?? -1; }
   $('mfl').hidden = !L.length;
-  $('mfl').innerHTML = `<option value="-1">내 함대의 길</option>` + L.map(([i, n]) => `<option value="${i}"${i === MY.fleet ? ' selected' : ''}>${esc(n)}</option>`).join(''); placePicker();
+  $('mfl').innerHTML = `<option value="-1">내 함대</option>` + L.map(([i, n]) => `<option value="${i}"${i === MY.fleet ? ' selected' : ''}>${esc(n)}</option>`).join(''); placePicker();
 }
 $('mfl').onchange = e => { MY.fleet = +e.target.value; try { MY.fleet < 0 ? localStorage.removeItem(LAST) : localStorage.setItem(LAST, e.target.selectedOptions[0].textContent); } catch {} refreshState(); };
 $('mfl').addEventListener('click', e => e.stopPropagation());
