@@ -45,8 +45,19 @@
   .ttl h1 { flex:0 1 auto; min-width:0; margin:0; font-size:14px; font-weight:700; overflow:hidden; text-overflow:ellipsis; }
   .ttl .zh { flex:0 100 auto; min-width:0; margin-left:0; font-size:11px; overflow:hidden; text-overflow:ellipsis; }
   .ttl .note { margin:0; }
-  .brand { flex:0 0 auto; font-size:12px; color:var(--faint); white-space:nowrap; }
-  @media (max-width: 1000px) { .brand { display:none; } }
+  /* 다른 도감으로: 넓은 화면은 줄, 좁은 화면은 '도감' 단추 */
+  .gnav { flex:0 0 auto; display:flex; }
+  .gnav a { padding:0 10px; line-height:30px; color:var(--sub); font-size:13px; text-decoration:none; }
+  .gnav a:hover, .gmn a:hover { color:var(--text); }
+  .gmn { display:none; position:relative; flex:0 0 auto; }
+  .gmn summary { list-style:none; height:30px; padding:0 10px; display:inline-flex; align-items:center; border:1px solid var(--line2); border-radius:2px; font-size:13px; color:var(--sub); cursor:pointer; }
+  .gmn summary::-webkit-details-marker { display:none; }
+  .gmn[open] summary { color:var(--text); }
+  .gmn nav { position:absolute; right:0; top:calc(100% + 4px); z-index:19; min-width:112px; background:var(--bg2); border:1px solid var(--line2); border-radius:2px; }
+  .gmn a { display:block; padding:0 14px; line-height:44px; color:var(--sub); text-decoration:none; }
+  .gmn a + a { border-top:1px solid var(--line); }
+  @media (max-width: 1000px) { .gnav { display:none; } .gmn { display:block; } }
+  @media (pointer: coarse) { .gmn summary { height:34px; } }
   @media (pointer: coarse) { .bar { height:42px; } .pickb { height:34px; } }
   /* 위 줄 오른쪽 끝 'ⓘ 사이트 정보' 단추(해역 이름이 먼저 줄어들고 이 단추는 늘 보인다) */
   .bar { padding-right:6px; }
@@ -239,6 +250,7 @@
   .about .end { display:flex; align-items:center; flex-wrap:wrap; gap:8px 16px; margin-top:18px; padding-top:14px; border-top:1px solid var(--line); font-size:12px; color:var(--faint); }
   .about .end .btn { padding:6px 12px; font-size:12.5px; }
   .about [hidden] { display:none !important; }
+  .about .crl { display:inline-flex; align-items:center; margin-top:8px; padding:6px 12px; font-size:12.5px; text-decoration:none; }
   /* 제보 진입 단추(작은 글자 단추)와 제보 판. 판은 다른 판·지점 상세 위에 한 단 더 얹힌다 */
   .repb { display:inline-flex; align-items:center; gap:6px; padding:6px 12px; font-size:12.5px; }
   .repb svg { width:13px; height:13px; fill:none; stroke:currentColor; stroke-width:1.4; stroke-linejoin:round; stroke-linecap:round; }
@@ -371,6 +383,8 @@
   .pic .ty { position:absolute; left:0; bottom:0; padding:0 5px; font-size:11px; color:var(--text); background:rgba(13,20,29,.85); }   /* 함선 도감(dogam.css)과 같은 꼴 */
   .pic .ty.na { left:auto; right:0; }
   .pic .ty.no { top:0; bottom:auto; font-variant-numeric:tabular-nums; }
+  a.pic:hover { border-color:var(--sub); }
+  .tile a.tn { color:inherit; text-decoration:none; }
   .tile .tn { display:block; margin-top:4px; font-size:12px; line-height:1.35; white-space:normal; word-break:keep-all; overflow-wrap:anywhere; }
   .tile .eg { display:none; }
   .tile.egg.on .eg { display:inline; }
@@ -516,7 +530,8 @@
 <div class="bar">
   <button type="button" class="pickb" id="pickb" aria-haspopup="dialog" aria-expanded="false" aria-controls="pick" title="다른 해역 고르기"><span id="pickt">해역</span><svg class="chev" viewBox="0 0 12 12" aria-hidden="true"><path d="M2.5 4.5 6 8l3.5-3.5"/></svg></button>
   <div class="ttl" id="head"></div>
-  <span class="brand">해역 도감 · 전함소녀 R 비공식 팬 자료</span>
+  <nav class="gnav" aria-label="다른 도감"><a href="ship.html">함선</a><a href="goods.html#dish">요리</a><a href="goods.html#desk">전시품</a><a href="fleet.html">내 모항</a></nav>
+  <details class="gmn" id="gmn"><summary>도감</summary><nav aria-label="다른 도감"><a href="ship.html">함선</a><a href="goods.html#dish">요리</a><a href="goods.html#desk">전시품</a><a href="fleet.html">내 모항</a></nav></details>
   <div class="vsw" id="vsw" style="display:none" role="group" aria-label="정보 패널 시안 고르기" title="정보 패널 방식 시안(시험용)"><span>시안</span></div>
   <button type="button" class="aboutb" id="aboutb" aria-haspopup="dialog" aria-expanded="false" aria-controls="about" aria-label="사이트 정보" title="사이트 정보"><svg viewBox="0 0 18 18" aria-hidden="true"><circle cx="9" cy="9" r="7.3"/><path d="M9 8v5"/><path d="M9 5.2v.1" stroke-width="1.8"/></svg></button>
 </div>
@@ -555,13 +570,7 @@
   <div class="ibody">
     <p class="lead">전함소녀 R 해역의 지도, 갈라지는 길의 조건, 적 편성, 드롭 함선을 한곳에 모은 비공식·비영리 팬 자료입니다.</p>
 
-    <h3>원작과 저작권</h3>
-    <p>원작: 전함소녀 R (Warship Girls R) / Moe Fantasy</p>
-    <p>게임 자료·그림·이름에 대한 권리는 원작사에 있습니다. 지도 그림은 게임 자료를 합성해 만든 것입니다.</p>
-
-    <h3>자료 기준</h3>
-    <p>게임 클라이언트 <span id="ver" class="num">0.0.650.2</span> 자료에서 읽었습니다.</p>
-    <p>함선 이름과 함종 약칭은 WSGirlobalR 한글 패치 표기를 따릅니다. 드롭 함선 이름 아래 작은 글씨는 한글 패치 도감의 국적어 명칭입니다.</p>
+    <p><a class="btn crl" href="credits.html">크레딧</a></p>
 
     <h3>보는 법</h3>
     <ul class="ab">
@@ -575,7 +584,7 @@
       <li>적 편성의 <span class="k">출현 비중</span>은 그 지점 평소 편성의 가중치 비율입니다(전리품 이벤트 편성은 넣지 않음).</li>
       <li>해역 목록의 <span class="k">작은 점</span>과 지점의 <span class="k">전리품 이벤트</span> 표지: 전리품 이벤트 기간에 그 지점 적 편성이 '심해 전리품 수송대'로 바뀝니다.</li>
       <li>적 편성에 <span class="k">특수</span>가 있는 지점은 S승으로 격파하기 전에는 특수 편성만, 격파한 뒤에는 평소 편성만 나옵니다. 격파 완료 체크에 따라 지금 안 나오는 쪽이 흐려집니다.</li>
-      <li>드롭 묶음 이름 <span class="k">일반·고급·희귀·보스 노드 한정</span>은 게임의 해역 드롭 묶음 이름이고, <span class="k">특수 노드 한정</span>은 그 지점에서만 나오는 함선입니다. 함선 그림의 글자는 왼쪽 위가 도감 번호, 왼쪽 아래가 함종, 오른쪽 아래가 국적입니다.</li>
+      <li>드롭 묶음 이름 <span class="k">일반·고급·희귀·보스 노드 한정</span>은 게임의 해역 드롭 묶음 이름이고, <span class="k">특수 노드 한정</span>은 그 지점에서만 나오는 함선입니다. 함선 그림의 글자는 왼쪽 위가 도감 번호, 왼쪽 아래가 함종, 오른쪽 아래가 국적입니다. 이름 아래 작은 글씨는 국적어 명칭입니다.</li>
     </ul>
 
     <h3>계산의 가정과 한계</h3>
@@ -821,10 +830,11 @@ function shipGrid(ships){
     const ko = s.ko || s.zh, src = ICONS.ship[s.cid] || '';
     const ty = (ICONS.stype || {})[s.cid] || '', na = (ICONS.nation || {})[s.cid] || '', no = (ICONS.no || {})[s.cid];
     const nat = (ICONS.native || {})[s.cid] || s.zh;   // 늘 보이는 원어명: 패치 도감의 국적어 명칭(없으면 중문). 한글 이름과 같으면 생략
+    const url = `ship.html#${String(s.cid).startsWith('18') ? 'L' : ''}${(s.cid % 1000000) / 100 | 0}/${s.cid}`;   // 함선 문서
     const egg = EGG[s.cid];   // 숨은 반응: 누르면 원어명 뒤에 붙는 글(사용자 요청 12-19, 퀸시만)
     return `<li><div class="tile${egg ? ' egg' : ''}">` +
-      `<span class="pic"><span class="ph0">${esc([...ko][0] || '?')}</span>${imgTag(src, 88, 88)}${ty ? `<span class="ty">${esc(ty)}</span>` : ''}${na ? `<span class="ty na">${esc(na)}</span>` : ''}${no ? `<span class="ty no">No. ${no}</span>` : ''}</span>` +
-      `<span class="tn">${esc(ko)}${s.ko ? '' : '<span class="nok">번역 없음</span>'}</span>${nat && nat !== ko ? `<span class="tz" lang="und">${esc(nat)}${egg ? `<span class="eg"> ${esc(egg)}</span>` : ''}</span>` : ''}</div></li>`;
+      `<a class="pic" href="${url}" aria-label="${esc(ko)} 함선 문서"><span class="ph0">${esc([...ko][0] || '?')}</span>${imgTag(src, 88, 88)}${ty ? `<span class="ty">${esc(ty)}</span>` : ''}${na ? `<span class="ty na">${esc(na)}</span>` : ''}${no ? `<span class="ty no">No. ${no}</span>` : ''}</a>` +
+      `<a class="tn" href="${url}" tabindex="-1">${esc(ko)}${s.ko ? '' : '<span class="nok">번역 없음</span>'}</a>${nat && nat !== ko ? `<span class="tz" lang="und">${esc(nat)}${egg ? `<span class="eg"> ${esc(egg)}</span>` : ''}</span>` : ''}</div></li>`;
   }).join('')}</ul>`;
 }
 const EGG = { '10004012': '0v0' };   // 퀸시
@@ -847,7 +857,6 @@ function renderChips(ch){
 const iconsP = fetch('data/ship_icons.json').then(r => r.json()).then(j => { ICONS = j; }).catch(() => {});   // 그림 표가 없어도 글자 자리표시로 돈다
 Promise.all([Names.json('data/maps.json'), iconsP]).then(([idx]) => {
   IDX = idx;
-  $('ver').textContent = idx.version;
   const chs = [...new Set(idx.maps.map(chOf))];
   $('chaps').insertAdjacentHTML('beforeend', chs.map(c => `<button type="button" data-c="${c}" title="${c}장">${c}</button>`).join(''));
   $('chaps').querySelectorAll('button').forEach(b => b.onclick = () => renderChips(+b.dataset.c));
@@ -1456,7 +1465,7 @@ $('scrim').onclick = closeLayer;
    본문은 JSON 문자열, Content-Type은 text/plain(CORS 미리 묻기를 피함). 중계가 비공개 저장소에 이슈로 만든다.
    열 때 기록을 한 단 쌓아(지점 상세·정보 판 위에 얹힘) 뒤로 가기·Esc·취소·×로 닫는다. */
 const REPORT_URL = 'https://script.google.com/macros/s/AKfycbw8Cs7SevLoHokhxTA_SeG_HWf3u8lZtfBdMRVijZXzU1EHS_qK4_LsywpC9nRGTyns/exec';
-const REPORT_TAG = 'wsgrMapGuide-report-v1', SITE_UPDATED = '2026-12-20', K_DEV = 'wsgr_map_devid', REPORT_MAX = 1000;
+const REPORT_TAG = 'wsgrMapGuide-report-v1', SITE_UPDATED = '2026-12-24', K_DEV = 'wsgr_map_devid', REPORT_MAX = 1000;
 const REPORT_ERR = {
   cooldown: '방금 보내셨습니다. 2분 뒤 다시 보내 주세요.',
   daily_limit: '오늘 접수 한도가 찼습니다. 내일 다시 보내 주세요.',
@@ -1581,6 +1590,9 @@ $('rptx').onclick = closeReport;
 $('rpt').addEventListener('click', e => { if (e.target === $('rpt')) closeReport(); });   // 넓은 화면의 판 바깥
 $('repAbout').onclick = () => openReport('about');
 $('repInfo').onclick = () => openReport('info');
+
+document.addEventListener('click', e => { if (!e.target.closest('#gmn')) $('gmn').open = false; });
+document.addEventListener('keydown', e => { if (e.key === 'Escape') $('gmn').open = false; });
 
 let hintDone = false, hintT = 0;
 function showHint(){

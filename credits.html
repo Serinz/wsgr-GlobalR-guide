@@ -1,0 +1,42 @@
+<!doctype html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>크레딧 · WSGirlobalR 도감</title>
+<link rel="stylesheet" href="dogam.css">
+</head>
+<body>
+<nav class="bar"><a href="index.html">해역</a><a href="ship.html">함선</a><a href="goods.html#dish">요리</a><a href="goods.html#desk">전시품</a><a href="fleet.html">내 모항</a><span class="ver num" id="ver"></span><a href="#" class="cr on" aria-label="크레딧" title="크레딧">ⓘ</a></nav>
+<main class="crd">
+  <h1>WSGirlobalR 도감</h1>
+  <p>전함소녀 R의 해역, 함선, 요리, 전시품을 한국어로 모은 비공식·비영리 팬 자료입니다.</p>
+
+  <section><h2>원작</h2>
+    <dl>
+      <dt>게임</dt><dd>전함소녀 R <span lang="zh">战舰少女R</span> (Warship Girls R)</dd>
+      <dt>원작사</dt><dd>Moe Fantasy</dd>
+    </dl>
+    <p>게임 자료, 그림, 이름에 대한 권리는 원작사에 있습니다. 해역 지도는 게임 그림을 합성해 만들었습니다.</p>
+  </section>
+
+  <section><h2>자료</h2>
+    <dl>
+      <dt>게임 자료</dt><dd>중국 서버 클라이언트 <span class="num" id="cv"></span></dd>
+      <dt>한국어 이름</dt><dd>WSGirlobalR 한글 패치</dd>
+    </dl>
+  </section>
+
+  <section><h2>참고한 곳</h2>
+    <dl>
+      <dt><a href="https://www.zjsnrwiki.com/" target="_blank" rel="noopener" lang="zh">舰R百科</a></dt><dd>능력치 계산, 우회 확률, 봉쇄 전황 대조</dd>
+      <dt>TapTap 이용자 글</dt><dd>레이싱 버프의 <a href="https://www.taptap.cn/moment/15207216562833111" target="_blank" rel="noopener">시간</a>과 <a href="https://www.taptap.cn/moment/39064192992413165" target="_blank" rel="noopener">국적 조건</a></dd>
+      <dt><a href="https://js.ntwikis.com/" target="_blank" rel="noopener" lang="zh">舰少资料库</a></dt><dd>도감 구성</dd>
+    </dl>
+  </section>
+</main>
+<script>
+fetch('data/maps.json').then(r => r.json()).then(j => { document.getElementById('cv').textContent = document.getElementById('ver').textContent = j.version; }).catch(() => {});
+</script>
+</body>
+</html>

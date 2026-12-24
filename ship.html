@@ -1,0 +1,118 @@
+<!doctype html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>함선 · WSGirlobalR 도감</title>
+<link rel="stylesheet" href="dogam.css">
+</head>
+<body>
+<nav class="bar"><a href="index.html" id="toMap">해역</a><a href="#" class="on">함선</a><a href="goods.html#dish">요리</a><a href="goods.html#desk">전시품</a><a href="fleet.html">내 모항</a><span class="ver num" id="ver"></span><a href="credits.html" class="cr" aria-label="크레딧" title="크레딧">ⓘ</a></nav>
+<main>
+  <div id="list">
+    <div class="find">
+      <input id="q" type="search" placeholder="이름, 도감 번호, 원어명, 중국어, 초성" aria-label="함선 찾기" autocomplete="off">
+      <select id="ft" aria-label="함종"></select><select id="fc" aria-label="국적"></select>
+    </div>
+    <p class="cnt" id="cnt"></p>
+    <ul class="sg" id="grid"></ul>
+    <p class="none" id="none" hidden>찾는 함선이 없습니다.</p>
+  </div>
+  <article id="doc" hidden></article>
+</main>
+<script src="names.js"></script>
+<script src="dogam.js"></script>
+<script>
+const MAP = 'index.html';
+const GROUP = {4:'보스 노드 한정', 3:'희귀', 2:'고급', 1:'일반'};
+let IDX = null, cur = null, fcid = 0, LV = 3, scrollKeep = 0;
+
+function drawList(){
+  const q = $('q').value.trim(), t = $('ft').value, c = $('fc').value, hit = finder(q), nq = norm(q), n = dexNo(q), at = s => n ? s.n.indexOf(n) : -1;
+  const r = IDX.ships.filter(s => (!t || s.type === t) && (!c || s.country === c) && (at(s) >= 0 || hit(s.k)));
+  if (nq) r.sort((a, b) => (at(b) >= 0) - (at(a) >= 0) || b.k.some(x => x.startsWith(nq)) - a.k.some(x => x.startsWith(nq)));
+  $('cnt').textContent = r.length + '척';
+  $('none').hidden = !!r.length;
+  $('grid').innerHTML = r.map(s => `<li><a class="tile" href="#${s.no}${at(s) > 0 ? '/' + s.cids[at(s)] : ''}"><span class="pic"><img src="img/ship/${esc(s.pic)}.webp" alt="" loading="lazy" decoding="async"><span class="ty">${esc(s.type)}</span><span class="ty na">${esc(s.country)}</span><span class="ty no">No. ${at(s) >= 0 ? n : s.n[0]}</span></span><span class="tn">${esc(s.ko)}</span>${s.nat && s.nat !== s.ko ? `<span class="tz" lang="und">${esc(s.nat)}</span>` : ''}${s.tag ? `<span class="tz">${esc(s.tag)}</span>` : ''}</a></li>`).join('');
+}
+
+/* 처음 → 최대(최대 레벨, 강화 최대). 파랑 = 레벨, 초록 = 강화로 오르는 값 */
+function statHtml(f){
+  const li = (n, a, b = a, c = '') => `<div><span>${n}</span>${a === b ? '' : `<em>${esc(a)}</em><u aria-label="에서">→</u>`}<b class="${a === b ? '' : c}">${esc(b)}</b></div>`;
+  return STAT.map(([k, n]) => li(n, f.stat[k][0], f.stat[k][1], f.stat[k].length > 2 ? 'c-lv' : 'c-up')).join('') + li('속도', f.speed + ' kt') + li('사정', f.range);
+}
+function dropHtml(f){
+  let h = '';
+  for (const g of [4, 3, 2, 1]) {
+    const a = f.drops.filter(d => d.group === g);
+    if (a.length) h += `<p class="lbl${g === 3 ? ' rare' : ''}">${GROUP[g]}</p>` + mapLinks(a);
+  }
+  const n = f.drops.filter(d => d.node);
+  if (n.length) h += '<p class="lbl">특수 노드 한정</p>' + mapLinks(n);
+  const ac = f.access.filter(a => !(f.drops.length && a.startsWith('맵 드롭')));
+  if (ac.length) h += `<p class="acc${f.drops.length ? ' lbl' : ''}">${ac.map(esc).join(' · ')}</p>`;
+  return h;
+}
+const mapLinks = a => `<div class="maps">${a.map(d => `<a href="${MAP}#${d.map}"><b>${d.map}</b><span>${esc(kz(d.name))}${d.node ? ` · ${esc(d.node)} 지점` : ''}</span></a>`).join('')}</div>`;
+
+function drawDoc(){
+  const fs = cur.forms, f = fs.find(x => x.cid === fcid) || fs[0];
+  const base = fs.find(x => x.evo && x.evo.to === f.cid), after = f.evo;
+  const nm = kz(f.name), sect = (t, b, x = '') => b ? `<section><h2>${t}${x}</h2>${b}</section>` : '';
+  const seg = (id, a, on) => `<span class="seg" id="${id}">${a.map(([v, t]) => `<button type="button" data-v="${v}" aria-pressed="${v === on}">${t}</button>`).join('')}</span>`;
+  const label = (x, i) => fs.some(y => y.evo && y.evo.to === x.cid) ? '개조 후' : x.evo ? '개조 전' : kz(x.name);
+  document.title = nm + ' · WSGirlobalR 도감';
+  const slots = Array.from({length: Math.max(f.slots, f.equip.length)}, (_, i) => {
+    const e = f.equip[i], c = f.cap[i] || f.missile[i];
+    return `<li class="${e ? '' : 'no'}">${e ? `<img src="img/equip/${e.pic}.webp" alt="" loading="lazy">` : '<span class="e0"></span>'}<span>${e ? esc(kz(e)) + `<small>${bonus(e)}</small>` : '빈 칸'}</span>${c ? `<span class="cp num">탑재 ${c}</span>` : ''}</li>`;
+  }).join('');
+  const skillLv = Math.max(0, ...f.skills.map(s => s.lv.length));
+  const lv = Math.min(LV, skillLv);
+  $('doc').innerHTML = `<div class="doc">
+    <div class="art"><img src="img/shipm/${esc(f.pic)}.webp" alt="${esc(nm)}" width="218" height="585"></div>
+    <header class="hd"><h1>${esc(nm)}</h1><div>${f.native && f.native !== nm ? `<span class="nat" lang="und">${esc(f.native)}</span>` : ''}${f.name.zh && f.name.zh !== f.native ? `<span class="zh" lang="zh">${esc(f.name.zh)}</span>` : ''}</div>
+      <div class="meta"><b>${esc(f.type_full)}</b><span>${esc(f.country)}</span><span aria-label="별 ${f.star}개">${'★'.repeat(f.star)}</span>${kz(f.cls_no) ? `<span>${esc(kz(f.cls_no))}</span>` : ''}${kz(f.cls) && !kz(f.cls_no).includes(kz(f.cls)) ? `<span>${esc(kz(f.cls))}</span>` : ''}<span class="num">No. ${f.index}</span></div>
+      ${fs.length > 1 ? `<div class="forms">${seg('sf', fs.map((x, i) => [x.cid, label(x, i)]), f.cid)}</div>` : ''}
+      <div class="acts"><button type="button" class="btn pri" id="reg">내 모항에 등록</button><a href="fleet.html" id="mine"></a></div></header>
+    <div class="body">
+      ${sect('능력치', `<div class="st">${statHtml(f)}</div>`, `<span class="key">처음 → <span class="c-lv">Lv ${f.max_level}</span>, <span class="c-up">강화 최대</span></span>`)}
+      ${sect('얻는 곳', base ? '' : dropHtml(f))}
+      ${base ? sect('개조', cost(base.evo) + gain(base, f)) : after ? sect('개조', cost(after) + gain(f, fs.find(x => x.cid === after.to))) : ''}
+      ${sect('스킬', f.skills.map(s => `<div class="skill"><b>${esc(kz(s.title))}</b><p class="txt">${esc(kz(s.lv[Math.min(lv, s.lv.length) - 1])).replace(/\n/g, '<br>')}</p></div>`).join(''), skillLv > 1 ? seg('sl', Array.from({length: skillLv}, (_, i) => [i + 1, 'Lv ' + (i + 1)]), lv) : '')}
+      ${sect('장비', `<ul class="eq">${slots}</ul>${f.cats.length ? `<p class="lbl">장착 가능 종류</p><p class="acc txt">${f.cats.map(c => esc(kz(c))).join(' · ')}</p>` : ''}`)}
+      ${sect('보급', `<div class="cost"><span>연료 <b>${f.oil}</b></span><span>탄약 <b>${f.ammo}</b></span></div>`)}
+      ${sect('의상', f.skins.length ? `<p class="acc txt">${f.skins.map(s => esc(kz(s))).join(' · ')}</p>` : '')}
+      ${sect('소개', kz(f.desc) ? `<p class="desc txt">${esc(kz(f.desc)).replace(/\n/g, '<br>')}</p>` : '')}
+    </div></div>`;
+  const on = (id, fn) => { const e = $(id); if (e) e.onclick = v => { const b = v.target.closest('button'); if (b) { fn(+b.dataset.v); const y = scrollY; drawDoc(); scrollTo(0, y); const n = $(id); n && n.querySelector(`[data-v="${b.dataset.v}"]`)?.focus({preventScroll:true}); } }; };
+  const mine = () => My.read().ships.filter(s => s.no === cur.no).length, cnt = () => $('mine').textContent = mine() ? `내 모항에 ${mine()}척` : '';
+  cnt();
+  $('reg').onclick = () => { const j = My.read(), id = j.next++; j.ships.push({id, no:cur.no, cid:f.cid, ...fresh(f)}); if (My.write(j)) { cnt(); toast(`${nm} 등록`, '편집', `fleet.html#${id}`); } };
+  on('sl', v => LV = v);
+  on('sf', v => { fcid = v; history.replaceState(null, '', `#${cur.no}/${v}`); });
+}
+/* 개조로 달라지는 값(최대 레벨·강화 최대끼리 비교) */
+const gain = (a, b) => { const r = !b ? [] : STAT.map(([k, n]) => [n, b.stat[k][1] - a.stat[k][1]]).concat([['속도', b.speed - a.speed]]).filter(x => x[1]); return r.length ? `<div class="gain">${r.map(([n, d]) => `<span>${n} <b class="${d < 0 ? 'dn' : ''}">${d > 0 ? '+' : '−'}${Math.abs(+d.toFixed(2))}</b></span>`).join('')}</div>` : ''; };
+const cost = e => `<div class="cost"><span>레벨 <b>${e.level}</b></span>${e.need.map(n => `<span>${esc(kz(n.name))} <b>${n.value}</b></span>`).join('')}</div>`;
+
+function route(){
+  const [no, cid] = decodeURIComponent(location.hash.slice(1)).split('/');
+  const s = no && IDX.ships.find(x => x.no === no);
+  if (!s) { $('doc').hidden = true; $('list').hidden = false; document.title = '함선 · WSGirlobalR 도감'; scrollTo(0, scrollKeep); return; }
+  if (!$('list').hidden) scrollKeep = scrollY;
+  Names.json(`data/ship/${no}.json`).then(d => {
+    cur = d; fcid = +cid || d.forms[0].cid;
+    drawDoc(); $('list').hidden = true; $('doc').hidden = false; scrollTo(0, 0);
+  }).catch(() => { $('doc').innerHTML = '<p class="none">자료를 읽지 못했습니다.</p>'; $('list').hidden = true; $('doc').hidden = false; });
+}
+Names.json('data/ships.json').then(j => {
+  IDX = j; $('ver').textContent = j.version;
+  j.ships.forEach(s => { s.k = s.q.map(norm); });
+  const opt = (a, t) => `<option value="">${t}</option>` + a.map(x => `<option>${esc(x)}</option>`).join('');
+  $('ft').innerHTML = opt(j.types, '함종 전체'); $('fc').innerHTML = opt(j.countries, '국적 전체');
+  $('q').oninput = $('ft').onchange = $('fc').onchange = drawList;
+  drawList(); route(); window.onhashchange = route;
+}).catch(() => { $('cnt').textContent = '자료를 읽지 못했습니다.'; });
+</script>
+</body>
+</html>

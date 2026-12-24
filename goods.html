@@ -1,0 +1,56 @@
+<!doctype html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>요리 · WSGirlobalR 도감</title>
+<link rel="stylesheet" href="dogam.css">
+</head>
+<body>
+<nav class="bar"><a href="index.html">해역</a><a href="ship.html">함선</a><a href="#dish" data-k="dish">요리</a><a href="#desk" data-k="desk">전시품</a><a href="fleet.html">내 모항</a><span class="ver num" id="ver"></span><a href="credits.html" class="cr" aria-label="크레딧" title="크레딧">ⓘ</a></nav>
+<main>
+  <div class="find"><input id="q" type="search" placeholder="이름, 효과, 중국어, 초성" aria-label="찾기" autocomplete="off">
+    <select id="fk" aria-label="능력치"></select><select id="fc" aria-label="국적"></select></div>
+  <p class="cnt" id="cnt" role="status"></p>
+  <ul class="gl" id="gl"></ul>
+</main>
+<script src="names.js"></script>
+<script src="dogam.js"></script>
+<script>
+/* 요리·전시품 도감. 등록은 '가지고 있음'이고, 적용은 내 모항의 시설에서 한다 */
+let J, kind = 'dish';
+const REG = {dish:'dishes', desk:'desks'}, NAME = Object.fromEntries([...STAT, ['speed', '속도']]);
+const load = () => { J = My.read(); J.port = portFix(J.port); };
+function fill(){
+  const L = PORT[kind], ks = [...new Set(L.flatMap(x => Object.keys(x.st)))].sort((a, b) => Object.keys(NAME).indexOf(a) - Object.keys(NAME).indexOf(b)), cs = new Set(L.flatMap(x => x.co || []));
+  $('fk').innerHTML = '<option value="">능력치 전체</option>' + ks.map(k => `<option value="${k}">${NAME[k]}</option>`).join('') + (L.some(x => !Object.keys(x.st).length) ? '<option value="etc">그 밖의 효과</option>' : '');
+  $('fc').innerHTML = '<option value="">국적 전체</option><option value="0">국적 제한 없음</option>' + PORT.co.filter(([c]) => cs.has(c)).map(([c, n]) => `<option value="${c}">${esc(n)}</option>`).join('');
+}
+function draw(){
+  const hit = finder($('q').value), k = $('fk').value, c = $('fc').value, p = J.port;
+  const L = PORT[kind].filter(x => hit([kz(x.name), x.name.zh, kz(x.ef), kz(x.who)].map(norm)) && (!k || (k === 'etc' ? !Object.keys(x.st).length : k in x.st)) && (!c || (+c ? x.co?.includes(+c) : !x.co)));
+  $('cnt').textContent = `${L.length}개` + (p[REG[kind]].length ? ` · 등록 ${p[REG[kind]].length}개` : '');
+  $('gl').innerHTML = L.map(x => {
+    const on = p[REG[kind]].includes(x.cid), ef = kz(x.ef), ds = kz(x.desc).replace(ef, '').trim();
+    return `<li><img src="img/goods/${x.cid}.webp" alt="" loading="lazy"><h3>${esc(kz(x.name))}${x.star ? `<small>${'★'.repeat(x.star)}</small>` : ''}</h3><div class="ef">${esc(kind === 'dish' ? `${kz(x.who)} ${ef}` : ef)}</div>${kind === 'dish' ? `<div class="gm num"><span>${x.min}분</span><span>연료 ${x.use[0]}</span><span>탄약 ${x.use[1]}</span><span>강재 ${x.use[2]}</span><span>알루미늄 ${x.use[3]}</span></div>` : ''}${ds ? `<p>${esc(ds)}</p>` : '<p></p>'}<button type="button" class="btn${on ? ' in' : ''}" data-c="${x.cid}" aria-pressed="${on}">${on ? '등록됨' : '내 모항에 등록'}</button></li>`;
+  }).join('') || '<li class="none">찾는 항목이 없습니다.</li>';
+}
+$('gl').onclick = e => {
+  const b = e.target.closest('[data-c]'); if (!b) return; load();
+  const p = J.port, a = p[REG[kind]], c = +b.dataset.c, i = a.indexOf(c), nm = kz(PORT[kind].find(x => x.cid === c).name);
+  if (i < 0) a.push(c); else { a.splice(i, 1); if (kind === 'dish') { if (p.dish === c) p.dish = 0; } else p.desk = p.desk.filter(x => x !== c); }
+  if (!My.write(J)) return load();
+  draw(); $('gl').querySelector(`[data-c="${c}"]`)?.focus({preventScroll:true});
+  toast(i < 0 ? `${nm} 등록` : `${nm} 등록 해제`, i < 0 ? '내 모항에서 적용' : '', 'fleet.html#port');
+};
+$('q').oninput = $('fk').onchange = $('fc').onchange = draw;
+function route(){
+  kind = location.hash === '#desk' ? 'desk' : 'dish'; document.title = `${kind === 'desk' ? '전시품' : '요리'} · WSGirlobalR 도감`;
+  document.querySelectorAll('[data-k]').forEach(a => a.classList.toggle('on', a.dataset.k === kind));
+  $('q').value = ''; fill(); draw(); scrollTo(0, 0);
+}
+loadPort().then(() => { $('ver').textContent = PORT.version; load(); route(); addEventListener('hashchange', route); addEventListener('storage', e => { if (e.key === KEY) { load(); draw(); } }); addEventListener('pageshow', e => { if (e.persisted) { load(); draw(); } }); })
+  .catch(() => $('cnt').textContent = '자료를 읽지 못했습니다.');
+</script>
+</body>
+</html>
