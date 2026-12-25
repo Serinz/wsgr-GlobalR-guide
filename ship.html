@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>함선 · WSGirlobalR 도감</title>
-<link rel="stylesheet" href="dogam.css?v=6772e284">
+<link rel="stylesheet" href="dogam.css?v=15c22577">
 </head>
 <body>
 <nav class="bar"><a href="sea.html" id="toMap">해역</a><a href="#" class="on">함선</a><a href="equip.html">장비</a><a href="goods.html#dish">요리</a><a href="goods.html#desk">전시품</a><a href="school.html">학원</a><a href="quiz.html">퀴즈</a><a href="fleet.html">내 모항</a><span class="ver num" id="ver"></span><a class="lg" href="en/ship.html" lang="en" hreflang="en">English</a><a href="credits.html" class="cr" aria-label="크레딧" title="크레딧">ⓘ</a></nav>
@@ -22,9 +22,9 @@
   </div>
   <article id="doc" hidden></article>
 </main>
-<script src="names.js?v=6772e284"></script>
-<script src="calc.js?v=6772e284"></script>
-<script src="dogam.js?v=6772e284"></script>
+<script src="names.js?v=15c22577"></script>
+<script src="calc.js?v=15c22577"></script>
+<script src="dogam.js?v=15c22577"></script>
 <script>
 const MAP = 'sea.html';
 const GROUP = {4:'보스 노드 한정', 3:'희귀', 2:'고급', 1:'일반'};
@@ -109,7 +109,7 @@ function drawAbyss(){
   const slots = (f.equip || []).map((e, i) => ((c = f.cap[i]) => `<li class="s"><a class="sl" href="equip.html#${e.cid}">${e.cid > 2e7 ? '' : `<img src="img/equip/${e.pic}.webp" alt="" loading="lazy">`}<span>${esc(kz(e))}<small>${bonus(e)}</small></span>${c ? `<span class="cp num">탑재 ${c}</span>` : ''}</a></li>`)()).join('');
   document.title = nm + ' · WSGirlobalR 도감';
   $('doc').innerHTML = `<div class="doc">
-    <div class="art"><img src="img/shipm/${esc(cur.pic)}.webp" alt="${esc(nm)}" width="218"${cur.wide ? '' : ' height="585"'}></div>
+    <div class="art"><img src="img/shipm/${esc(cur.pic)}.webp" alt="${esc(nm)}" width="218" height="585"></div>
     <header class="hd"><h1>${esc(nm)}</h1><div>${f.name.zh && f.name.zh !== nm ? `<span class="zh" lang="zh">${esc(f.name.zh)}</span>` : ''}</div>
       <div class="meta"><b>${esc(f.type_full)}</b><span>심해함대</span><span aria-label="별 ${f.star}개">${'★'.repeat(f.star)}</span><span>Lv ${sp(f.lv)}</span><span class="num">No. ${cur.no}</span></div>
       ${fs.length > 1 ? `<div class="forms fw">${fs.map(x => `<button type="button" data-v="${x.cid}" aria-pressed="${x === f}">${esc(x.label || kz(x.name))}</button>`).join('')}</div>` : ''}</header>
