@@ -713,9 +713,9 @@
   </div>
 </div>
 
-<script src="names.js?v=15c22577"></script>
-<script src="calc.js?v=15c22577"></script>
-<script src="rec.js?v=15c22577"></script>
+<script src="names.js?v=284c0962"></script>
+<script src="calc.js?v=284c0962"></script>
+<script src="rec.js?v=284c0962"></script>
 <script>
 const K_GUIDE = 'wsgr_map_guide_ok', K_OPEN = 'wsgr_map_open_all', K_ROT = 'wsgr_map_rotate_ok';
 // 가로로 눕힌 폰 = 정보 패널이 지도 위에 겹쳐 나오는 화면
@@ -910,6 +910,8 @@ function shipGrid(ships){
   }).join('')}</ul>`;
 }
 const EGG = { '10004012': '0v0' };   // 퀸시
+/* 아직 그림을 넣지 않은 함선(12-25): 깨진 그림 대신 같은 크기의 빈 칸을 둔다 */
+addEventListener('error', e => { const i = e.target; if (i.tagName === 'IMG' && /img\/shipm?\//.test(i.src)) { if (i.closest('.art')) i.style.aspectRatio = '218/585'; i.src = 'data:image/gif;base64,R0lGODlhAQABAAAAACH5BAEKAAEALAAAAAABAAEAAAICTAEAOw=='; } }, true);
 document.addEventListener('click', e => { const t = e.target.closest('.tile.egg'); if (t) t.classList.toggle('on'); });
 // 묶음별 소제목 + 바둑판. 희귀 묶음 소제목만 강조색
 const groupGrids = gs => gs.map(g => `<div class="grp${g.group === 3 ? ' rare' : ''}">${esc(DROP_GROUP[g.group] || g.group)} · ${g.ships.length}척</div>${shipGrid(g.ships)}`).join('');

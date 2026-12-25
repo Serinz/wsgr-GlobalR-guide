@@ -1,5 +1,7 @@
 /* 함선 도감(ship.html), 요리·전시품 도감(goods.html), 내 모항(fleet.html)이 함께 쓰는 화면 도구. 계산과 저장은 calc.js */
 const $ = i => document.getElementById(i);
+/* 아직 그림을 넣지 않은 함선(12-25): 깨진 그림 대신 같은 크기의 빈 칸을 둔다 */
+addEventListener('error', e => { const i = e.target; if (i.tagName === 'IMG' && /img\/shipm?\//.test(i.src)) { if (i.closest('.art')) i.style.aspectRatio = '218/585'; i.src = 'data:image/gif;base64,R0lGODlhAQABAAAAACH5BAEKAAEALAAAAAABAAEAAAICTAEAOw=='; } }, true);
 /* 본문 스크롤: 사이트가 아니라 main 이 스크롤한다. 처음부터 키보드(스페이스·PageDown)로도 내려가게 초점을 둔다 */
 const SC = document.querySelector('main');
 SC.tabIndex = -1; SC.focus({preventScroll:true});
