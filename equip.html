@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>장비 · WSGirlobalR 도감</title>
-<link rel="stylesheet" href="dogam.css?v=6bf2ed25">
+<link rel="stylesheet" href="dogam.css?v=6772e284">
 </head>
 <body>
 <nav class="bar"><a href="sea.html">해역</a><a href="ship.html">함선</a><a href="#" class="on">장비</a><a href="goods.html#dish">요리</a><a href="goods.html#desk">전시품</a><a href="school.html">학원</a><a href="quiz.html">퀴즈</a><a href="fleet.html">내 모항</a><span class="ver num" id="ver"></span><a class="lg" href="en/equip.html" lang="en" hreflang="en">English</a><a href="credits.html" class="cr" aria-label="크레딧" title="크레딧">ⓘ</a></nav>
@@ -14,42 +14,49 @@
       <select id="fk" aria-label="종류"></select><select id="fs" aria-label="능력치"></select><select id="ft" aria-label="함종"></select></div>
     <p class="cnt" id="cnt" role="status"></p>
     <ul class="el" id="el"></ul>
+    <h2 class="abh" id="abh" hidden>심해 장비</h2>
+    <ul class="el" id="abl"></ul>
     <p class="empty" id="none" hidden>찾는 장비가 없습니다.</p>
   </div>
   <article id="doc" hidden></article>
 </main>
-<script src="names.js?v=6bf2ed25"></script>
-<script src="calc.js?v=6bf2ed25"></script>
-<script src="dogam.js?v=6bf2ed25"></script>
+<script src="names.js?v=6772e284"></script>
+<script src="calc.js?v=6772e284"></script>
+<script src="dogam.js?v=6772e284"></script>
 <script>
 /* 장비 도감. 보기와 찾기만 한다. 주소 #<장비 cid> = 그 장비 */
-let EQ = [], INFO = {}, keep = 0;
+let EQ = [], INFO = {}, USE = {}, keep = 0;      // USE = 장비 → 그것을 가진 심해함
+const AN = '심해 장비', pl = e => !e.abyss;
 const star = n => '★'.repeat(n), catOf = e => kz(e.cat);
 function fill(){
   const opt = (id, all, a) => $(id).innerHTML = `<option value="">${all}</option>` + a.map(([v, t]) => `<option value="${esc(v)}">${esc(t)}</option>`).join('');
-  opt('fk', '종류 전체', [...new Set(EQ.map(catOf))].map(c => [c, c]));
+  opt('fk', '종류 전체', [...new Set(EQ.filter(pl).map(catOf)), AN].map(c => [c, c]));
   opt('fs', '능력치 전체', ESTAT.filter(([k]) => EQ.some(e => e.st[k] > 0)));
-  const ty = new Map(EQ.flatMap(e => INFO[e.cid].ty).map(([t]) => [t, t])); opt('ft', '함종 전체', [...ty]);
+  const ty = new Map(EQ.filter(pl).flatMap(e => INFO[e.cid].ty).map(([t]) => [t, t])); opt('ft', '함종 전체', [...ty]);
 }
 function draw(){
   const v = $('q').value, hit = finder(v), no = dexNo(v), k = $('fk').value, s = $('fs').value, t = $('ft').value;
-  const a = EQ.filter(e => (!k || catOf(e) === k) && (!s || e.st[s] > 0) && (!t || INFO[e.cid].ty.some(x => x[0] === t)) && (no && e.index === no || hit(e.k)));
+  const a = EQ.filter(e => (!k || catOf(e) === k || e.abyss && (k === AN || k.startsWith(catOf(e)) && /^\s*[-(]/.test(k.slice(catOf(e).length)))) && (!s || e.st[s] > 0) && (!t || pl(e) && INFO[e.cid].ty.some(x => x[0] === t)) && (no && e.index === no || hit(e.k)));
   if (s) a.sort((x, y) => y.st[s] - x.st[s]); if (no) a.sort((x, y) => (y.index === no) - (x.index === no));
   $('cnt').textContent = a.length + '개'; $('none').hidden = !!a.length;
-  $('el').innerHTML = a.map(e => `<li><a href="#${e.cid}"><img src="img/equip/${e.pic}.webp" alt="" loading="lazy" decoding="async"><span>${esc(kz(e.name))}<small>${esc(bonus(e) || catOf(e))}</small></span><em aria-label="별 ${e.star}개">★${e.star}</em></a></li>`).join('');
+  const li = e => `<li><a href="#${e.cid}">${e.abyss ? '' : `<img src="img/equip/${e.pic}.webp" alt="" loading="lazy" decoding="async">`}<span>${esc(kz(e.name))}<small>${esc(bonus(e) || catOf(e))}</small></span><em aria-label="별 ${e.star}개">★${e.star}</em></a></li>`;
+  const y = a.filter(e => e.abyss); $('abh').hidden = !y.length; $('abl').innerHTML = y.map(li).join('');
+  $('el').innerHTML = a.filter(pl).map(li).join('');
 }
 function drawDoc(e){
-  const d = INFO[e.cid], nm = kz(e.name), sect = (t, b) => b ? `<section><h2>${t}</h2>${b}</section>` : '';
+  const d = INFO[e.cid] || {range:e.range}, nm = kz(e.name), sect = (t, b) => b ? `<section><h2>${t}</h2>${b}</section>` : '';
   const ship = a => a?.length ? `<ul class="tys">${a.map(s => `<li><a href="ship.html#${s.no}/${s.cid}">${esc(kz(s))}${s.evo ? '<small>개조 후</small>' : ''}<small>${esc(s.ty)}</small></a></li>`).join('')}</ul>` : '';
+  const foe = a => a ? `<ul class="tys">${a.map(s => `<li><a href="ship.html#${s.no}/${s.cid}">${esc(kz(s))}${s.label ? `<small>${esc(s.label)}</small>` : ''}<small>${esc(s.ty)}</small></a></li>`).join('')}</ul>` : '';
   const st = ESTAT.filter(([k]) => e.st[k]).map(([k, n]) => [n, sg(e.st[k])]); if (d.range) st.push(['사정', d.range]);
   document.title = nm + ' · WSGirlobalR 도감';
-  $('doc').innerHTML = `<div class="ed"><div class="eh"><img src="img/equip/${e.pic}.webp" alt="" width="96" height="96"><header class="hd"><h1>${esc(nm)}</h1>${e.name.zh && e.name.zh !== nm ? `<div><span class="zh" lang="zh">${esc(e.name.zh)}</span></div>` : ''}
-      <div class="meta"><b>${esc(catOf(e))}</b><span aria-label="별 ${e.star}개">${star(e.star)}</span><span class="num">No. ${e.index}</span></div></header></div>
+  $('doc').innerHTML = `<div class="ed"><div class="eh">${e.abyss ? '' : `<img src="img/equip/${e.pic}.webp" alt="" width="96" height="96">`}<header class="hd"><h1>${esc(nm)}</h1>${e.name.zh && e.name.zh !== nm ? `<div><span class="zh" lang="zh">${esc(e.name.zh)}</span></div>` : ''}
+      <div class="meta"><b>${esc(catOf(e))}</b><span aria-label="별 ${e.star}개">${star(e.star)}</span><span${e.abyss ? `>${AN}` : ` class="num">No. ${e.index}`}</span></div></header></div>
     <div class="body">
       ${sect('능력치', st.length ? `<div class="st">${st.map(([n, x]) => `<div><span>${n}</span><b class="c-eq">${esc(x)}</b></div>`).join('')}</div>` : '')}
       ${sect('효과', kz(e.desc) ? `<p class="txt">${esc(kz(e.desc)).replace(/\n/g, '<br>')}</p>` : '')}
-      ${d.only ? sect('전용 함선', ship(d.only)) : sect('장착 가능 함종' + (d.co ? ` <span class="key">${esc(d.co.join(', '))} 전용</span>` : ''), `<ul class="tys">${d.ty.map(([t, n]) => `<li${n < 2 ? ' class="p"' : ''}>${esc(t)}${n < 2 && !d.co ? '<small>일부</small>' : ''}</li>`).join('')}</ul>`)}
+      ${e.abyss ? '' : d.only ? sect('전용 함선', ship(d.only)) : sect('장착 가능 함종' + (d.co ? ` <span class="key">${esc(d.co.join(', '))} 전용</span>` : ''), `<ul class="tys">${d.ty.map(([t, n]) => `<li${n < 2 ? ' class="p"' : ''}>${esc(t)}${n < 2 && !d.co ? '<small>일부</small>' : ''}</li>`).join('')}</ul>`)}
       ${sect('기본 장비로 가진 함선', ship(d.by))}
+      ${sect('가진 심해함', foe(USE[e.cid]))}
       ${sect('소개', kz(d.tx) ? `<p class="desc txt">${esc(kz(d.tx)).replace(/\n/g, '<br>')}</p>` : '')}
     </div></div>`;
 }
@@ -59,9 +66,9 @@ function route(){
   backBar(!!e); $('list').hidden = !!e; $('doc').hidden = !e; SC.scrollTop = e ? 0 : keep;
 }
 $('q').oninput = $('fk').onchange = $('fs').onchange = $('ft').onchange = draw;
-Promise.all([Names.json('data/equips.json'), Names.json('data/equip_docs.json')]).then(([a, b]) => {
-  EQ = a.equips; INFO = b.docs; $('ver').textContent = a.version;
-  EQ.forEach(e => e.k = [kz(e.name), e.name.zh, catOf(e), kz(e.desc)].filter(Boolean).map(norm));
+Promise.all([Names.json('data/equips.json'), Names.json('data/equip_docs.json'), Names.json('data/abyss.json')]).then(([a, b, y]) => {
+  EQ = [...a.equips, ...y.equips]; USE = y.use; INFO = b.docs; $('ver').textContent = a.version;
+  EQ.forEach(e => e.k = [kz(e.name), e.name.zh, catOf(e), kz(e.desc), e.abyss && AN].filter(Boolean).map(norm));
   fill(); draw(); route(); addEventListener('hashchange', route);
 }).catch(() => $('cnt').textContent = '자료를 읽지 못했습니다.');
 </script>

@@ -404,6 +404,7 @@
   /* 적 편성 표의 작은 그림(얼굴 쪽 자름) */
   td.sh { display:flex; gap:8px; align-items:flex-start; }
   td.sh > div { min-width:0; }
+  td.sh a.fo { text-decoration:none; } td.sh > a.fo { flex:0 0 auto; } td.sh a .thm { display:block; } td.sh a.fo:hover { text-decoration:underline; } td.sh .eq a { color:inherit; text-decoration:none; } td.sh .eq a:hover { color:var(--text); text-decoration:underline; }
   .thm { position:relative; flex:0 0 auto; width:42px; height:32px; margin-top:1px; overflow:hidden; background:#0a1018; border:1px solid var(--line); border-radius:2px; }
   .thm img { position:absolute; inset:0; width:100%; height:100%; object-fit:cover; object-position:47% 50%; display:block; }
   .thm .ph0 { position:absolute; inset:0; display:flex; align-items:center; justify-content:center; color:var(--faint); font-size:10.5px; }
@@ -712,9 +713,9 @@
   </div>
 </div>
 
-<script src="names.js?v=6bf2ed25"></script>
-<script src="calc.js?v=6bf2ed25"></script>
-<script src="rec.js?v=6bf2ed25"></script>
+<script src="names.js?v=6772e284"></script>
+<script src="calc.js?v=6772e284"></script>
+<script src="rec.js?v=6772e284"></script>
 <script>
 const K_GUIDE = 'wsgr_map_guide_ok', K_OPEN = 'wsgr_map_open_all', K_ROT = 'wsgr_map_rotate_ok';
 // 가로로 눕힌 폰 = 정보 패널이 지도 위에 겹쳐 나오는 화면
@@ -892,6 +893,7 @@ const row = (dt, dd) => `<div><dt>${dt}</dt><dd>${dd}</dd></div>`;
    드롭 함선은 cid로, 적 함선은 지점 편성의 id(formations[].id)와 ships[] 순서로 찾는다. */
 let ICONS = { ship:{}, formation:{}, stype:{}, nation:{}, no:{}, native:{} };
 const DROP_GROUP = { 1:'일반', 2:'고급', 3:'희귀', 4:'보스 노드 한정' };
+const foeA = (s, h, x = '') => { const u = ICONS.foe?.[s.name.r.slice(1)]; return u ? `<a class="fo" href="ship.html#${u}"${x}>${h}</a>` : h; };      // 적 → 함선 도감
 const fpic = (fid, k) => (ICONS.formation[fid] || [])[k] || '';
 const imgTag = (src, w, h) => src ? `<img src="${esc(src)}" alt="" width="${w}" height="${h}" loading="lazy" decoding="async" onerror="this.remove()">` : '';
 const thumb = (src, ph) => `<span class="thm"><span class="ph0">${esc(ph)}</span>${imgTag(src, 42, 32)}</span>`;
@@ -1096,7 +1098,7 @@ function formsHTML(n){
         <div class="fm">${[nm(f.lineup, false), off(f) ? `<b>안 나옴</b>` : pctOf(f) != null ? `출현 비중 <span class="num">${pctOf(f)}%</span>` : '', f.group === '특수' ? (gone ? `특수 · ${L} 격파 전에만` : `<span class="hl">특수 · ${L} S승 격파 전</span>`) : nSp && f.group === '기본' ? `평소 · ${L} 격파 후` : f.group !== '기본' ? `<span class="hl">${esc(f.group)}</span>` : ''].filter(Boolean).join(' · ')}</div>
         <div class="stats"><span>구성 <b>${esc(f.summary)}</b></span><span>색적 합 <b>${f.radar_total}</b> (장비 제외 ${f.radar})</span><span>대공 합 <b>${f.aa}</b></span><span>탑재 합 <b>${f.planes}</b></span><span>최저 속력 <b>${f.min_speed}</b></span></div>
         <table><tr><th>함선</th><th>함종</th><th class="n">Lv</th><th class="n">속력</th><th class="n">색적</th><th class="n">대공</th></tr>
-        ${f.ships.map((s, k) => `<tr><td class="sh">${thumb(fpic(f.id, k), s.type)}<div>${nm(s.name)}<div class="eq">${s.equip.map(e => nm(e, false)).join(' · ')}${s.slots.some(x => x) ? ` · 탑재 ${s.slots.join('/')}` : ''}</div></div></td><td class="t">${esc(s.type)}</td><td class="n">${s.lv}</td><td class="n">${s.speed}</td><td class="n">${s.radar}${s.radar_eq ? `+${s.radar_eq}` : ''}</td><td class="n">${s.aa}</td></tr>`).join('')}
+        ${f.ships.map((s, k) => `<tr><td class="sh">${foeA(s, thumb(fpic(f.id, k), s.type), ' tabindex="-1" aria-hidden="true"')}<div>${foeA(s, nm(s.name))}<div class="eq">${s.equip.map(e => `<a href="equip.html#${e.r.slice(1)}">${nm(e, false)}</a>`).join(' · ')}${s.slots.some(x => x) ? ` · 탑재 ${s.slots.join('/')}` : ''}</div></div></td><td class="t">${esc(s.type)}</td><td class="n">${s.lv}</td><td class="n">${s.speed}</td><td class="n">${s.radar}${s.radar_eq ? `+${s.radar_eq}` : ''}</td><td class="n">${s.aa}</td></tr>`).join('')}
         </table></div>`).join(''));
 }
 function refreshState(){

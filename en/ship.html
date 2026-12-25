@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>Ships · WSGirlobalR Guide</title>
-<link rel="stylesheet" href="dogam.css?v=6bf2ed25">
+<link rel="stylesheet" href="dogam.css?v=6772e284">
 </head>
 <body>
 <nav class="bar"><a href="sea.html" id="toMap">Maps</a><a href="#" class="on">Ships</a><a href="equip.html">Gear</a><a href="goods.html#dish">Recipes</a><a href="goods.html#desk">Displays</a><a href="school.html">Academy</a><a href="quiz.html">Quiz</a><a href="fleet.html">Harbor</a><span class="ver num" id="ver"></span><a class="lg" href="../ship.html" lang="ko" hreflang="ko">한국어</a><a href="credits.html" class="cr" aria-label="Credits" title="Credits">ⓘ</a></nav>
@@ -16,25 +16,34 @@
     </div>
     <p class="cnt" id="cnt"></p>
     <ul class="sg" id="grid"></ul>
+    <h2 class="abh" id="abh" hidden>Abyssal Fleet</h2>
+    <ul class="sg ab" id="abg"></ul>
     <p class="none" id="none" hidden>No matching ships.</p>
   </div>
   <article id="doc" hidden></article>
 </main>
-<script src="names.js?v=6bf2ed25"></script>
-<script src="calc.js?v=6bf2ed25"></script>
-<script src="dogam.js?v=6bf2ed25"></script>
+<script src="names.js?v=6772e284"></script>
+<script src="calc.js?v=6772e284"></script>
+<script src="dogam.js?v=6772e284"></script>
 <script>
 const MAP = 'sea.html';
 const GROUP = {4:'Boss node only', 3:'Rare', 2:'Advanced', 1:'Normal'};
-let IDX = null, cur = null, fcid = 0, LV = 0, scrollKeep = 0;
+let IDX = null, AB = [], cur = null, fcid = 0, LV = 0, scrollKeep = 0;
 
 function drawList(){
   const q = $('q').value.trim(), t = $('ft').value, c = $('fc').value, hit = finder(q), nq = norm(q), n = dexNo(q), at = s => n ? s.n.indexOf(n) : -1;
-  const r = IDX.ships.filter(s => (!t || s.type === t) && (!c || s.country === c) && (at(s) >= 0 || hit(s.k)));
+  const ok = f => !t || f.type === t, AN = 'Abyssal Fleet';
+  const r = IDX.ships.filter(s => (ok(s) || s.sub.some(ok)) && (!c || s.country === c) && (at(s) >= 0 || hit(s.k)));
+  const ab = c && c !== AN ? [] : AB.map(d => ({d, f:d.forms.filter(f => f.tile && ok(f) && (n === +d.no || hit(f.k)))})).filter(x => x.f.length);
   if (nq) r.sort((a, b) => (at(b) >= 0) - (at(a) >= 0) || b.k.some(x => x.startsWith(nq)) - a.k.some(x => x.startsWith(nq)));
-  $('cnt').textContent = r.length + (r.length === 1 ? ' ship' : ' ships');
-  $('none').hidden = !!r.length;
-  $('grid').innerHTML = r.map(s => `<li><a class="tile" href="#${s.no}${at(s) > 0 ? '/' + s.cids[at(s)] : ''}"><span class="pic"><img src="../img/ship/${esc(s.pic)}.webp" alt="" loading="lazy" decoding="async"><span class="ty">${esc(s.type)}</span><span class="ty na">${esc(s.country)}</span><span class="ty no">No. ${at(s) >= 0 ? n : s.n[0]}</span></span><span class="tn">${esc(s.ko)}</span>${s.nat && s.nat !== s.ko ? `<span class="tz" lang="und">${esc(s.nat)}</span>` : ''}${s.tag ? `<span class="tz">${esc(s.tag)}</span>` : ''}</a></li>`).join('');
+
+  const tile = (h, pic, ty, no, nm, sub, na, more = '') => `<li><a class="tile${sub ? ' kid' : ''}" href="#${h}"><span class="pic"><img src="../img/ship/${esc(pic)}.webp" alt="" loading="lazy" decoding="async"><span class="ty">${esc(ty)}</span>${na ? `<span class="ty na">${esc(na)}</span>` : ''}<span class="ty no">No. ${no}</span></span><span class="tn">${esc(nm)}</span>${more}</a></li>`;
+  const tz = (s, nm) => (s.nat && s.nat !== nm ? `<span class="tz" lang="und">${esc(s.nat)}</span>` : '') + (s.tag ? `<span class="tz">${esc(s.tag)}</span>` : '');
+  const nb = r.filter(ok).length, ns = r.reduce((a, s) => a + s.sub.filter(ok).length, 0), na = ab.reduce((a, x) => a + x.f.length, 0);
+  $('cnt').textContent = [nb && `${nb} ship${nb === 1 ? '' : 's'}`, ns && `${ns} retrofit${ns === 1 ? '' : 's'}`, na && `${na} Abyssal`].filter(Boolean).join(' · ');
+  $('none').hidden = !!(r.length || na); $('abh').hidden = !na;
+  $('abg').innerHTML = ab.map(({d, f}) => f.map(x => tile(`${d.no}/${x.cid}`, d.pic, x.type, d.no, kz(x.name), x !== d.forms[0])).join('')).join('');
+  $('grid').innerHTML = r.map(s => (ok(s) ? tile(s.no, s.pic, s.type, s.n[0], s.ko, 0, s.country, tz(s, s.ko)) : '') + s.sub.filter(ok).map(x => tile(`${s.no}/${x.cid}`, x.pic, x.type, x.n, x.ko, 1, 'Retrofit', tz(x, x.ko))).join('')).join('');
 }
 
 
@@ -93,29 +102,50 @@ function drawDoc(){
   on('sf', v => { fcid = v; history.replaceState(history.state, '', `#${cur.no}/${v}`); });
 }
 
+function drawAbyss(){
+  const fs = cur.forms, f = fs.find(x => x.cid === fcid) || fs[0], nm = kz(f.name);
+  const sect = (t, b, x = '') => b ? `<section><h2>${t}${x}</h2>${b}</section>` : '', sp = v => v.join(' ~ ');
+  const li = (n, v) => `<div><span>${n}</span><b>${esc(v)}</b></div>`;
+  const slots = (f.equip || []).map((e, i) => ((c = f.cap[i]) => `<li class="s"><a class="sl" href="equip.html#${e.cid}">${e.cid > 2e7 ? '' : `<img src="../img/equip/${e.pic}.webp" alt="" loading="lazy">`}<span>${esc(kz(e))}<small>${bonus(e)}</small></span>${c ? `<span class="cp num">Capacity ${c}</span>` : ''}</a></li>`)()).join('');
+  document.title = nm + ' · WSGirlobalR Guide';
+  $('doc').innerHTML = `<div class="doc">
+    <div class="art"><img src="../img/shipm/${esc(cur.pic)}.webp" alt="${esc(nm)}" width="218"${cur.wide ? '' : ' height="585"'}></div>
+    <header class="hd"><h1>${esc(nm)}</h1><div>${f.name.zh && f.name.zh !== nm ? `<span class="zh" lang="zh">${esc(f.name.zh)}</span>` : ''}</div>
+      <div class="meta"><b>${esc(f.type_full)}</b><span>Abyssal Fleet</span><span aria-label="${f.star} stars">${'★'.repeat(f.star)}</span><span>Lv ${sp(f.lv)}</span><span class="num">No. ${cur.no}</span></div>
+      ${fs.length > 1 ? `<div class="forms fw">${fs.map(x => `<button type="button" data-v="${x.cid}" aria-pressed="${x === f}">${esc(x.label || kz(x.name))}</button>`).join('')}</div>` : ''}</header>
+    <div class="body">
+      ${sect('Stats', `<div class="st ab">${STAT.map(([k, n]) => li(n, sp(f.stat[k]))).join('')}${li('Speed', sp(f.speed) + ' kt')}${f.range ? li('Range', f.range) : ''}</div>`, f.many ? '<span class="key">Varies by battle</span>' : '')}
+      ${sect('Appears in', f.maps.length ? mapLinks(f.maps) : '')}
+      ${sect('Equipment', slots ? `<ul class="eq">${slots}</ul>` : '')}
+    </div></div>`;
+  const b = $('doc').querySelector('.fw');
+  if (b) b.onclick = e => { const x = e.target.closest('button'); if (!x) return; fcid = +x.dataset.v; history.replaceState(history.state, '', `#${cur.no}/${fcid}`); const y = SC.scrollTop; drawAbyss(); SC.scrollTop = y; $('doc').querySelector(`[data-v="${fcid}"]`)?.focus({preventScroll:true}); };
+}
+
 const gain = (a, b) => { const r = !b ? [] : STAT.map(([k, n]) => [n, b.stat[k][1] - a.stat[k][1]]).concat([['Speed', b.speed - a.speed]]).filter(x => x[1]); return r.length ? `<div class="gain">${r.map(([n, d]) => `<span>${n} <b class="${d < 0 ? 'dn' : ''}">${d > 0 ? '+' : '−'}${Math.abs(+d.toFixed(2))}</b></span>`).join('')}</div>` : ''; };
 const cost = e => `<div class="cost"><span>Level <b>${e.level}</b></span>${e.need.map(n => `<span>${esc(kz(n.name))} <b>${n.value}</b></span>`).join('')}</div>`;
 
 const mineCnt = () => { const n = My.read().ships.filter(s => s.no === cur.no).length; $('mine').textContent = n ? `${n} in My Harbor` : ''; };
 function route(){
   const [no, cid] = decodeURIComponent(location.hash.slice(1)).split('/');
-  const s = no && IDX.ships.find(x => x.no === no);
-  backBar(!!s);
-  if (!s) { $('doc').hidden = true; $('list').hidden = false; document.title = 'Ships · WSGirlobalR Guide'; SC.scrollTop = scrollKeep; return; }
+  const s = no && IDX.ships.find(x => x.no === no), a = no && AB.find(x => x.no === no);
+  backBar(!!(s || a));
+  if (!s && !a) { $('doc').hidden = true; $('list').hidden = false; document.title = 'Ships · WSGirlobalR Guide'; SC.scrollTop = scrollKeep; return; }
   if (!$('list').hidden) scrollKeep = SC.scrollTop;
+  if (a) { cur = a; fcid = +cid || a.forms[0].cid; drawAbyss(); $('list').hidden = true; $('doc').hidden = false; SC.scrollTop = 0; return; }
   Names.json(`data/ship/${no}.json`).then(d => {
     if (cur !== d) LV = null; cur = d; fcid = +cid || d.forms[0].cid;
     drawDoc(); $('list').hidden = true; $('doc').hidden = false; SC.scrollTop = 0;
   }).catch(() => { $('doc').innerHTML = '<p class="none">Could not load the data.</p>'; $('list').hidden = true; $('doc').hidden = false; });
 }
-Names.json('data/ships.json').then(j => {
-  IDX = j; $('ver').textContent = j.version;
+Promise.all([Names.json('data/ships.json'), Names.json('data/abyss.json')]).then(([j, y]) => {
+  IDX = j; AB = y.docs; AB.forEach(d => d.forms.forEach(f => { f.k = [kz(f.name), f.name.zh, ...(f.q || [])].map(norm); })); $('ver').textContent = j.version;
   j.ships.forEach(s => { s.k = s.q.map(norm); });
   const opt = (a, t) => `<option value="">${t}</option>` + a.map(x => `<option>${esc(x)}</option>`).join('');
-  $('ft').innerHTML = opt(j.types, 'All types'); $('fc').innerHTML = opt(j.countries, 'All nations');
+  $('ft').innerHTML = opt([...new Set([...j.types, ...j.ships.flatMap(s => s.sub.map(x => x.type)), ...AB.flatMap(d => d.forms.map(f => f.type))])], 'All types'); $('fc').innerHTML = opt([...j.countries, 'Abyssal Fleet'], 'All nations');
   $('q').oninput = $('ft').onchange = $('fc').onchange = drawList;
   drawList(); route(); window.onhashchange = route;
-  addEventListener('pageshow', e => { if (e.persisted && cur && !$('doc').hidden) mineCnt(); }); addEventListener('storage', () => { if (cur && !$('doc').hidden) mineCnt(); });
+  addEventListener('pageshow', e => { if (e.persisted && cur && $('mine') && !$('doc').hidden) mineCnt(); }); addEventListener('storage', () => { if (cur && $('mine') && !$('doc').hidden) mineCnt(); });
 }).catch(() => { $('cnt').textContent = 'Could not load the data.'; });
 </script>
 </body>
