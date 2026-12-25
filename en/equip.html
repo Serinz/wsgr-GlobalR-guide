@@ -7,7 +7,7 @@
 <link rel="icon" type="image/png" sizes="32x32" href="../img/ui/icon-32.png">
 <link rel="icon" type="image/png" sizes="192x192" href="../img/ui/icon-192.png">
 <link rel="apple-touch-icon" href="../img/ui/icon-180.png">
-<link rel="stylesheet" href="dogam.css?v=2b400f4c">
+<link rel="stylesheet" href="dogam.css?v=2271c45d">
 </head>
 <body>
 <nav class="bar"><a href="sea.html">Maps</a><a href="ship.html">Ships</a><a href="#" class="on">Gear</a><a href="goods.html#dish">Recipes</a><a href="goods.html#desk">Displays</a><a href="school.html">Academy</a><a href="quiz.html">Quiz</a><a href="fleet.html">Harbor</a><span class="ver num" id="ver"></span><a class="lg" href="../equip.html" lang="ko" hreflang="ko">한국어</a><a href="credits.html" class="cr" aria-label="Credits" title="Credits">ⓘ</a></nav>
@@ -23,9 +23,9 @@
   </div>
   <article id="doc" hidden></article>
 </main>
-<script src="names.js?v=2b400f4c"></script>
-<script src="calc.js?v=2b400f4c"></script>
-<script src="dogam.js?v=2b400f4c"></script>
+<script src="names.js?v=2271c45d"></script>
+<script src="calc.js?v=2271c45d"></script>
+<script src="dogam.js?v=2271c45d"></script>
 <script>
 
 let EQ = [], INFO = {}, USE = {}, keep = 0;
@@ -38,9 +38,9 @@ function fill(){
   const ty = new Map(EQ.filter(pl).flatMap(e => INFO[e.cid].ty).map(([t]) => [t, t])); opt('ft', 'All types', [...ty]);
 }
 function draw(){
-  const v = $('q').value, hit = finder(v), no = dexNo(v), k = $('fk').value, s = $('fs').value, t = $('ft').value;
-  const a = EQ.filter(e => (!k || catOf(e) === k || e.abyss && (k === AN || k.startsWith(catOf(e)) && /^\s*[-(]/.test(k.slice(catOf(e).length)))) && (!s || e.st[s] > 0) && (!t || pl(e) && INFO[e.cid].ty.some(x => x[0] === t)) && (no && e.index === no || hit(e.k)));
-  if (s) a.sort((x, y) => y.st[s] - x.st[s]); if (no) a.sort((x, y) => (y.index === no) - (x.index === no));
+  const v = $('q').value, hit = finder(v), no = dexHit(v), k = $('fk').value, s = $('fs').value, t = $('ft').value;
+  const a = EQ.filter(e => (!k || catOf(e) === k || e.abyss && (k === AN || k.startsWith(catOf(e)) && /^\s*[-(]/.test(k.slice(catOf(e).length)))) && (!s || e.st[s] > 0) && (!t || pl(e) && INFO[e.cid].ty.some(x => x[0] === t)) && (no(e.index) || hit(e.k)));
+  if (s) a.sort((x, y) => y.st[s] - x.st[s]); if (dexNo(v)) a.sort((x, y) => no(y.index) - no(x.index));
   $('cnt').textContent = a.length + (a.length === 1 ? ' item' : ' items'); $('none').hidden = !!a.length;
   const li = e => `<li><a href="#${e.cid}">${e.abyss ? '' : `<img src="../img/equip/${e.pic}.webp" alt="" loading="lazy" decoding="async">`}<span>${esc(kz(e.name))}<small>${esc(bonus(e) || catOf(e))}</small></span><em aria-label="${e.star} stars">★${e.star}</em></a></li>`;
   const y = a.filter(e => e.abyss); $('abh').hidden = !y.length; $('abl').innerHTML = y.map(li).join('');
@@ -66,7 +66,7 @@ function drawDoc(e){
 function route(){
   const e = EQ.find(x => x.cid === +location.hash.slice(1));
   if (e) { if (!$('list').hidden) keep = SC.scrollTop; drawDoc(e); } else document.title = 'Equipment · WSGirlobalR Guide';
-  backBar(!!e); $('list').hidden = !!e; $('doc').hidden = !e; SC.scrollTop = e ? 0 : keep;
+  backBar(!!e, '← Equipment list'); $('list').hidden = !!e; $('doc').hidden = !e; SC.scrollTop = e ? 0 : keep;
 }
 $('q').oninput = $('fk').onchange = $('fs').onchange = $('ft').onchange = draw;
 Promise.all([Names.json('data/equips.json'), Names.json('data/equip_docs.json'), Names.json('data/abyss.json')]).then(([a, b, y]) => {

@@ -7,7 +7,7 @@
 <link rel="icon" type="image/png" sizes="32x32" href="../img/ui/icon-32.png">
 <link rel="icon" type="image/png" sizes="192x192" href="../img/ui/icon-192.png">
 <link rel="apple-touch-icon" href="../img/ui/icon-180.png">
-<link rel="stylesheet" href="dogam.css?v=2b400f4c">
+<link rel="stylesheet" href="dogam.css?v=2271c45d">
 </head>
 <body>
 <nav class="bar"><a href="sea.html">Maps</a><a href="ship.html">Ships</a><a href="equip.html">Gear</a><a href="goods.html#dish">Recipes</a><a href="goods.html#desk">Displays</a><a href="school.html">Academy</a><a href="quiz.html">Quiz</a><a href="#" class="on">Harbor</a><span class="ver num" id="ver"></span><a class="lg" href="../fleet.html" lang="ko" hreflang="ko">한국어</a><a href="credits.html" class="cr" aria-label="Credits" title="Credits">ⓘ</a></nav>
@@ -20,7 +20,7 @@
     <section id="tot" hidden></section>
     <div class="sub">My Ships<span id="cnt"></span></div>
     <div class="find" id="find"><input id="q" type="search" placeholder="Nickname, name, number or Chinese name" aria-label="Search my ships" autocomplete="off">
-      <select id="ord" aria-label="Sort"><option value="new">Recently added</option><option value="lv">Level</option><option value="love">Affection</option><option value="type">Type</option><option value="country">Nation</option><option value="name">Name</option></select></div>
+      <select id="ord" aria-label="Sort"><option value="new">Recently added</option><option value="no">Number</option><option value="lv">Level</option><option value="love">Affection</option><option value="type">Type</option><option value="country">Nation</option><option value="name">Name</option></select></div>
     <ul class="sg" id="grid"></ul>
     <p class="empty" id="empty" hidden></p>
   </div>
@@ -28,9 +28,9 @@
   <article id="edit" hidden></article>
 </main>
 <dialog id="pick"></dialog>
-<script src="names.js?v=2b400f4c"></script>
-<script src="calc.js?v=2b400f4c"></script>
-<script src="dogam.js?v=2b400f4c"></script>
+<script src="names.js?v=2271c45d"></script>
+<script src="calc.js?v=2271c45d"></script>
+<script src="dogam.js?v=2271c45d"></script>
 <script>
 let J = My.read(), EQ = new Map(), EQL = [], E = null;
 const DOC = {}, form = s => DOC[s.no]?.forms.find(f => f.cid === s.cid);
@@ -38,7 +38,7 @@ const need = nos => Promise.all([...new Set(nos)].filter(n => !DOC[n]).map(n => 
 const raw = () => { try { return localStorage.getItem(KEY); } catch { return null; } };
 let seen = raw();
 const save = () => { const ok = My.write(J); seen = raw(); return ok; };
-const byNo = (s, q) => { const n = dexNo(q); return !!n && (s.no === String(n) || form(s).index === n); };
+const noHit = (s, h) => h(s.no, form(s).index);
 const keys = s => { const f = form(s); return [nickFix(s.nick), kz(f.name), f.name.zh, f.native].filter(Boolean).map(norm); };
 const byId = id => J.ships.find(s => s.id === id);
 
@@ -52,9 +52,9 @@ addEventListener('popstate', () => { if (D.open) D.close(); });
 
 const tile = (s, f, tag, attr, why = '') => `<${tag} class="tile" ${attr}><span class="pic"><img src="../img/ship/${esc(f.pic)}.webp" alt="" loading="lazy" decoding="async"><span class="ty">${esc(f.type)}</span><span class="ty na">${esc(f.country)}</span><span class="ty no">No. ${f.index}</span></span><span class="tn">${esc(nk(s, f))}</span>${nickFix(s.nick) ? `<span class="tz">${esc(kz(f.name))}</span>` : ''}${f.tag ? `<span class="tz">${esc(kz({ko:f.tag}))}</span>` : ''}<span class="tz lvt">Lv ${s.lv}${s.vow ? '<img src="../img/ui/ring.png" alt="Oath">' : ''}</span>${why ? `<span class="tz why">${why}</span>` : ''}</${tag}>`;
 const own = () => J.ships.filter(form);
-function order(a, k){
-  const t = {new:(x, y) => y.id - x.id, lv:(x, y) => y.lv - x.lv, love:(x, y) => y.love - x.love, type:(x, y) => form(x).rule.ty - form(y).rule.ty, country:(x, y) => form(x).rule.co - form(y).rule.co, name:(x, y) => nk(x, form(x)).localeCompare(nk(y, form(y)), 'ko')}[k];
-  return [...a].sort((x, y) => t(x, y) || y.lv - x.lv || y.id - x.id);
+function order(a, k, h){
+  const t = {new:(x, y) => y.id - x.id, no:(x, y) => form(x).index - form(y).index, lv:(x, y) => y.lv - x.lv, love:(x, y) => y.love - x.love, type:(x, y) => form(x).rule.ty - form(y).rule.ty, country:(x, y) => form(x).rule.co - form(y).rule.co, name:(x, y) => nk(x, form(x)).localeCompare(nk(y, form(y)), 'ko')}[k];
+  return [...a].sort((x, y) => (h ? (noHit(y, h) === 3) - (noHit(x, h) === 3) : 0) || t(x, y) || y.lv - x.lv || y.id - x.id);
 }
 function drawHome(){
   J.cur = Math.min(Math.max(0, J.cur | 0), J.fleets.length - 1);
@@ -89,7 +89,7 @@ function drawTot(){
 }
 $('tot').onclick = e => { const b = e.target.closest('[data-w]'); if (b) { war = b.dataset.w === '1'; drawTot(); $('tot').querySelector(`[data-w="${+war}"]`).focus({preventScroll:true}); } };
 function drawGrid(){
-  const all = own(), hit = finder($('q').value), r = order(all.filter(s => byNo(s, $('q').value) || hit(keys(s))), $('ord').value);
+  const all = own(), hit = finder($('q').value), no = dexHit($('q').value), r = order(all.filter(s => noHit(s, no) || hit(keys(s))), $('ord').value, no);
   $('cnt').textContent = all.length; $('find').hidden = !all.length;
   $('grid').innerHTML = r.map(s => `<li>${tile(s, form(s), 'a', `href="#${s.id}"`)}</li>`).join('');
   $('empty').hidden = !!r.length;
@@ -108,14 +108,14 @@ function pickShip(i){
   D.className = '';
   const mates = J.fleets[J.cur].slots.map(byId).filter(Boolean), inF = new Set(mates.map(s => s.id));
   D.setAttribute('aria-label', 'Choose a ship');
-  D.innerHTML = `<div class="dh"><b>Choose a ship</b><span>${esc(J.fleets[J.cur].name)}</span><button type="button" aria-label="Close" data-x>×</button></div><div class="find"><input id="pq" type="search" placeholder="Nickname, name, number or Chinese name" aria-label="Search ships" autocomplete="off"></div><div class="pl"><ul class="sg"></ul><p class="empty" hidden></p></div>`;
+  D.innerHTML = `<div class="dh"><b>Choose a ship</b><span>${esc(J.fleets[J.cur].name)}</span><button type="button" aria-label="Close" data-x>×</button></div><div class="find"><input id="pq" type="search" placeholder="Nickname, name, number or Chinese name" aria-label="Search ships" autocomplete="off"><select id="po" aria-label="Sort">${$('ord').innerHTML}</select></div><div class="pl"><ul class="sg"></ul><p class="empty" hidden></p></div>`;
   const draw = () => {
-    const hit = finder($('pq').value), r = order(own().filter(s => !inF.has(s.id) && (byNo(s, $('pq').value) || hit(keys(s)))), 'lv');
+    const hit = finder($('pq').value), nh = dexHit($('pq').value), r = order(own().filter(s => !inF.has(s.id) && (noHit(s, nh) || hit(keys(s)))), $('po').value, nh);
     const no = s => mates.some(m => sameShip(m, s));
     D.querySelector('.sg').innerHTML = [...r.filter(s => !no(s)), ...r.filter(no)].map(s => `<li>${tile(s, form(s), 'button', `type="button" data-id="${s.id}"${no(s) ? ' aria-disabled="true"' : ''}`, no(s) ? 'Already in fleet' : '')}</li>`).join('');
     const p = D.querySelector('.empty'); p.hidden = !!r.length; p.textContent = 'No ships to add. Please add some from the ship guide first.';
   };
-  $('pq').oninput = draw; draw();
+  $('po').value = 'lv'; $('pq').oninput = $('po').onchange = draw; draw();
   D.querySelector('.sg').onclick = e => { const b = e.target.closest('[data-id]'); if (b && !b.hasAttribute('aria-disabled')) { J.fleets[J.cur].slots[i] = +b.dataset.id; save(); D.close(); drawHome(); } };
   showD();
 }
@@ -249,10 +249,10 @@ function pickEquip(i){
   const opt = a => a.map(c => `<option>${esc(c)}</option>`).join('');
   D.setAttribute('aria-label', 'Choose equipment');
   D.innerHTML = `<div class="dh"><b>Choose equipment</b><span>${esc(nk(s, f))}, slot ${i + 1}</span><button type="button" aria-label="Close" data-x>×</button></div>
-    <div class="find"><input id="pq" type="search" placeholder="Equipment name" aria-label="Search equipment" autocomplete="off"><select id="pc" aria-label="Equipment category"><option value="">All categories</option>${opt(cats.filter(c => ok.has(c)))}<optgroup label="Cannot equip">${opt(cats.filter(c => !ok.has(c)))}</optgroup></select>${now ? '<button type="button" class="btn" id="off" style="height:40px">Unequip</button>' : ''}</div><div class="pl" id="pl"></div>`;
+    <div class="find"><input id="pq" type="search" placeholder="Equipment name or number" aria-label="Search equipment" autocomplete="off"><select id="pc" aria-label="Equipment category"><option value="">All categories</option>${opt(cats.filter(c => ok.has(c)))}<optgroup label="Cannot equip">${opt(cats.filter(c => !ok.has(c)))}</optgroup></select>${now ? '<button type="button" class="btn" id="off" style="height:40px">Unequip</button>' : ''}</div><div class="pl" id="pl"></div>`;
   const li = ({e, why}) => `<button type="button" data-c="${e.cid}"${why ? ' aria-disabled="true"' : ''}${e.cid === now ? ' aria-current="true"' : ''}>${pic(e)}<span class="m">${esc(kz(e.name))}<small class="c-eq">${bonus(e)}</small>${kz(e.desc) ? `<small class="txt">${esc(kz(e.desc)).replace(/\n/g, ' · ')}</small>` : ''}</span><span class="r">${esc(why || kz(e.cat))}<br>${'★'.repeat(e.star)}</span></button>`;
   const draw = () => {
-    const c = $('pc').value, hit = finder($('pq').value), a = L.filter(x => (!c || kz(x.e.cat) === c) && hit(x.e.k)), y = a.filter(x => !x.why), n = a.filter(x => x.why);
+    const c = $('pc').value, hit = finder($('pq').value), nh = dexHit($('pq').value), a = L.filter(x => (!c || kz(x.e.cat) === c) && (nh(x.e.index) || hit(x.e.k))).sort((x, y) => nh(y.e.index) - nh(x.e.index)), y = a.filter(x => !x.why), n = a.filter(x => x.why);
     $('pl').innerHTML = y.map(li).join('') + (n.length ? `<h3>Cannot equip ${n.length}</h3>` + n.map(li).join('') : '') || '<p class="empty">No matching equipment.</p>';
     $('pl').scrollTop = 0;
   };
@@ -417,7 +417,7 @@ function route(){
   if (f) { if (!$('home').hidden) keep = SC.scrollTop; E = {s, f}; drawEdit(); }
   else if (pv) { E = null; document.title = 'Harbor Info · My Harbor'; drawPort(); }
   else { E = null; document.title = 'My Harbor · WSGirlobalR Guide'; drawHome(); }
-  backBar(!!f); $('home').hidden = !!f || pv; $('edit').hidden = !f; $('port').hidden = !pv; $('vw').hidden = !!f;
+  backBar(!!f, '← My Harbor'); $('home').hidden = !!f || pv; $('edit').hidden = !f; $('port').hidden = !pv; $('vw').hidden = !!f;
   $('vw').querySelectorAll('button').forEach(b => b.setAttribute('aria-pressed', (b.dataset.h === 'port') === pv));
   if (key !== shown) SC.scrollTop = key ? 0 : keep;
   shown = key;

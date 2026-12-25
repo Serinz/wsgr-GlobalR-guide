@@ -7,7 +7,7 @@
 <link rel="icon" type="image/png" sizes="32x32" href="../img/ui/icon-32.png">
 <link rel="icon" type="image/png" sizes="192x192" href="../img/ui/icon-192.png">
 <link rel="apple-touch-icon" href="../img/ui/icon-180.png">
-<link rel="stylesheet" href="dogam.css?v=2b400f4c">
+<link rel="stylesheet" href="dogam.css?v=2271c45d">
 </head>
 <body>
 <nav class="bar"><a href="sea.html" id="toMap">Maps</a><a href="#" class="on">Ships</a><a href="equip.html">Gear</a><a href="goods.html#dish">Recipes</a><a href="goods.html#desk">Displays</a><a href="school.html">Academy</a><a href="quiz.html">Quiz</a><a href="fleet.html">Harbor</a><span class="ver num" id="ver"></span><a class="lg" href="../ship.html" lang="ko" hreflang="ko">한국어</a><a href="credits.html" class="cr" aria-label="Credits" title="Credits">ⓘ</a></nav>
@@ -25,20 +25,20 @@
   </div>
   <article id="doc" hidden></article>
 </main>
-<script src="names.js?v=2b400f4c"></script>
-<script src="calc.js?v=2b400f4c"></script>
-<script src="dogam.js?v=2b400f4c"></script>
+<script src="names.js?v=2271c45d"></script>
+<script src="calc.js?v=2271c45d"></script>
+<script src="dogam.js?v=2271c45d"></script>
 <script>
 const MAP = 'sea.html';
 const GROUP = {4:'Boss node only', 3:'Rare', 2:'Advanced', 1:'Normal'};
 let IDX = null, AB = [], cur = null, fcid = 0, LV = 0, scrollKeep = 0;
 
 function drawList(){
-  const q = $('q').value.trim(), t = $('ft').value, c = $('fc').value, hit = finder(q), nq = norm(q), n = dexNo(q), at = s => n ? s.n.indexOf(n) : -1;
+  const q = $('q').value.trim(), t = $('ft').value, c = $('fc').value, hit = finder(q), nq = norm(q), no = dexHit(q), at = s => no(...s.n);
   const ok = f => !t || f.type === t, AN = 'Abyssal Fleet';
-  const r = IDX.ships.filter(s => (ok(s) || s.sub.some(ok)) && (!c || s.country === c) && (at(s) >= 0 || hit(s.k)));
-  const ab = c && c !== AN ? [] : AB.map(d => ({d, f:d.forms.filter(f => f.tile && ok(f) && (n === +d.no || hit(f.k)))})).filter(x => x.f.length);
-  if (nq) r.sort((a, b) => (at(b) >= 0) - (at(a) >= 0) || b.k.some(x => x.startsWith(nq)) - a.k.some(x => x.startsWith(nq)));
+  const r = IDX.ships.filter(s => (ok(s) || s.sub.some(ok)) && (!c || s.country === c) && (at(s) || hit(s.k)));
+  const ab = c && c !== AN ? [] : AB.map(d => ({d, f:d.forms.filter(f => f.tile && ok(f) && (no(d.no) || hit(f.k)))})).filter(x => x.f.length);
+  if (nq) r.sort((a, b) => at(b) - at(a) || b.k.some(x => x.startsWith(nq)) - a.k.some(x => x.startsWith(nq)));
 
   const tile = (h, pic, ty, no, nm, sub, na, more = '') => `<li><a class="tile${sub ? ' kid' : ''}" href="#${h}"><span class="pic"><img src="../img/ship/${esc(pic)}.webp" alt="" loading="lazy" decoding="async"><span class="ty">${esc(ty)}</span>${na ? `<span class="ty na">${esc(na)}</span>` : ''}<span class="ty no">No. ${no}</span></span><span class="tn">${esc(nm)}</span>${more}</a></li>`;
   const tz = (s, nm) => (s.nat && s.nat !== nm ? `<span class="tz" lang="und">${esc(s.nat)}</span>` : '') + (s.tag ? `<span class="tz">${esc(s.tag)}</span>` : '');
@@ -132,7 +132,7 @@ const mineCnt = () => { const n = My.read().ships.filter(s => s.no === cur.no).l
 function route(){
   const [no, cid] = decodeURIComponent(location.hash.slice(1)).split('/');
   const s = no && IDX.ships.find(x => x.no === no), a = no && AB.find(x => x.no === no);
-  backBar(!!(s || a));
+  backBar(!!(s || a), '← Ship list');
   if (!s && !a) { $('doc').hidden = true; $('list').hidden = false; document.title = 'Ships · WSGirlobalR Guide'; SC.scrollTop = scrollKeep; return; }
   if (!$('list').hidden) scrollKeep = SC.scrollTop;
   if (a) { cur = a; fcid = +cid || a.forms[0].cid; drawAbyss(); $('list').hidden = true; $('doc').hidden = false; SC.scrollTop = 0; return; }

@@ -716,16 +716,16 @@
     If you enjoy exploring the maps and finding things out for yourself, we suggest you stop here.</p>
     <label class="rem"><input type="checkbox" id="remember" checked> Don’t show again on this device</label>
     <div class="row">
-      <button class="btn" id="back">Go back</button>
+      <button class="btn" id="back">To My Harbor</button>
       <button class="btn pri" id="enter">Show me</button>
     </div>
     <div class="credit">Original game: Warship Girls R / Moe Fantasy · Unofficial, non-profit fan guide.</div>
   </div>
 </div>
 
-<script src="names.js?v=2b400f4c"></script>
-<script src="calc.js?v=2b400f4c"></script>
-<script src="rec.js?v=2b400f4c"></script>
+<script src="names.js?v=2271c45d"></script>
+<script src="calc.js?v=2271c45d"></script>
+<script src="rec.js?v=2271c45d"></script>
 <script>
 const K_GUIDE = 'wsgr_map_guide_ok', K_OPEN = 'wsgr_map_open_all', K_ROT = 'wsgr_map_rotate_ok';
 
@@ -744,7 +744,7 @@ let cur = null, curNode = null, shiftX = 0;
 function showGuide(){ $('modal').classList.remove('gone'); $('enter').focus(); }
 function hideGuide(){ $('modal').classList.add('gone'); document.body.classList.remove('locked'); if (typeof showHint === 'function' && cur) showHint(); }
 $('enter').onclick = () => { if ($('remember').checked) localStorage.setItem(K_GUIDE, '1'); else localStorage.removeItem(K_GUIDE); hideGuide(); };
-$('back').onclick = () => { if (history.length > 1) history.back(); else location.href = 'about:blank'; };
+$('back').onclick = () => { location.href = 'fleet.html'; };
 $('reguide').onclick = e => { e.preventDefault(); localStorage.removeItem(K_GUIDE); closeLayer(); showGuide(); };
 if (localStorage.getItem(K_GUIDE) === '1') hideGuide(); else showGuide();
 

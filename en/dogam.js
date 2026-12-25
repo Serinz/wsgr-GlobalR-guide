@@ -18,11 +18,11 @@ const cho = s => [...s].map(c => { const n = c.charCodeAt(0) - 0xac00; return n 
 const dexNo = q => +(norm(q).match(/^(?:no|№|#)?(\d+)$/) || [])[1] || 0;
 const finder = q => { q = norm(q); const c = q && [...q].every(x => CHO.includes(x)); return keys => !q || keys.some(k => k.includes(q) || c && cho(k).includes(q)); };
 
-const Hist = {d:history.state?.d || 0, in:document.referrer.startsWith(location.origin + '/') && history.length > 1};
-if (history.state?.d === undefined) history.replaceState({...history.state, d:0}, '');
-addEventListener('hashchange', () => { if (history.state?.d === undefined) history.replaceState({...history.state, d:++Hist.d}, ''); else Hist.d = history.state.d; });
-function backBar(on){
+const dexHit = q => { const n = dexNo(q); return (...v) => !n ? 0 : v.some(x => +x === n) ? 3 : v.some(x => String(x).startsWith(n)) ? 2 : 0; };
+
+addEventListener('hashchange', e => { if (history.state?.up === undefined) history.replaceState({...history.state, up:new URL(e.oldURL).hash ? 0 : 1}, ''); });
+function backBar(on, name){
   let b = $('bk');
-  if (!b) { b = document.createElement('div'); b.id = 'bk'; b.innerHTML = '<button type="button">← Back</button>'; document.querySelector('.bar').after(b); b.firstChild.onclick = () => { if (Hist.d > 0 || Hist.in) history.back(); else location.hash = ''; }; }
-  b.hidden = !on;
+  if (!b) { b = document.createElement('div'); b.id = 'bk'; b.innerHTML = '<button type="button"></button>'; document.querySelector('.bar').after(b); b.firstChild.onclick = () => { if (history.state?.up) history.back(); else location.hash = ''; }; }
+  b.firstChild.textContent = name; b.hidden = !on;
 }

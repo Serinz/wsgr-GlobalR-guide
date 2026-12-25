@@ -17,12 +17,12 @@ const norm = s => s.normalize('NFD').replace(/[\u0300-\u036f]/g, '').normalize('
 const cho = s => [...s].map(c => { const n = c.charCodeAt(0) - 0xac00; return n >= 0 && n < 11172 ? CHO[n / 588 | 0] : c; }).join('');
 const dexNo = q => +(norm(q).match(/^(?:no|№|#)?(\d+)$/) || [])[1] || 0;   // 도감 번호: 7, 007, No. 7, #7
 const finder = q => { q = norm(q); const c = q && [...q].every(x => CHO.includes(x)); return keys => !q || keys.some(k => k.includes(q) || c && cho(k).includes(q)); };
-/* 상세 화면 위의 '뒤로'(12-24): 도감 안에서 왔으면 온 곳으로, 주소를 바로 열었으면 목록으로. 기록 깊이는 history.state.d */
-const Hist = {d:history.state?.d || 0, in:document.referrer.startsWith(location.origin + '/') && history.length > 1};
-if (history.state?.d === undefined) history.replaceState({...history.state, d:0}, '');
-addEventListener('hashchange', () => { if (history.state?.d === undefined) history.replaceState({...history.state, d:++Hist.d}, ''); else Hist.d = history.state.d; });
-function backBar(on){
+/* 도감 번호로 찾기: 3 = 똑같은 번호, 2 = 그 숫자로 시작하는 번호, 0 = 아님. 번호를 다 치기 전에도 걸리게 한다 */
+const dexHit = q => { const n = dexNo(q); return (...v) => !n ? 0 : v.some(x => +x === n) ? 3 : v.some(x => String(x).startsWith(n)) ? 2 : 0; };
+/* 상세 화면 위의 버튼(12-26): 온 곳이 아니라 언제나 그 탭의 목록으로 간다. 바로 앞 기록이 이 목록이면 새 기록을 쌓지 않고 되돌린다(history.state.up) */
+addEventListener('hashchange', e => { if (history.state?.up === undefined) history.replaceState({...history.state, up:new URL(e.oldURL).hash ? 0 : 1}, ''); });
+function backBar(on, name){
   let b = $('bk');
-  if (!b) { b = document.createElement('div'); b.id = 'bk'; b.innerHTML = '<button type="button">← 뒤로</button>'; document.querySelector('.bar').after(b); b.firstChild.onclick = () => { if (Hist.d > 0 || Hist.in) history.back(); else location.hash = ''; }; }
-  b.hidden = !on;
+  if (!b) { b = document.createElement('div'); b.id = 'bk'; b.innerHTML = '<button type="button"></button>'; document.querySelector('.bar').after(b); b.firstChild.onclick = () => { if (history.state?.up) history.back(); else location.hash = ''; }; }
+  b.firstChild.textContent = name; b.hidden = !on;
 }

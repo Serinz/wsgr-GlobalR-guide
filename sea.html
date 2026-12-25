@@ -718,16 +718,16 @@
     해역을 직접 탐험하며 알아 가는 재미를 즐기신다면, 이 사이트의 정보는 보지 않으시기를 권합니다.</p>
     <label class="rem"><input type="checkbox" id="remember" checked> 이 기기에서 다시 보지 않기</label>
     <div class="row">
-      <button class="btn" id="back">돌아가기</button>
+      <button class="btn" id="back">내 모항으로</button>
       <button class="btn pri" id="enter">정보 보기</button>
     </div>
     <div class="credit">원작: 전함소녀 R (Warship Girls R) / Moe Fantasy · 비공식·비영리 팬 자료입니다.</div>
   </div>
 </div>
 
-<script src="names.js?v=2b400f4c"></script>
-<script src="calc.js?v=2b400f4c"></script>
-<script src="rec.js?v=2b400f4c"></script>
+<script src="names.js?v=2271c45d"></script>
+<script src="calc.js?v=2271c45d"></script>
+<script src="rec.js?v=2271c45d"></script>
 <script>
 const K_GUIDE = 'wsgr_map_guide_ok', K_OPEN = 'wsgr_map_open_all', K_ROT = 'wsgr_map_rotate_ok';
 // 가로로 눕힌 폰 = 정보 패널이 지도 위에 겹쳐 나오는 화면
@@ -746,7 +746,7 @@ let cur = null, curNode = null, shiftX = 0;
 function showGuide(){ $('modal').classList.remove('gone'); $('enter').focus(); }
 function hideGuide(){ $('modal').classList.add('gone'); document.body.classList.remove('locked'); if (typeof showHint === 'function' && cur) showHint(); }
 $('enter').onclick = () => { if ($('remember').checked) localStorage.setItem(K_GUIDE, '1'); else localStorage.removeItem(K_GUIDE); hideGuide(); };
-$('back').onclick = () => { if (history.length > 1) history.back(); else location.href = 'about:blank'; };
+$('back').onclick = () => { location.href = 'fleet.html'; };
 $('reguide').onclick = e => { e.preventDefault(); localStorage.removeItem(K_GUIDE); closeLayer(); showGuide(); };
 if (localStorage.getItem(K_GUIDE) === '1') hideGuide(); else showGuide();
 

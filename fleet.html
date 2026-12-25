@@ -7,7 +7,7 @@
 <link rel="icon" type="image/png" sizes="32x32" href="img/ui/icon-32.png">
 <link rel="icon" type="image/png" sizes="192x192" href="img/ui/icon-192.png">
 <link rel="apple-touch-icon" href="img/ui/icon-180.png">
-<link rel="stylesheet" href="dogam.css?v=2b400f4c">
+<link rel="stylesheet" href="dogam.css?v=2271c45d">
 </head>
 <body>
 <nav class="bar"><a href="sea.html">해역</a><a href="ship.html">함선</a><a href="equip.html">장비</a><a href="goods.html#dish">요리</a><a href="goods.html#desk">전시품</a><a href="school.html">학원</a><a href="quiz.html">퀴즈</a><a href="#" class="on">내 모항</a><span class="ver num" id="ver"></span><a class="lg" href="en/fleet.html" lang="en" hreflang="en">English</a><a href="credits.html" class="cr" aria-label="크레딧" title="크레딧">ⓘ</a></nav>
@@ -20,7 +20,7 @@
     <section id="tot" hidden></section>
     <div class="sub">보유 함선<span id="cnt"></span></div>
     <div class="find" id="find"><input id="q" type="search" placeholder="별명, 이름, 도감 번호, 원어명, 중국어, 초성" aria-label="보유 함선 찾기" autocomplete="off">
-      <select id="ord" aria-label="정렬"><option value="new">최근 등록</option><option value="lv">레벨</option><option value="love">호감도</option><option value="type">함종</option><option value="country">국적</option><option value="name">이름</option></select></div>
+      <select id="ord" aria-label="정렬"><option value="new">최근 등록</option><option value="no">도감 번호</option><option value="lv">레벨</option><option value="love">호감도</option><option value="type">함종</option><option value="country">국적</option><option value="name">이름</option></select></div>
     <ul class="sg" id="grid"></ul>
     <p class="empty" id="empty" hidden></p>
   </div>
@@ -28,9 +28,9 @@
   <article id="edit" hidden></article>
 </main>
 <dialog id="pick"></dialog>
-<script src="names.js?v=2b400f4c"></script>
-<script src="calc.js?v=2b400f4c"></script>
-<script src="dogam.js?v=2b400f4c"></script>
+<script src="names.js?v=2271c45d"></script>
+<script src="calc.js?v=2271c45d"></script>
+<script src="dogam.js?v=2271c45d"></script>
 <script>
 let J = My.read(), EQ = new Map(), EQL = [], E = null;   // E = 편집 중인 함선 {s, f}
 const DOC = {}, form = s => DOC[s.no]?.forms.find(f => f.cid === s.cid);
@@ -38,7 +38,7 @@ const need = nos => Promise.all([...new Set(nos)].filter(n => !DOC[n]).map(n => 
 const raw = () => { try { return localStorage.getItem(KEY); } catch { return null; } };
 let seen = raw();   // 이 화면이 마지막으로 읽거나 쓴 저장 내용
 const save = () => { const ok = My.write(J); seen = raw(); return ok; };
-const byNo = (s, q) => { const n = dexNo(q); return !!n && (s.no === String(n) || form(s).index === n); };
+const noHit = (s, h) => h(s.no, form(s).index);
 const keys = s => { const f = form(s); return [nickFix(s.nick), kz(f.name), f.name.zh, f.native].filter(Boolean).map(norm); };
 const byId = id => J.ships.find(s => s.id === id);
 
@@ -52,9 +52,9 @@ addEventListener('popstate', () => { if (D.open) D.close(); });
 /* ── 함대와 보유 함선 ── */
 const tile = (s, f, tag, attr, why = '') => `<${tag} class="tile" ${attr}><span class="pic"><img src="img/ship/${esc(f.pic)}.webp" alt="" loading="lazy" decoding="async"><span class="ty">${esc(f.type)}</span><span class="ty na">${esc(f.country)}</span><span class="ty no">No. ${f.index}</span></span><span class="tn">${esc(nk(s, f))}</span>${nickFix(s.nick) ? `<span class="tz">${esc(kz(f.name))}</span>` : ''}${f.tag ? `<span class="tz">${esc(kz({ko:f.tag}))}</span>` : ''}<span class="tz lvt">Lv ${s.lv}${s.vow ? '<img src="img/ui/ring.png" alt="맹약">' : ''}</span>${why ? `<span class="tz why">${why}</span>` : ''}</${tag}>`;
 const own = () => J.ships.filter(form);
-function order(a, k){
-  const t = {new:(x, y) => y.id - x.id, lv:(x, y) => y.lv - x.lv, love:(x, y) => y.love - x.love, type:(x, y) => form(x).rule.ty - form(y).rule.ty, country:(x, y) => form(x).rule.co - form(y).rule.co, name:(x, y) => nk(x, form(x)).localeCompare(nk(y, form(y)), 'ko')}[k];
-  return [...a].sort((x, y) => t(x, y) || y.lv - x.lv || y.id - x.id);
+function order(a, k, h){
+  const t = {new:(x, y) => y.id - x.id, no:(x, y) => form(x).index - form(y).index, lv:(x, y) => y.lv - x.lv, love:(x, y) => y.love - x.love, type:(x, y) => form(x).rule.ty - form(y).rule.ty, country:(x, y) => form(x).rule.co - form(y).rule.co, name:(x, y) => nk(x, form(x)).localeCompare(nk(y, form(y)), 'ko')}[k];
+  return [...a].sort((x, y) => (h ? (noHit(y, h) === 3) - (noHit(x, h) === 3) : 0) || t(x, y) || y.lv - x.lv || y.id - x.id);
 }
 function drawHome(){
   J.cur = Math.min(Math.max(0, J.cur | 0), J.fleets.length - 1);
@@ -89,7 +89,7 @@ function drawTot(){
 }
 $('tot').onclick = e => { const b = e.target.closest('[data-w]'); if (b) { war = b.dataset.w === '1'; drawTot(); $('tot').querySelector(`[data-w="${+war}"]`).focus({preventScroll:true}); } };
 function drawGrid(){
-  const all = own(), hit = finder($('q').value), r = order(all.filter(s => byNo(s, $('q').value) || hit(keys(s))), $('ord').value);
+  const all = own(), hit = finder($('q').value), no = dexHit($('q').value), r = order(all.filter(s => noHit(s, no) || hit(keys(s))), $('ord').value, no);
   $('cnt').textContent = all.length + '척'; $('find').hidden = !all.length;
   $('grid').innerHTML = r.map(s => `<li>${tile(s, form(s), 'a', `href="#${s.id}"`)}</li>`).join('');
   $('empty').hidden = !!r.length;
@@ -108,14 +108,14 @@ function pickShip(i){
   D.className = '';
   const mates = J.fleets[J.cur].slots.map(byId).filter(Boolean), inF = new Set(mates.map(s => s.id));
   D.setAttribute('aria-label', '함선 고르기');
-  D.innerHTML = `<div class="dh"><b>함선 고르기</b><span>${esc(J.fleets[J.cur].name)}</span><button type="button" aria-label="닫기" data-x>×</button></div><div class="find"><input id="pq" type="search" placeholder="별명, 이름, 도감 번호, 원어명, 중국어, 초성" aria-label="함선 찾기" autocomplete="off"></div><div class="pl"><ul class="sg"></ul><p class="empty" hidden></p></div>`;
+  D.innerHTML = `<div class="dh"><b>함선 고르기</b><span>${esc(J.fleets[J.cur].name)}</span><button type="button" aria-label="닫기" data-x>×</button></div><div class="find"><input id="pq" type="search" placeholder="별명, 이름, 도감 번호, 원어명, 중국어, 초성" aria-label="함선 찾기" autocomplete="off"><select id="po" aria-label="정렬">${$('ord').innerHTML}</select></div><div class="pl"><ul class="sg"></ul><p class="empty" hidden></p></div>`;
   const draw = () => {
-    const hit = finder($('pq').value), r = order(own().filter(s => !inF.has(s.id) && (byNo(s, $('pq').value) || hit(keys(s)))), 'lv');
+    const hit = finder($('pq').value), nh = dexHit($('pq').value), r = order(own().filter(s => !inF.has(s.id) && (noHit(s, nh) || hit(keys(s)))), $('po').value, nh);
     const no = s => mates.some(m => sameShip(m, s));
     D.querySelector('.sg').innerHTML = [...r.filter(s => !no(s)), ...r.filter(no)].map(s => `<li>${tile(s, form(s), 'button', `type="button" data-id="${s.id}"${no(s) ? ' aria-disabled="true"' : ''}`, no(s) ? '동시 편성 불가' : '')}</li>`).join('');
     const p = D.querySelector('.empty'); p.hidden = !!r.length; p.textContent = '넣을 수 있는 함선이 없습니다. 함선 도감에서 먼저 등록해 주세요.';
   };
-  $('pq').oninput = draw; draw();
+  $('po').value = 'lv'; $('pq').oninput = $('po').onchange = draw; draw();
   D.querySelector('.sg').onclick = e => { const b = e.target.closest('[data-id]'); if (b && !b.hasAttribute('aria-disabled')) { J.fleets[J.cur].slots[i] = +b.dataset.id; save(); D.close(); drawHome(); } };
   showD();
 }
@@ -249,10 +249,10 @@ function pickEquip(i){
   const opt = a => a.map(c => `<option>${esc(c)}</option>`).join('');
   D.setAttribute('aria-label', '장비 고르기');
   D.innerHTML = `<div class="dh"><b>장비 고르기</b><span>${esc(nk(s, f))} ${i + 1}번 칸</span><button type="button" aria-label="닫기" data-x>×</button></div>
-    <div class="find"><input id="pq" type="search" placeholder="장비 이름, 초성" aria-label="장비 찾기" autocomplete="off"><select id="pc" aria-label="장비 종류"><option value="">종류 전체</option>${opt(cats.filter(c => ok.has(c)))}<optgroup label="장착 불가 종류">${opt(cats.filter(c => !ok.has(c)))}</optgroup></select>${now ? '<button type="button" class="btn" id="off" style="height:40px">해제</button>' : ''}</div><div class="pl" id="pl"></div>`;
+    <div class="find"><input id="pq" type="search" placeholder="장비 이름, 도감 번호, 초성" aria-label="장비 찾기" autocomplete="off"><select id="pc" aria-label="장비 종류"><option value="">종류 전체</option>${opt(cats.filter(c => ok.has(c)))}<optgroup label="장착 불가 종류">${opt(cats.filter(c => !ok.has(c)))}</optgroup></select>${now ? '<button type="button" class="btn" id="off" style="height:40px">해제</button>' : ''}</div><div class="pl" id="pl"></div>`;
   const li = ({e, why}) => `<button type="button" data-c="${e.cid}"${why ? ' aria-disabled="true"' : ''}${e.cid === now ? ' aria-current="true"' : ''}>${pic(e)}<span class="m">${esc(kz(e.name))}<small class="c-eq">${bonus(e)}</small>${kz(e.desc) ? `<small class="txt">${esc(kz(e.desc)).replace(/\n/g, ' · ')}</small>` : ''}</span><span class="r">${esc(why || kz(e.cat))}<br>${'★'.repeat(e.star)}</span></button>`;
   const draw = () => {
-    const c = $('pc').value, hit = finder($('pq').value), a = L.filter(x => (!c || kz(x.e.cat) === c) && hit(x.e.k)), y = a.filter(x => !x.why), n = a.filter(x => x.why);
+    const c = $('pc').value, hit = finder($('pq').value), nh = dexHit($('pq').value), a = L.filter(x => (!c || kz(x.e.cat) === c) && (nh(x.e.index) || hit(x.e.k))).sort((x, y) => nh(y.e.index) - nh(x.e.index)), y = a.filter(x => !x.why), n = a.filter(x => x.why);
     $('pl').innerHTML = y.map(li).join('') + (n.length ? `<h3>장착 불가 ${n.length}</h3>` + n.map(li).join('') : '') || '<p class="empty">찾는 장비가 없습니다.</p>';
     $('pl').scrollTop = 0;
   };
@@ -417,7 +417,7 @@ function route(){
   if (f) { if (!$('home').hidden) keep = SC.scrollTop; E = {s, f}; drawEdit(); }
   else if (pv) { E = null; document.title = '모항 정보 · 내 모항'; drawPort(); }
   else { E = null; document.title = '내 모항 · WSGirlobalR 도감'; drawHome(); }
-  backBar(!!f); $('home').hidden = !!f || pv; $('edit').hidden = !f; $('port').hidden = !pv; $('vw').hidden = !!f;
+  backBar(!!f, '← 내 모항'); $('home').hidden = !!f || pv; $('edit').hidden = !f; $('port').hidden = !pv; $('vw').hidden = !!f;
   $('vw').querySelectorAll('button').forEach(b => b.setAttribute('aria-pressed', (b.dataset.h === 'port') === pv));
   if (key !== shown) SC.scrollTop = key ? 0 : keep;
   shown = key;
