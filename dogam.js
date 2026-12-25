@@ -5,6 +5,11 @@ addEventListener('error', e => { const i = e.target; if (i.tagName === 'IMG' && 
 /* 본문 스크롤: 사이트가 아니라 main 이 스크롤한다. 처음부터 키보드(스페이스·PageDown)로도 내려가게 초점을 둔다 */
 const SC = document.querySelector('main');
 SC.tabIndex = -1; SC.focus({preventScroll:true});
+/* 고정된 찾기 줄에서 조건을 바꾸면 결과의 처음부터 보이게 한다. 찾기 줄이 제자리에 있을 때는 그대로 둔다 */
+for (const ev of ['input', 'change']) SC.addEventListener(ev, e => {
+  const f = e.target.closest('.find'), n = f?.nextElementSibling; if (!n) return;
+  const d = n.getBoundingClientRect().top - f.getBoundingClientRect().bottom; if (d < 0) SC.scrollTop += d;
+});
 const esc = s => String(s ?? '').replace(/[&<>"]/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));
 /* 찾기: 띄어쓰기·대소문자·발음 부호를 무시하고, 한글 초성만 써도 찾는다 */
 const CHO = 'ㄱㄲㄴㄷㄸㄹㅁㅂㅃㅅㅆㅇㅈㅉㅊㅋㅌㅍㅎ';

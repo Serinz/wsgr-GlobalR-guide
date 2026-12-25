@@ -90,9 +90,26 @@ const Rec = (() => {
     const R = fleetStat(T, eqOf, false, port), on = T.map((x, i) => x && i).filter(i => i !== null), k = on[0], cnt = {};
     if (!on.length) return null;
     on.forEach(i => cnt[T[i].f.rule.ty] = (cnt[T[i].f.rule.ty] || 0) + 1);
-    return {n:on.length, cnt, flag:T[k].f.rule.ty, v:{level:on.reduce((t, i) => t + T[i].s.lv, 0), flag_level:T[k].s.lv, radar:R.sum('radar'), luck:R.sum('luck'),
+    return {n:on.length, cnt, flag:T[k].f.rule.ty, mem:on.map(i => ({ty:T[i].f.rule.ty, tn:T[i].f.type, sp:R.row[i].v.speed})), v:{level:on.reduce((t, i) => t + T[i].s.lv, 0), flag_level:T[k].s.lv, radar:R.sum('radar'), luck:R.sum('luck'),
       flag_speed:R.row[k].v.speed, min_speed:R.min, max_speed:R.max, avg_speed:R.avg}};
   }
+
+  /* 조건에 걸리는 함선(12-25). hit = 조건이 맞은 상태인지(피할 조건에 걸렸으면 true, 필요 조건을 못 채웠으면 false)
+     → [[자리, 까닭]] 까닭: ty 함종, fl 기함 함종, sp 속력, lv 레벨. 모자라서 안 맞거나 합계·평균이라 한 척을 짚을 수 없으면 빈 배열 */
+  function blame(c, F, hit){
+    const all = (k, fn) => F.mem.map((m, i) => fn(m) ? [i, k] : null).filter(Boolean), t = c.type;
+    if (t === (hit ? 5 : 6)) return all('ty', m => m.ty === c.shipType);
+    if (t === 11) return [[0, 'fl']];
+    if (t === 9 || t === 10) return [[0, 'lv']];
+    if (t === 15 || t === 16) return [[0, 'sp']];
+    if (!hit && t === 17) return all('sp', m => m.sp < c.num - EPS);
+    if (!hit && t === 20) return all('sp', m => m.sp > c.num + EPS);
+    if (hit && t === 18) return all('sp', m => m.sp <= c.num + EPS);
+    if (hit && t === 19) return all('sp', m => m.sp >= c.num - EPS);
+    return [];
+  }
+  /* 조건이 보는 값의 지금 상태 */
+  const now = (c, F) => c.type === 3 || c.type === 4 ? F.n : c.type === 5 || c.type === 6 ? F.cnt[c.shipType] || 0 : c.type === 11 ? F.mem[0].tn : +F.v[NUM[c.type][0]].toFixed(2);
 
   /* ── 함선 점수 ── */
   const CRIT = [['bal','균형'],['pow','최고 전투력'],['eco','최소 자원소모']];
@@ -335,6 +352,6 @@ const Rec = (() => {
   const r1 = x => Math.round(x * 10) / 10;
   /* 수치 칸을 글로: 색적 합 250 이상 */
   const boxText = box => Object.entries(box).map(([q, [lo, hi]]) => `${QN[q]} ${[lo > -Infinity ? `${r1(lo)} ${Math.abs(lo - r1(lo)) < 1e-4 ? '이상' : '초과'}` : '', hi < Infinity ? `${r1(hi)} ${hi >= r1(hi) - 1e-9 ? '이하' : '미만'}` : ''].filter(Boolean).join(' ')}`);
-  return {flow, foes, canSub, shape, TYN, boxText, graph, reach, reachAll, paths, condsTo, test, measure, solve, CRIT, NUM, step};
+  return {flow, foes, canSub, shape, TYN, boxText, graph, reach, reachAll, paths, condsTo, test, measure, blame, now, solve, CRIT, NUM, step};
 })();
 if (typeof module !== 'undefined') module.exports = Rec;

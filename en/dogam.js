@@ -5,6 +5,11 @@ addEventListener('error', e => { const i = e.target; if (i.tagName === 'IMG' && 
 
 const SC = document.querySelector('main');
 SC.tabIndex = -1; SC.focus({preventScroll:true});
+
+for (const ev of ['input', 'change']) SC.addEventListener(ev, e => {
+  const f = e.target.closest('.find'), n = f?.nextElementSibling; if (!n) return;
+  const d = n.getBoundingClientRect().top - f.getBoundingClientRect().bottom; if (d < 0) SC.scrollTop += d;
+});
 const esc = s => String(s ?? '').replace(/[&<>"]/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));
 
 const CHO = 'ㄱㄲㄴㄷㄸㄹㅁㅂㅃㅅㅆㅇㅈㅉㅊㅋㅌㅍㅎ';

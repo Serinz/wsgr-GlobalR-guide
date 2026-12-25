@@ -536,7 +536,7 @@
   .vsw button:hover { color:var(--text); }
   .vsw button.on { color:var(--text); border-bottom-color:var(--accent); }
 
-  /* 내 함대로(지점별 추천 편성)와 지도 위 도달 확률 — 12-24 */
+  /* 추천 조합(지점별 추천 편성)와 지도 위 도달 확률 — 12-24 */
   .mfl { position:absolute; right:1.2%; top:2%; z-index:4; max-width:46%; height:32px; padding:0 8px; background:var(--bg2); border:1px solid var(--line2); border-radius:2px; color:var(--text); font:inherit; font-size:12.5px; cursor:pointer; }
   .mfl[hidden] { display:none; }
   .mfl:focus-visible { outline:1px solid var(--text); outline-offset:1px; }
@@ -549,8 +549,10 @@
   .mk.pr.all { color:#9fd0b4; }
   #marks svg.way { position:absolute; inset:0; width:100%; height:100%; }
   #marks svg.way polyline { fill:none; stroke:#5fd6a0; stroke-width:15; stroke-linecap:round; stroke-linejoin:round; }
-  #nrec:empty { display:none; }
-  #nrec { padding-bottom:12px; margin-bottom:12px; border-bottom:1px solid var(--line); }
+  /* 지점 상세 차례(12-25 사용자 지시): 출격 함대(지도에서 고른 함대, 없으면 생략) → 도달 편성 → 추천 조합 */
+  #nmine:empty, #nrec:empty { display:none; }
+  #nmine { padding-bottom:12px; margin-bottom:12px; border-bottom:1px solid var(--line); }
+  #nrec { padding-top:12px; margin-top:8px; border-top:1px solid var(--line); }
   #nrec .sect { display:flex; align-items:center; min-height:30px; }
   .seg { display:flex; max-width:600px; margin:0 0 9px; border:1px solid var(--line2); border-radius:2px; letter-spacing:0; }
   .seg button { flex:1 1 auto; height:28px; padding:0 8px; white-space:nowrap; border:0; background:none; color:var(--sub); cursor:pointer; font:inherit; font-size:12px; }
@@ -567,6 +569,12 @@
   .rfl .fl { position:absolute; left:0; top:0; padding:0 4px; background:rgba(11,17,24,.85); color:var(--sub); font-size:10px; line-height:1.5; }
   .rfl .nn { display:block; overflow:hidden; font-size:11.5px; line-height:1.35; margin-top:3px; color:var(--text); display:-webkit-box; -webkit-line-clamp:2; -webkit-box-orient:vertical; word-break:keep-all; overflow-wrap:anywhere; }
   .rfl .lv { font-size:10.5px; color:var(--faint); font-variant-numeric:tabular-nums; }
+  /* 출격 함대에서 조건에 걸리는 함선(12-25) */
+  .rfl .spd { display:block; }
+  .rfl li.hit .pic { border-color:var(--accent); box-shadow:0 0 0 1px var(--accent); }
+  .rfl .pic .hit { background:#b5392f; color:#fff; }
+  .rfl .lv.hit { color:#e58a80; font-weight:700; }
+  .cd .nw { margin-left:5px; font-size:.86em; color:#d6a19b; font-variant-numeric:tabular-nums; }
   .rfl .fr .pic { display:flex; align-items:center; justify-content:center; border-style:dashed; border-color:var(--line2); font-size:13px; font-weight:700; color:var(--text); }
   .rfl .fr.any .pic { color:var(--faint); font-weight:400; font-size:12px; }
   .boss .bh .big { font-size:17px; color:var(--text); font-weight:700; font-variant-numeric:tabular-nums; }
@@ -647,7 +655,8 @@
       <li>봉쇄 전황이나 조건부 길이 있는 해역은 지도 왼쪽 위에 <span class="k">봉쇄 전황 아이콘</span>(조건부 길만 있으면 체크 아이콘)이 있습니다. 누르면 전황과 <span class="k">격파 완료</span> 체크가 나오고, 체크한 지점을 격파한 상태로 지도에 <span class="k">✕</span> 지금 닫힌 길(흐리게) · <span class="k">초록 ✓</span> 격파한 지점 · <span class="k">노랑 ↓</span> 약화된 보스가 표시되며 도달 편성과 보스 지점의 전황도 그 상태로 바뀝니다. 보스 약화는 그 지점을 S승 이상으로 격파해야 합니다. 10-1은 같은 창의 <span class="k">주둔</span> 체크로 주둔한 지점(<span class="k"><img class="gi" src="img/ui/pve_node_guard_galo.png" alt=""> 주둔 표지</span>)에 따라 닫히는 길을 보입니다.</li>
       <li>'도달 편성' 표지: <span class="k">이 조건이면 확정</span> 그 조건이면 반드시 도착 · <span class="k">조건 없음</span> 어떤 편성이든 도착 · <span class="k">확정되는 조건 없음 · 최적 조합</span> 도착 확률이 가장 높은 조합. <span class="k">필요</span>는 채워야 할 조건, <span class="k">피할 것</span>은 채우면 안 되는 조건이고, 앞의 작은 글자는 그 조건을 따지는 지점입니다.</li>
       <li class="lg">지점 상세 '도달 편성' 경로의 지점 아이콘: <span id="aboutIcons"></span></li>
-      <li><span class="k">내 함대로</span>는 내 모항에 등록한 함선으로 그 지점에 갈 함대를 고릅니다. 먼저 도달 확률이 높은 편성을 찾고, 그 안에서 기준에 맞춥니다. <span class="k">균형</span> 전투력을 크게 잃지 않는 선에서 보급량이 적은 쪽 · <span class="k">최고 전투력</span> 능력치와 레벨이 높은 쪽 · <span class="k">최소 자원소모</span> 연료와 탄약의 최대 보급량이 적은 쪽</li>
+      <li><span class="k">출격 함대</span>는 지도에서 고른 내 함대입니다. 붉은 틀은 조건에 걸리는 함선입니다.</li>
+      <li><span class="k">추천 조합</span>은 내 모항에 등록한 함선으로 그 지점에 갈 함대를 고릅니다. 먼저 도달 확률이 높은 편성을 찾고, 그 안에서 기준에 맞춥니다. <span class="k">균형</span> 전투력을 크게 잃지 않는 선에서 보급량이 적은 쪽 · <span class="k">최고 전투력</span> 능력치와 레벨이 높은 쪽 · <span class="k">최소 자원소모</span> 연료와 탄약의 최대 보급량이 적은 쪽</li>
       <li>지도의 <span class="k">내 함대</span>에서 저장한 함대를 고르면 그 함대가 지나갈 길이 초록으로, 도달 확률이 지점 아래에 나옵니다. 확률이 낮은 길은 흐리고, 숫자가 없는 지점은 가지 않는 곳입니다.</li>
       <li><span class="k">적 잠수함</span>·<span class="k">적 대함유도탄</span>은 그 길에서 만날 수 있는 지점입니다. 옆의 %는 그런 편성이 나올 비율이며, 없으면 늘 나옵니다.</li>
       <li>'도달 편성' 경로의 <span class="k">X 50%</span>는 X 지점에서 다음 지점으로 갈 확률입니다.</li>
@@ -660,7 +669,7 @@
     <h3>계산의 가정과 한계</h3>
     <ul class="ab">
       <li>다음 지점이 여럿이면 <span class="k">알파벳 순</span>으로 조건을 따져 처음 채운 갈래로 가고, 채운 갈래가 없으면 가중치 비율로 무작위로 고릅니다(게임 코드로 확인).</li>
-      <li>내 함대로는 프로그램이 분기 조건과 함선 능력치만으로 계산한 결과입니다. 적 편성과의 상성, 진형, 스킬 효과의 궁합은 따지지 않으므로 실제로 알맞은 조합은 다를 수 있습니다.</li>
+      <li>추천 조합은 프로그램이 분기 조건과 함선 능력치만으로 계산한 결과입니다. 적 편성과의 상성, 진형, 스킬 효과의 궁합은 따지지 않으므로 실제로 알맞은 조합은 다를 수 있습니다.</li>
       <li>대잠 가능한 함선은 주간 포격전에서 잠수함을 공격할 수 있는 함종(CVL·CAV·CL·DD·AADG·CLT)입니다. CVL은 폭격기·공격기·정찰기를 실어야 합니다. 길을 바꾸지 않고 넣을 자리가 없으면 '대잠 가능한 함선 없음'으로 나옵니다.</li>
       <li>도달 편성은 그 지점까지 가는 편성을 계산한 것입니다. 조건부 길은 봉쇄 전황 아이콘의 격파 완료·주둔 체크로 고른 상태를 따릅니다(처음 = 아무것도 격파·주둔하지 않음).</li>
       <li>격파하면 열리거나 닫히는 길, 보스 약화 조건은 출격이 끝나도 남는 해역 진행 기록으로 판정됩니다(게임 코드로 확인). 한 출격 안에서 같은 지점을 다시 지나는 길은 계산하지 않습니다.</li>
@@ -716,9 +725,9 @@
   </div>
 </div>
 
-<script src="names.js?v=27e817d5"></script>
-<script src="calc.js?v=27e817d5"></script>
-<script src="rec.js?v=27e817d5"></script>
+<script src="names.js?v=a7cb909d"></script>
+<script src="calc.js?v=a7cb909d"></script>
+<script src="rec.js?v=a7cb909d"></script>
 <script>
 const K_GUIDE = 'wsgr_map_guide_ok', K_OPEN = 'wsgr_map_open_all', K_ROT = 'wsgr_map_rotate_ok';
 // 가로로 눕힌 폰 = 정보 패널이 지도 위에 겹쳐 나오는 화면
@@ -1217,7 +1226,7 @@ function routeBlock(n){
 }
 document.addEventListener('click', e => {
   // 도달 편성 경로의 지점 글자: 그 지점 상세로 바꾸고 지도에서 잠깐 강조
-  const b = e.target.closest('#nroute .nb'); if (!b || !cur) return;
+  const b = e.target.closest('#nmine .nb, #nroute .nb, #nrec .nb'); if (!b || !cur) return;
   const i = cur.nodes.findIndex(n => n.letter === b.dataset.l); if (i < 0) return;
   e.stopImmediatePropagation();   // 내용이 바뀌어 누른 단추가 떨어져 나가므로, 뒤의 '패널 밖 누르면 닫기'가 오해하지 않게
   showNode(i);
@@ -1226,7 +1235,7 @@ document.addEventListener('click', e => {
   hot.classList.add('flash'); setTimeout(() => hot.classList.remove('flash'), 1600);
 });
 
-/* ---- 내 함대로: 지점별 추천 편성(12-24, 계산은 rec.js) ----
+/* ---- 추천 조합: 지점별 추천 편성(12-24, 계산은 rec.js) ----
    내 모항 함선으로 그 지점에 가는 함대 하나. 함선이 없으면 함종 구성만 보인다. 지도 오른쪽 위에서 함대를 고르면 지점마다 도달 확률 */
 const MY = {raw:null, J:null, list:null, eq:null, doc:{}, p:null, memo:{}, fleet:-1, lines:null};
 const LAST = 'wsgr.sea.fleet';      // 지도에서 고른 함대(이름). 다시 열어도 그대로
@@ -1282,12 +1291,38 @@ function foeHTML(L, asw){
   return s + m || '<p class="fo small">적 잠수함·대함유도탄 없음</p>';
 }
 const WARN = '<p class="warn">프로그램이 계산한 결과입니다. 실제로 알맞은 조합은 다를 수 있습니다.</p>';
+/* mark = 자리 → {까닭: 보일 값}: 조건에 걸리는 함선. 걸린 표지(함종·기함)를 붉게, 속력은 레벨 아래에 적는다 */
+const rowHTML = (T, mark = {}) => `<ul class="rfl">${T.map(({s, f}, i, _, w = mark[i] || {}) => `<li${mark[i] ? ' class="hit"' : ''}><a href="fleet.html#${s.id}" title="${esc(kz(f.name))}${mark[i] ? ' · 부적합' : ''}"><span class="pic"><img src="img/ship/${esc(f.pic)}.webp" alt="" loading="lazy" decoding="async">${i ? '' : `<span class="fl${w.fl || w.lv || w.sp && w.at0 ? ' hit' : ''}">기함</span>`}<span class="ty${w.ty || w.fl ? ' hit' : ''}">${esc(f.type)}</span></span><span class="nn">${esc(kz(f.name))}</span><span class="lv${w.lv ? ' hit' : ''}">Lv ${s.lv}</span>${w.sp ? `<span class="lv hit spd">${w.sp}노트</span>` : ''}</a></li>`).join('')}</ul>`;
+/* 고른 함대가 '이 조건이면 확정' 가운데 가장 가까운 것에서 어긋난 조건과 거기에 걸리는 함선 {html, mark}. 글에 들어 있는 조건 문구를 그 지점의 분기 조건에서 찾아 판정한다(못 찾으면 보이지 않음) */
+const unitOf = t => t >= 3 && t <= 8 ? '척' : t >= 15 && t <= 22 ? '노트' : t === 1 || t === 2 || t === 9 || t === 10 ? '레벨' : '';
+function missHTML(e, F){
+  const part = x => { let [, l, t] = /^([^:]+): (.*)$/.exec(x) || []; const n = cur.nodes.find(n => n.letter === l); if (!n) return null; return n.branches.flatMap(b => b.conds).sort((a, b) => b.ko.length - a.ko.length).filter(c => t.includes(c.ko) && (t = t.replace(c.ko, ''), true)); };
+  let best = null;
+  for (const g of e.guaranteed || []) {
+    const r = {need:[], avoid:[], n:0, mark:{}}; let ok = true;
+    for (const k of ['need', 'avoid']) for (const x of g.fleet?.[k] || []) { const C = part(x); if (!C || !C.length) { ok = false; break; } if (C[x.includes('모두 아님') ? 'some' : 'every'](c => Rec.test(c, F)) !== (k === 'need')) {
+      r[k].push([x, C.length === 1 ? Rec.now(C[0], F) + unitOf(C[0].type) : null]); r.n++;
+      for (const c of C) if (Rec.test(c, F) === (k === 'avoid')) for (const [i, w] of Rec.blame(c, F, k === 'avoid')) { const m = r.mark[i] ||= {}; m[w] = w === 'sp' ? +F.mem[i].sp.toFixed(2) : 1; if (w === 'sp' && (c.type === 15 || c.type === 16)) m.at0 = 1; }
+    } }
+    if (ok && (!best || r.n < best.n)) best = r;
+  }
+  if (!best) return {html:'', mark:{}};
+  const row = (t, L) => L.length ? `<div class="cl"><span class="ck no">${t}</span>${L.map(([x, v]) => { const [, l, y] = /^([^:]+): (.*)$/.exec(x); return `<span class="cd"><span class="at">${esc(l)}</span>${esc(y.replace(/ 아님$/, ''))}${v === null ? '' : `<span class="nw">현재 ${esc(v)}</span>`}</span>`; }).join('')}</div>` : '';
+  return {html:row('부적합', best.need) + row('피할 것', best.avoid), mark:best.mark};
+}
+function drawMine(n, e){
+  const el = $('nmine'); if (!el) return;
+  const T = MY.fleet >= 0 && MY.list && e && !e.never ? seats(MY.fleet).filter(Boolean) : [];
+  if (!T.length) { el.innerHTML = ''; return; }
+  const F = Rec.measure(seats(MY.fleet), eqOf, MY.J.port), L = Rec.paths(graphNow(), n.letter, c => Rec.test(c, F)), p = L.reduce((t, x) => t + x.prob, 0), M = p > .9999 ? {html:''} : missHTML(e, F);
+  el.innerHTML = `<div class="sect">출격 함대</div><p class="bh">${esc(MY.J.fleets[MY.fleet].name)} · ${bigP(p)}</p>${rowHTML(T, M.mark)}${M.html}${legs(L)}`;
+}
 function drawRec(){
   const el = $('nrec'), n = cur && cur.nodes[curNode]; if (!el || !n || n.start) return;
-  const e = routeOf(n);
+  const e = routeOf(n); drawMine(n, e);
   if (!e || e.never) { el.innerHTML = ''; return; }
   const none = MY.list && !MY.list.length;
-  const head = `<div class="sect">내 함대로</div>${none ? '' : `<div class="seg" role="group" aria-label="고르는 기준">${Rec.CRIT.map(([k, t]) => `<button type="button" data-crit="${k}" aria-pressed="${k === crit}">${t}</button>`).join('')}</div>`}`;
+  const head = `<div class="sect">추천 조합</div>${none ? '' : `<div class="seg" role="group" aria-label="고르는 기준">${Rec.CRIT.map(([k, t]) => `<button type="button" data-crit="${k}" aria-pressed="${k === crit}">${t}</button>`).join('')}</div>`}`;
   if (!MY.list) { el.innerHTML = head + (MY.p ? '<p class="faint">계산 중</p>' : '<p class="faint">내 모항 자료를 읽지 못했습니다.</p>'); return; }
   const key = [cur.title, stateKey(), n.letter, none ? '' : crit].join('|'), G = graphNow();
   if (!(key in MY.memo)) {
@@ -1296,16 +1331,12 @@ function drawRec(){
     return;
   }
   const r = MY.memo[key]; let h = head;
-  if (none) { el.innerHTML = r ? h + shapeHTML(r, G, n.letter) + '<p class="reg"><a href="ship.html">함선 도감</a>에서 함선을 등록하면 추천 함대가 나옵니다.</p>' + WARN : ''; return; }
-  if (MY.fleet >= 0) {
-    const F = Rec.measure(seats(MY.fleet), eqOf, MY.J.port), L = F ? Rec.paths(G, n.letter, c => Rec.test(c, F)) : [];
-    h += `<div class="bg"><p class="bh">${esc(MY.J.fleets[MY.fleet].name)} · ${bigP(L.reduce((t, p) => t + p.prob, 0))}</p>${legs(L)}</div>`;
-  }
+  if (none) { el.innerHTML = r ? h + shapeHTML(r, G, n.letter) + '<p class="reg"><a href="ship.html">함선 도감</a>에서 함선을 등록하면 추천 조합이 나옵니다.</p>' + WARN : ''; return; }
   h += '<div class="bg">';
   if (!r.p) h += '<p class="bh">지금 함선으로는 갈 수 없음</p>';
   else {
     const L = Rec.paths(G, n.letter, c => Rec.test(c, r.F));
-    h += `<ul class="rfl">${r.T.map(({s, f}, i) => `<li><a href="fleet.html#${s.id}" title="${esc(kz(f.name))}"><span class="pic"><img src="img/ship/${esc(f.pic)}.webp" alt="" loading="lazy" decoding="async">${i ? '' : '<span class="fl">기함</span>'}<span class="ty">${esc(f.type)}</span></span><span class="nn">${esc(kz(f.name))}</span><span class="lv">Lv ${s.lv}</span></a></li>`).join('')}</ul>`;
+    h += rowHTML(r.T);
     const use = k => r.T.reduce((t, x) => t + x.f[k], 0);
     h += `<p class="bh">${bigP(r.p)}</p>${metHTML(L)}${legs(L)}${foeHTML(L, r.asw)}<p class="sup">최대 보급 연료 ${use('oil')} · 탄약 ${use('ammo')}</p>`;
   }
@@ -1567,8 +1598,7 @@ function showNode(i){
   let h = `<div class="pbar"><span class="grab" aria-hidden="true"></span><button class="back" id="sideb" aria-label="지도로 돌아가기">← 지도</button><h2 class="ph">${n.start ? '출발 지점' : `${esc(n.letter)} 지점 <span class="k">· ${esc(kind)}</span>`}</h2><button class="x" id="sidex" aria-label="지점 정보 닫기" title="닫기"></button></div>`;
   const meta = metaOf(n);
   if (meta.length) h += `<div class="meta">${meta.join(' · ')}</div>`;
-  if (!n.start) h += '<section class="boss" id="nrec" aria-label="내 함대로"></section>';
-  if (!n.start) h += `<section class="boss" id="nroute" aria-label="도달 편성">${routeBlock(n)}</section>`;
+  if (!n.start) h += `<section class="boss" id="nmine" aria-label="출격 함대"></section><section class="boss" id="nroute" aria-label="도달 편성">${routeBlock(n)}</section><section class="boss" id="nrec" aria-label="추천 조합"></section>`;
   h += sitHTML(n);
   if (n.limited) h += `<div class="note">전리품 이벤트 때 적 편성이 '심해 전리품 수송대'로 바뀝니다.${n.event_task ? ' 전리품 이벤트 한정 임무 대상.' : ''}</div>`;
   const kv = [];

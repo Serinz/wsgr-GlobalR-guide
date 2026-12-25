@@ -547,8 +547,10 @@
   .mk.pr.all { color:#9fd0b4; }
   #marks svg.way { position:absolute; inset:0; width:100%; height:100%; }
   #marks svg.way polyline { fill:none; stroke:#5fd6a0; stroke-width:15; stroke-linecap:round; stroke-linejoin:round; }
-  #nrec:empty { display:none; }
-  #nrec { padding-bottom:12px; margin-bottom:12px; border-bottom:1px solid var(--line); }
+
+  #nmine:empty, #nrec:empty { display:none; }
+  #nmine { padding-bottom:12px; margin-bottom:12px; border-bottom:1px solid var(--line); }
+  #nrec { padding-top:12px; margin-top:8px; border-top:1px solid var(--line); }
   #nrec .sect { display:flex; align-items:center; min-height:30px; }
   .seg { display:flex; max-width:600px; margin:0 0 9px; border:1px solid var(--line2); border-radius:2px; letter-spacing:0; }
   .seg button { flex:1 1 auto; height:28px; padding:0 8px; white-space:nowrap; border:0; background:none; color:var(--sub); cursor:pointer; font:inherit; font-size:12px; }
@@ -565,6 +567,12 @@
   .rfl .fl { position:absolute; left:0; top:0; padding:0 4px; background:rgba(11,17,24,.85); color:var(--sub); font-size:10px; line-height:1.5; }
   .rfl .nn { display:block; overflow:hidden; font-size:11.5px; line-height:1.35; margin-top:3px; color:var(--text); display:-webkit-box; -webkit-line-clamp:2; -webkit-box-orient:vertical; word-break:keep-all; overflow-wrap:anywhere; }
   .rfl .lv { font-size:10.5px; color:var(--faint); font-variant-numeric:tabular-nums; }
+
+  .rfl .spd { display:block; }
+  .rfl li.hit .pic { border-color:var(--accent); box-shadow:0 0 0 1px var(--accent); }
+  .rfl .pic .hit { background:#b5392f; color:#fff; }
+  .rfl .lv.hit { color:#e58a80; font-weight:700; }
+  .cd .nw { margin-left:5px; font-size:.86em; color:#d6a19b; font-variant-numeric:tabular-nums; }
   .rfl .fr .pic { display:flex; align-items:center; justify-content:center; border-style:dashed; border-color:var(--line2); font-size:13px; font-weight:700; color:var(--text); }
   .rfl .fr.any .pic { color:var(--faint); font-weight:400; font-size:12px; }
   .boss .bh .big { font-size:17px; color:var(--text); font-weight:700; font-variant-numeric:tabular-nums; }
@@ -645,7 +653,8 @@
       <li>Maps with a blockade condition or conditional paths have a <span class="k">blockade icon</span> at the top left (a check icon if there are only conditional paths). Tap it to see the condition and the <span class="k">Cleared</span> checks. With the checked nodes counted as cleared, the map shows <span class="k">✕</span> paths closed now (dimmed) · <span class="k">green ✓</span> cleared nodes · <span class="k">yellow ↓</span> a weakened boss, and the route fleets and boss condition change to match. To weaken a boss, that node must be cleared with an S-rank win or better. On 10-1, the <span class="k">Garrison</span> checks in the same window show which paths close depending on the garrisoned nodes (<span class="k"><img class="gi" src="../img/ui/pve_node_guard_galo.png" alt=""> garrison mark</span>).</li>
       <li>Labels under Route Fleet: <span class="k">Guaranteed with</span> you always arrive if these conditions are met · <span class="k">No conditions</span> any fleet arrives · <span class="k">No guaranteed conditions · best combination</span> the combination with the highest arrival rate. <span class="k">Need</span> lists conditions to meet and <span class="k">Avoid</span> lists conditions that must not be met. The small letter in front is the node where the condition is checked.</li>
       <li class="lg">Node icons on the routes under Route Fleet: <span id="aboutIcons"></span></li>
-      <li><span class="k">With My Ships</span> picks a fleet for that node from the ships you added to My Harbor. It first looks for fleets with a high arrival rate, then applies your choice: <span class="k">Balanced</span> lower resupply without losing much strength · <span class="k">Strongest</span> higher stats and levels · <span class="k">Lowest cost</span> lower maximum fuel and ammo resupply</li>
+      <li><span class="k">My Sortie Fleet</span> is the fleet you picked on the map. A red frame marks a ship that breaks a condition.</li>
+      <li><span class="k">Suggested Fleet</span> picks a fleet for that node from the ships you added to My Harbor. It first looks for fleets with a high arrival rate, then applies your choice: <span class="k">Balanced</span> lower resupply without losing much strength · <span class="k">Strongest</span> higher stats and levels · <span class="k">Lowest cost</span> lower maximum fuel and ammo resupply</li>
       <li>Choose a saved fleet under <span class="k">My fleet</span> on the map to see its paths in green and its arrival rate below each node. Less likely paths are fainter, and the fleet never reaches nodes without a number.</li>
       <li><span class="k">Enemy subs</span> and <span class="k">Enemy anti-ship missiles</span> list the nodes on the route where you can meet them. The % next to a node is how often such a fleet appears; without a number, it always does.</li>
       <li><span class="k">X 50%</span> on a route is the chance of going from node X to the next node.</li>
@@ -658,7 +667,7 @@
     <h3>Assumptions and limits</h3>
     <ul class="ab">
       <li>When several nodes are next, conditions are checked in <span class="k">alphabetical order</span> and the fleet takes the first branch it meets. If it meets none, a branch is picked at random by weight (confirmed in the game code).</li>
-      <li>With My Ships is calculated only from branching conditions and ship stats. It does not consider matchups, formations or skill synergy, so the best fleet in practice may differ.</li>
+      <li>Suggested Fleet is calculated only from branching conditions and ship stats. It does not consider matchups, formations or skill synergy, so the best fleet in practice may differ.</li>
       <li>ASW-capable ships are the types that can attack submarines in day shelling (CVL, CAV, CL, DD, AADG, CLT). A CVL must carry dive bombers, torpedo bombers or scout planes. If none fits without changing the route, it shows “No ASW-capable ship”.</li>
       <li>Route Fleet shows fleets that reach the node. Conditional paths follow the Cleared and Garrison checks under the blockade icon (at first, nothing is cleared or garrisoned).</li>
       <li>Paths that open or close on a clear, and boss weakening, depend on map progress that is kept after a sortie (confirmed in the game code). Routes that pass the same node twice in one sortie are not calculated.</li>
@@ -714,9 +723,9 @@
   </div>
 </div>
 
-<script src="names.js?v=27e817d5"></script>
-<script src="calc.js?v=27e817d5"></script>
-<script src="rec.js?v=27e817d5"></script>
+<script src="names.js?v=a7cb909d"></script>
+<script src="calc.js?v=a7cb909d"></script>
+<script src="rec.js?v=a7cb909d"></script>
 <script>
 const K_GUIDE = 'wsgr_map_guide_ok', K_OPEN = 'wsgr_map_open_all', K_ROT = 'wsgr_map_rotate_ok';
 
@@ -1203,7 +1212,7 @@ function routeBlock(n){
 }
 document.addEventListener('click', e => {
 
-  const b = e.target.closest('#nroute .nb'); if (!b || !cur) return;
+  const b = e.target.closest('#nmine .nb, #nroute .nb, #nrec .nb'); if (!b || !cur) return;
   const i = cur.nodes.findIndex(n => n.letter === b.dataset.l); if (i < 0) return;
   e.stopImmediatePropagation();
   showNode(i);
@@ -1267,12 +1276,38 @@ function foeHTML(L, asw){
   return s + m || '<p class="fo small">No enemy subs or anti-ship missiles</p>';
 }
 const WARN = '<p class="warn">Calculated by a program. The best fleet in practice may differ.</p>';
+
+const rowHTML = (T, mark = {}) => `<ul class="rfl">${T.map(({s, f}, i, _, w = mark[i] || {}) => `<li${mark[i] ? ' class="hit"' : ''}><a href="fleet.html#${s.id}" title="${esc(kz(f.name))}${mark[i] ? ' · Not met' : ''}"><span class="pic"><img src="../img/ship/${esc(f.pic)}.webp" alt="" loading="lazy" decoding="async">${i ? '' : `<span class="fl${w.fl || w.lv || w.sp && w.at0 ? ' hit' : ''}">Flagship</span>`}<span class="ty${w.ty || w.fl ? ' hit' : ''}">${esc(f.type)}</span></span><span class="nn">${esc(kz(f.name))}</span><span class="lv${w.lv ? ' hit' : ''}">Lv ${s.lv}</span>${w.sp ? `<span class="lv hit spd">${w.sp} kn</span>` : ''}</a></li>`).join('')}</ul>`;
+
+const unitOf = t => t >= 3 && t <= 8 ? '' : t >= 15 && t <= 22 ? ' kn' : '';
+function missHTML(e, F){
+  const part = x => { let [, l, t] = /^([^:]+): (.*)$/.exec(x) || []; const n = cur.nodes.find(n => n.letter === l); if (!n) return null; return n.branches.flatMap(b => b.conds).sort((a, b) => b.ko.length - a.ko.length).filter(c => t.includes(c.ko) && (t = t.replace(c.ko, ''), true)); };
+  let best = null;
+  for (const g of e.guaranteed || []) {
+    const r = {need:[], avoid:[], n:0, mark:{}}; let ok = true;
+    for (const k of ['need', 'avoid']) for (const x of g.fleet?.[k] || []) { const C = part(x); if (!C || !C.length) { ok = false; break; } if (C[x.includes(' or ') ? 'some' : 'every'](c => Rec.test(c, F)) !== (k === 'need')) {
+      r[k].push([x, C.length === 1 ? Rec.now(C[0], F) + unitOf(C[0].type) : null]); r.n++;
+      for (const c of C) if (Rec.test(c, F) === (k === 'avoid')) for (const [i, w] of Rec.blame(c, F, k === 'avoid')) { const m = r.mark[i] ||= {}; m[w] = w === 'sp' ? +F.mem[i].sp.toFixed(2) : 1; if (w === 'sp' && (c.type === 15 || c.type === 16)) m.at0 = 1; }
+    } }
+    if (ok && (!best || r.n < best.n)) best = r;
+  }
+  if (!best) return {html:'', mark:{}};
+  const row = (t, L) => L.length ? `<div class="cl"><span class="ck no">${t}</span>${L.map(([x, v]) => { const [, l, y] = /^([^:]+): (.*)$/.exec(x); return `<span class="cd"><span class="at">${esc(l)}</span>${esc(y)}${v === null ? '' : `<span class="nw">now ${esc(v)}</span>`}</span>`; }).join('')}</div>` : '';
+  return {html:row('Not met', best.need) + row('Avoid', best.avoid), mark:best.mark};
+}
+function drawMine(n, e){
+  const el = $('nmine'); if (!el) return;
+  const T = MY.fleet >= 0 && MY.list && e && !e.never ? seats(MY.fleet).filter(Boolean) : [];
+  if (!T.length) { el.innerHTML = ''; return; }
+  const F = Rec.measure(seats(MY.fleet), eqOf, MY.J.port), L = Rec.paths(graphNow(), n.letter, c => Rec.test(c, F)), p = L.reduce((t, x) => t + x.prob, 0), M = p > .9999 ? {html:''} : missHTML(e, F);
+  el.innerHTML = `<div class="sect">My Sortie Fleet</div><p class="bh">${esc(MY.J.fleets[MY.fleet].name)} · ${bigP(p)}</p>${rowHTML(T, M.mark)}${M.html}${legs(L)}`;
+}
 function drawRec(){
   const el = $('nrec'), n = cur && cur.nodes[curNode]; if (!el || !n || n.start) return;
-  const e = routeOf(n);
+  const e = routeOf(n); drawMine(n, e);
   if (!e || e.never) { el.innerHTML = ''; return; }
   const none = MY.list && !MY.list.length;
-  const head = `<div class="sect">With My Ships</div>${none ? '' : `<div class="seg" role="group" aria-label="Choose by">${Rec.CRIT.map(([k, t]) => `<button type="button" data-crit="${k}" aria-pressed="${k === crit}">${t}</button>`).join('')}</div>`}`;
+  const head = `<div class="sect">Suggested Fleet</div>${none ? '' : `<div class="seg" role="group" aria-label="Choose by">${Rec.CRIT.map(([k, t]) => `<button type="button" data-crit="${k}" aria-pressed="${k === crit}">${t}</button>`).join('')}</div>`}`;
   if (!MY.list) { el.innerHTML = head + (MY.p ? '<p class="faint">Calculating…</p>' : '<p class="faint">Could not load My Harbor data.</p>'); return; }
   const key = [cur.title, stateKey(), n.letter, none ? '' : crit].join('|'), G = graphNow();
   if (!(key in MY.memo)) {
@@ -1282,15 +1317,11 @@ function drawRec(){
   }
   const r = MY.memo[key]; let h = head;
   if (none) { el.innerHTML = r ? h + shapeHTML(r, G, n.letter) + '<p class="reg">Add ships from the <a href="ship.html">ship guide</a> to get a suggested fleet.</p>' + WARN : ''; return; }
-  if (MY.fleet >= 0) {
-    const F = Rec.measure(seats(MY.fleet), eqOf, MY.J.port), L = F ? Rec.paths(G, n.letter, c => Rec.test(c, F)) : [];
-    h += `<div class="bg"><p class="bh">${esc(MY.J.fleets[MY.fleet].name)} · ${bigP(L.reduce((t, p) => t + p.prob, 0))}</p>${legs(L)}</div>`;
-  }
   h += '<div class="bg">';
   if (!r.p) h += '<p class="bh">Cannot be reached with your ships</p>';
   else {
     const L = Rec.paths(G, n.letter, c => Rec.test(c, r.F));
-    h += `<ul class="rfl">${r.T.map(({s, f}, i) => `<li><a href="fleet.html#${s.id}" title="${esc(kz(f.name))}"><span class="pic"><img src="../img/ship/${esc(f.pic)}.webp" alt="" loading="lazy" decoding="async">${i ? '' : '<span class="fl">Flagship</span>'}<span class="ty">${esc(f.type)}</span></span><span class="nn">${esc(kz(f.name))}</span><span class="lv">Lv ${s.lv}</span></a></li>`).join('')}</ul>`;
+    h += rowHTML(r.T);
     const use = k => r.T.reduce((t, x) => t + x.f[k], 0);
     h += `<p class="bh">${bigP(r.p)}</p>${metHTML(L)}${legs(L)}${foeHTML(L, r.asw)}<p class="sup">Max resupply: Fuel ${use('oil')} · Ammo ${use('ammo')}</p>`;
   }
@@ -1547,8 +1578,7 @@ function showNode(i){
   let h = `<div class="pbar"><span class="grab" aria-hidden="true"></span><button class="back" id="sideb" aria-label="Back to map">← Map</button><h2 class="ph">${n.start ? 'Start' : `Node ${esc(n.letter)} <span class="k">· ${esc(kind)}</span>`}</h2><button class="x" id="sidex" aria-label="Close node info" title="Close"></button></div>`;
   const meta = metaOf(n);
   if (meta.length) h += `<div class="meta">${meta.join(' · ')}</div>`;
-  if (!n.start) h += '<section class="boss" id="nrec" aria-label="With My Ships"></section>';
-  if (!n.start) h += `<section class="boss" id="nroute" aria-label="Route Fleet">${routeBlock(n)}</section>`;
+  if (!n.start) h += `<section class="boss" id="nmine" aria-label="My Sortie Fleet"></section><section class="boss" id="nroute" aria-label="Route Fleet">${routeBlock(n)}</section><section class="boss" id="nrec" aria-label="Suggested Fleet"></section>`;
   h += sitHTML(n);
   if (n.limited) h += `<div class="note">During a Spoils Event the enemy fleet changes to the Abyssal Spoils Transport Unit.${n.event_task ? ' Target of a limited Spoils Event quest.' : ''}</div>`;
   const kv = [];
