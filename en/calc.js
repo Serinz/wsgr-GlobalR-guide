@@ -54,6 +54,7 @@ function portFix(p){
 
 function shipStat(f, s, eq, pt = {}){
   const b = {speed:f.speed}; STAT.forEach(([k]) => b[k] = val(f, s, k) + eq.reduce((t, e) => t + (e.st[k] || 0), 0));
+  if (s.vow) b.luck += VOW.luck;
   b.aircraft_atk = eq.reduce((t, e) => t + (e.st.aircraft_atk || 0), 0);
   const p = {...b}; Object.entries(pt).forEach(([k, n]) => { if (k in p) p[k] += n; });
   const v = {...p}, add = (k, n) => { if (k in v && n) v[k] += n; };
@@ -134,8 +135,15 @@ const cannot = (f, e) => !f.rule.bore.includes(e.bore) || !e.ships.includes(f.ru
 
 
 const KEY = 'wsgr.myfleet.v1';
+
+const NICK = 20, nickFix = v => typeof v === 'string' ? v.replace(/\s+/g, ' ').trim().slice(0, NICK) : '', nk = (s, f) => nickFix(s.nick) || kz(f.name);
+
+const VOW = {luck:5, fix:30}, loveMax = s => s.vow ? 200 : 100;
+const loveFix = x => { const vow = x?.vow === true, n = Math.round(+x?.love); return {vow, love:x?.love == null || !Number.isFinite(n) ? 50 : Math.min(vow ? 200 : 100, Math.max(0, n))}; };
+const lovePct = s => (s.love - 50) / 10;
+const loveIcon = s => s.vow ? 'ring' : s.love < 50 ? 'heart_0' : s.love < 100 ? 'heart_1' : 'heart_2';
 const My = {
-  read(){ try { const j = JSON.parse(localStorage.getItem(KEY)); if (j && Array.isArray(j.ships) && Array.isArray(j.fleets) && j.fleets.length) { j.port = {...port0(), ...j.port}; j.ships.forEach(s => s.tac ||= tacOf()); j.fleets.forEach(x => x.name = String(x.name ?? '').replace(/^(?:\uC81C(\d+)\uD568\uB300|Fleet (\d+))$/, (_, a, b) => `Fleet ${a || b}`)); return j; } } catch {} return {next:1, port:port0(), cur:0, ships:[], fleets:[{name:'Fleet 1', slots:[0,0,0,0,0,0]}]}; },
+  read(){ try { const j = JSON.parse(localStorage.getItem(KEY)); if (j && Array.isArray(j.ships) && Array.isArray(j.fleets) && j.fleets.length) { j.port = {...port0(), ...j.port}; j.ships.forEach(s => { s.tac ||= tacOf(); Object.assign(s, loveFix(s)); }); j.fleets.forEach(x => x.name = String(x.name ?? '').replace(/^(?:\uC81C(\d+)\uD568\uB300|Fleet (\d+))$/, (_, a, b) => `Fleet ${a || b}`)); return j; } } catch {} return {next:1, port:port0(), cur:0, ships:[], fleets:[{name:'Fleet 1', slots:[0,0,0,0,0,0]}]}; },
   write(j){ try { localStorage.setItem(KEY, JSON.stringify(j)); return true; } catch { toast('Could not save. Please check your browser’s site storage.'); return false; } },
 };
 
@@ -157,7 +165,7 @@ const tacTx = (q, lv) => {
 };
 const slotN = f => Math.max(f.slots, f.equip.length);
 
-const fresh = f => ({lv:f.min_lv, up:Object.fromEntries(UPS.map(([k]) => [k, 0])), sk:{t:f.skills[0]?.t || 0, lv:f.skills[0]?.lo || 0}, eq:Array.from({length:slotN(f)}, (_, i) => f.equip[i]?.cid || 0), tac:tacOf()});
+const fresh = f => ({lv:f.min_lv, up:Object.fromEntries(UPS.map(([k]) => [k, 0])), sk:{t:f.skills[0]?.t || 0, lv:f.skills[0]?.lo || 0}, eq:Array.from({length:slotN(f)}, (_, i) => f.equip[i]?.cid || 0), tac:tacOf(), vow:false, love:50});
 
 let toastT;
 function toast(msg, label, fn){

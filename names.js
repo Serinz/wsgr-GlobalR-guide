@@ -23,7 +23,7 @@ const Names = (() => {
   }
   /* 자료를 읽고 이름을 덮어 준다. 없는 파일은 null */
   const again = u => fetch(u).catch(() => new Promise(r => setTimeout(r, 700)).then(() => fetch(u)));   // 끊기면 한 번 더
-  const json = u => Promise.all([again(u + '?v=a7cb909d').then(r => r.ok ? r.json() : null), ready]).then(([d]) => put(d));
+  const json = u => Promise.all([again(u + '?v=2b400f4c').then(r => r.ok ? r.json() : null), ready]).then(([d]) => put(d));
   /* 언어 바꾸기: 보던 자리 그대로 다른 언어 화면으로 가고, 고른 언어를 기억한다 */
   addEventListener('click', e => { const a = e.target.closest?.('a.lg'); if (!a) return; if (!a.closest('.lgp')) a.hash = location.hash; try { localStorage.setItem('wsgr.lang', a.lang); } catch (x) {} }, true);
   return {json, put, ready, table: () => T};
@@ -31,6 +31,6 @@ const Names = (() => {
 
 /* 새 판이 올라왔는데 옛 화면이 열렸으면 한 번만 새로 읽는다 */
 fetch('ver.json', {cache:'no-store'}).then(r => r.json()).then(({v}) => {
-  if (v === 'a7cb909d' || sessionStorage.getItem('wsgr.ver') === v) return;
+  if (v === '2b400f4c' || sessionStorage.getItem('wsgr.ver') === v) return;
   sessionStorage.setItem('wsgr.ver', v); location.reload();
 }).catch(() => {});

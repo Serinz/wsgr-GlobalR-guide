@@ -725,9 +725,9 @@
   </div>
 </div>
 
-<script src="names.js?v=a7cb909d"></script>
-<script src="calc.js?v=a7cb909d"></script>
-<script src="rec.js?v=a7cb909d"></script>
+<script src="names.js?v=2b400f4c"></script>
+<script src="calc.js?v=2b400f4c"></script>
+<script src="rec.js?v=2b400f4c"></script>
 <script>
 const K_GUIDE = 'wsgr_map_guide_ok', K_OPEN = 'wsgr_map_open_all', K_ROT = 'wsgr_map_rotate_ok';
 // 가로로 눕힌 폰 = 정보 패널이 지도 위에 겹쳐 나오는 화면
@@ -1292,7 +1292,7 @@ function foeHTML(L, asw){
 }
 const WARN = '<p class="warn">프로그램이 계산한 결과입니다. 실제로 알맞은 조합은 다를 수 있습니다.</p>';
 /* mark = 자리 → {까닭: 보일 값}: 조건에 걸리는 함선. 걸린 표지(함종·기함)를 붉게, 속력은 레벨 아래에 적는다 */
-const rowHTML = (T, mark = {}) => `<ul class="rfl">${T.map(({s, f}, i, _, w = mark[i] || {}) => `<li${mark[i] ? ' class="hit"' : ''}><a href="fleet.html#${s.id}" title="${esc(kz(f.name))}${mark[i] ? ' · 부적합' : ''}"><span class="pic"><img src="img/ship/${esc(f.pic)}.webp" alt="" loading="lazy" decoding="async">${i ? '' : `<span class="fl${w.fl || w.lv || w.sp && w.at0 ? ' hit' : ''}">기함</span>`}<span class="ty${w.ty || w.fl ? ' hit' : ''}">${esc(f.type)}</span></span><span class="nn">${esc(kz(f.name))}</span><span class="lv${w.lv ? ' hit' : ''}">Lv ${s.lv}</span>${w.sp ? `<span class="lv hit spd">${w.sp}노트</span>` : ''}</a></li>`).join('')}</ul>`;
+const rowHTML = (T, mark = {}) => `<ul class="rfl">${T.map(({s, f}, i, _, w = mark[i] || {}) => `<li${mark[i] ? ' class="hit"' : ''}><a href="fleet.html#${s.id}" title="${esc(nk(s, f))}${mark[i] ? ' · 부적합' : ''}"><span class="pic"><img src="img/ship/${esc(f.pic)}.webp" alt="" loading="lazy" decoding="async">${i ? '' : `<span class="fl${w.fl || w.lv || w.sp && w.at0 ? ' hit' : ''}">기함</span>`}<span class="ty${w.ty || w.fl ? ' hit' : ''}">${esc(f.type)}</span></span><span class="nn">${esc(nk(s, f))}</span><span class="lv${w.lv ? ' hit' : ''}">Lv ${s.lv}</span>${w.sp ? `<span class="lv hit spd">${w.sp}노트</span>` : ''}</a></li>`).join('')}</ul>`;
 /* 고른 함대가 '이 조건이면 확정' 가운데 가장 가까운 것에서 어긋난 조건과 거기에 걸리는 함선 {html, mark}. 글에 들어 있는 조건 문구를 그 지점의 분기 조건에서 찾아 판정한다(못 찾으면 보이지 않음) */
 const unitOf = t => t >= 3 && t <= 8 ? '척' : t >= 15 && t <= 22 ? '노트' : t === 1 || t === 2 || t === 9 || t === 10 ? '레벨' : '';
 function missHTML(e, F){

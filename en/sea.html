@@ -723,9 +723,9 @@
   </div>
 </div>
 
-<script src="names.js?v=a7cb909d"></script>
-<script src="calc.js?v=a7cb909d"></script>
-<script src="rec.js?v=a7cb909d"></script>
+<script src="names.js?v=2b400f4c"></script>
+<script src="calc.js?v=2b400f4c"></script>
+<script src="rec.js?v=2b400f4c"></script>
 <script>
 const K_GUIDE = 'wsgr_map_guide_ok', K_OPEN = 'wsgr_map_open_all', K_ROT = 'wsgr_map_rotate_ok';
 
@@ -1277,7 +1277,7 @@ function foeHTML(L, asw){
 }
 const WARN = '<p class="warn">Calculated by a program. The best fleet in practice may differ.</p>';
 
-const rowHTML = (T, mark = {}) => `<ul class="rfl">${T.map(({s, f}, i, _, w = mark[i] || {}) => `<li${mark[i] ? ' class="hit"' : ''}><a href="fleet.html#${s.id}" title="${esc(kz(f.name))}${mark[i] ? ' · Not met' : ''}"><span class="pic"><img src="../img/ship/${esc(f.pic)}.webp" alt="" loading="lazy" decoding="async">${i ? '' : `<span class="fl${w.fl || w.lv || w.sp && w.at0 ? ' hit' : ''}">Flagship</span>`}<span class="ty${w.ty || w.fl ? ' hit' : ''}">${esc(f.type)}</span></span><span class="nn">${esc(kz(f.name))}</span><span class="lv${w.lv ? ' hit' : ''}">Lv ${s.lv}</span>${w.sp ? `<span class="lv hit spd">${w.sp} kn</span>` : ''}</a></li>`).join('')}</ul>`;
+const rowHTML = (T, mark = {}) => `<ul class="rfl">${T.map(({s, f}, i, _, w = mark[i] || {}) => `<li${mark[i] ? ' class="hit"' : ''}><a href="fleet.html#${s.id}" title="${esc(nk(s, f))}${mark[i] ? ' · Not met' : ''}"><span class="pic"><img src="../img/ship/${esc(f.pic)}.webp" alt="" loading="lazy" decoding="async">${i ? '' : `<span class="fl${w.fl || w.lv || w.sp && w.at0 ? ' hit' : ''}">Flagship</span>`}<span class="ty${w.ty || w.fl ? ' hit' : ''}">${esc(f.type)}</span></span><span class="nn">${esc(nk(s, f))}</span><span class="lv${w.lv ? ' hit' : ''}">Lv ${s.lv}</span>${w.sp ? `<span class="lv hit spd">${w.sp} kn</span>` : ''}</a></li>`).join('')}</ul>`;
 
 const unitOf = t => t >= 3 && t <= 8 ? '' : t >= 15 && t <= 22 ? ' kn' : '';
 function missHTML(e, F){

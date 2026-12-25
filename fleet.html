@@ -7,7 +7,7 @@
 <link rel="icon" type="image/png" sizes="32x32" href="img/ui/icon-32.png">
 <link rel="icon" type="image/png" sizes="192x192" href="img/ui/icon-192.png">
 <link rel="apple-touch-icon" href="img/ui/icon-180.png">
-<link rel="stylesheet" href="dogam.css?v=a7cb909d">
+<link rel="stylesheet" href="dogam.css?v=2b400f4c">
 </head>
 <body>
 <nav class="bar"><a href="sea.html">해역</a><a href="ship.html">함선</a><a href="equip.html">장비</a><a href="goods.html#dish">요리</a><a href="goods.html#desk">전시품</a><a href="school.html">학원</a><a href="quiz.html">퀴즈</a><a href="#" class="on">내 모항</a><span class="ver num" id="ver"></span><a class="lg" href="en/fleet.html" lang="en" hreflang="en">English</a><a href="credits.html" class="cr" aria-label="크레딧" title="크레딧">ⓘ</a></nav>
@@ -19,8 +19,8 @@
     <ul class="six" id="six"></ul>
     <section id="tot" hidden></section>
     <div class="sub">보유 함선<span id="cnt"></span></div>
-    <div class="find" id="find"><input id="q" type="search" placeholder="이름, 도감 번호, 원어명, 중국어, 초성" aria-label="보유 함선 찾기" autocomplete="off">
-      <select id="ord" aria-label="정렬"><option value="new">최근 등록</option><option value="lv">레벨</option><option value="type">함종</option><option value="country">국적</option><option value="name">이름</option></select></div>
+    <div class="find" id="find"><input id="q" type="search" placeholder="별명, 이름, 도감 번호, 원어명, 중국어, 초성" aria-label="보유 함선 찾기" autocomplete="off">
+      <select id="ord" aria-label="정렬"><option value="new">최근 등록</option><option value="lv">레벨</option><option value="love">호감도</option><option value="type">함종</option><option value="country">국적</option><option value="name">이름</option></select></div>
     <ul class="sg" id="grid"></ul>
     <p class="empty" id="empty" hidden></p>
   </div>
@@ -28,9 +28,9 @@
   <article id="edit" hidden></article>
 </main>
 <dialog id="pick"></dialog>
-<script src="names.js?v=a7cb909d"></script>
-<script src="calc.js?v=a7cb909d"></script>
-<script src="dogam.js?v=a7cb909d"></script>
+<script src="names.js?v=2b400f4c"></script>
+<script src="calc.js?v=2b400f4c"></script>
+<script src="dogam.js?v=2b400f4c"></script>
 <script>
 let J = My.read(), EQ = new Map(), EQL = [], E = null;   // E = 편집 중인 함선 {s, f}
 const DOC = {}, form = s => DOC[s.no]?.forms.find(f => f.cid === s.cid);
@@ -39,7 +39,7 @@ const raw = () => { try { return localStorage.getItem(KEY); } catch { return nul
 let seen = raw();   // 이 화면이 마지막으로 읽거나 쓴 저장 내용
 const save = () => { const ok = My.write(J); seen = raw(); return ok; };
 const byNo = (s, q) => { const n = dexNo(q); return !!n && (s.no === String(n) || form(s).index === n); };
-const keys = f => [kz(f.name), f.name.zh, f.native].filter(Boolean).map(norm);
+const keys = s => { const f = form(s); return [nickFix(s.nick), kz(f.name), f.name.zh, f.native].filter(Boolean).map(norm); };
 const byId = id => J.ships.find(s => s.id === id);
 
 /* ── 창 열고 닫기: 휴대폰의 뒤로 가기로도 닫힌다 ── */
@@ -50,10 +50,10 @@ D.addEventListener('click', e => { if (e.target === D || e.target.closest('[data
 addEventListener('popstate', () => { if (D.open) D.close(); });
 
 /* ── 함대와 보유 함선 ── */
-const tile = (s, f, tag, attr, why = '') => `<${tag} class="tile" ${attr}><span class="pic"><img src="img/ship/${esc(f.pic)}.webp" alt="" loading="lazy" decoding="async"><span class="ty">${esc(f.type)}</span><span class="ty na">${esc(f.country)}</span><span class="ty no">No. ${f.index}</span></span><span class="tn">${esc(kz(f.name))}</span>${f.tag ? `<span class="tz">${esc(kz({ko:f.tag}))}</span>` : ''}<span class="tz lvt">Lv ${s.lv}</span>${why ? `<span class="tz why">${why}</span>` : ''}</${tag}>`;
+const tile = (s, f, tag, attr, why = '') => `<${tag} class="tile" ${attr}><span class="pic"><img src="img/ship/${esc(f.pic)}.webp" alt="" loading="lazy" decoding="async"><span class="ty">${esc(f.type)}</span><span class="ty na">${esc(f.country)}</span><span class="ty no">No. ${f.index}</span></span><span class="tn">${esc(nk(s, f))}</span>${nickFix(s.nick) ? `<span class="tz">${esc(kz(f.name))}</span>` : ''}${f.tag ? `<span class="tz">${esc(kz({ko:f.tag}))}</span>` : ''}<span class="tz lvt">Lv ${s.lv}${s.vow ? '<img src="img/ui/ring.png" alt="맹약">' : ''}</span>${why ? `<span class="tz why">${why}</span>` : ''}</${tag}>`;
 const own = () => J.ships.filter(form);
 function order(a, k){
-  const t = {new:(x, y) => y.id - x.id, lv:(x, y) => y.lv - x.lv, type:(x, y) => form(x).rule.ty - form(y).rule.ty, country:(x, y) => form(x).rule.co - form(y).rule.co, name:(x, y) => kz(form(x).name).localeCompare(kz(form(y).name), 'ko')}[k];
+  const t = {new:(x, y) => y.id - x.id, lv:(x, y) => y.lv - x.lv, love:(x, y) => y.love - x.love, type:(x, y) => form(x).rule.ty - form(y).rule.ty, country:(x, y) => form(x).rule.co - form(y).rule.co, name:(x, y) => nk(x, form(x)).localeCompare(nk(y, form(y)), 'ko')}[k];
   return [...a].sort((x, y) => t(x, y) || y.lv - x.lv || y.id - x.id);
 }
 function drawHome(){
@@ -64,7 +64,7 @@ function drawHome(){
   const c = {}; fs.forEach(s => c[form(s).type] = (c[form(s).type] || 0) + 1);
   $('fsum').textContent = Object.entries(c).map(([t, n]) => `${t} ${n}`).join(' · ');
   $('fdel').hidden = J.fleets.length < 2;
-  $('six').innerHTML = fl.slots.map((id, i) => { const s = byId(id), f = s && form(s); return `<li>${f ? tile(s, f, 'a', `href="#${s.id}"`) + `<button type="button" class="rm" data-rm="${i}" aria-label="${esc(kz(f.name))} 함대에서 빼기">×</button>` : `<button type="button" class="add" data-add="${i}" aria-label="${i + 1}번 자리에 함선 넣기">+</button>`}</li>`; }).join('');
+  $('six').innerHTML = fl.slots.map((id, i) => { const s = byId(id), f = s && form(s); return `<li>${f ? tile(s, f, 'a', `href="#${s.id}"`) + `<button type="button" class="rm" data-rm="${i}" aria-label="${esc(nk(s, f))} 함대에서 빼기">×</button>` : `<button type="button" class="add" data-add="${i}" aria-label="${i + 1}번 자리에 함선 넣기">+</button>`}</li>`; }).join('');
   drawTot(); drawGrid();
 }
 /* 함대 합계: 함선별 스탯과 스킬로 바뀐 값. 출격 전 = 게임 예설 편성·분기 조건이 쓰는 값, 전투 시작 = 전투용 함대 스킬까지 */
@@ -79,17 +79,17 @@ function drawTot(){
   const src = [...onDesk(J.port).map(x => [x, kz(x.ef)]), ...[onDish(J.port)].filter(Boolean).map(x => [x, `${kz(x.who)} ${kz(x.ef)}`]), ...[onRace(J.port)].filter(Boolean).map(x => [x, raceEf(x)])].map(([x, t]) => [kz(x.name), t, T.filter(y => y && fits(x, y.f.rule)).length]).filter(x => x[2]);
   const wn = T.filter(y => y && Object.keys(portStat(y.f, {...port0(), ws:J.port.ws})).length).length;
   const tot = k => k === 'speed' ? n2(R.avg) : R.sum(k), st = o => Object.entries(o).filter(([k]) => SN[k]).map(([k, d]) => `${SN[k]} ${sg(d)}`).join(', ');
-  const who = h => h.size === R.n && R.n > 1 ? '전체' : [...h].sort().map(i => kz(T[i].f.name)).join('·');
+  const who = h => h.size === R.n && R.n > 1 ? '전체' : [...h].sort().map(i => nk(T[i].s, T[i].f)).join('·');
   $('tot').innerHTML = `<h2>함대 합계<span class="cur"><span class="c-pt">모항</span><span class="c-sk">스킬·전술</span></span><span class="seg"><button type="button" data-w="0" aria-pressed="${!war}">출격 전</button><button type="button" data-w="1" aria-pressed="${war}">전투 시작</button></span></h2>
     <div class="cost num"><span>평균 속도 <b>${n2(R.avg)}</b></span><span>최저 <b>${n1(R.min)}</b></span><span>최고 <b>${n1(R.max)}</b></span><span>우회 속도 <b>${n2(R.tac)}</b></span><span>색적 <b>${R.sum('radar')}</b></span><span>레벨 <b>${lv}</b></span><span>연료 <b>${use('oil')}</b></span><span>탄약 <b>${use('ammo')}</b></span></div>
-    <table class="tt num"><thead><tr><th></th>${on.map(i => `<th scope="col"><img src="img/ship/${esc(T[i].f.pic)}.webp" alt="${esc(kz(T[i].f.name))}" title="${esc(kz(T[i].f.name))}"></th>`).join('')}<th scope="col">합계</th></tr></thead>
+    <table class="tt num"><thead><tr><th></th>${on.map(i => `<th scope="col"><img src="img/ship/${esc(T[i].f.pic)}.webp" alt="${esc(nk(T[i].s, T[i].f))}" title="${esc(nk(T[i].s, T[i].f))}"></th>`).join('')}<th scope="col">합계</th></tr></thead>
     <tbody>${ROWS.map(([k, n]) => `<tr><th scope="row">${n}</th>${on.map(i => cell(R.row[i], k)).join('')}<td class="s">${tot(k)}${k === 'speed' ? '<small>평균</small>' : ''}</td></tr>`).join('')}</tbody></table>
     <ul class="sks">${src.map(x => `<li class="src"><b>${esc(x[0])}</b><i class="c-pt">${esc(x[1])}</i><span>${x[2]}척</span></li>`).join('')}${wn ? `<li class="src"><b>공정국</b><span>${wn}척</span></li>` : ''}${R.from.map(x => { const {s, f} = T[x.i], k = f.skills.find(q => q.t === s.sk.t); const tc = tacOn(f, s).filter(Boolean); if (!k && !tc.length) return ''; const a = [Object.keys(x.own).length && st(x.own) ? `자신 ${st(x.own)}` : '', ...x.got.map(g => `${g.name ? g.name + ': ' : ''}${who(g.hit)} ${st(g.st)}`), x.det ? `우회 성공률 +${x.det}%` : ''].filter(Boolean);
-      return `<li><details><summary><b>${esc(kz(f.name))}</b><span>${k ? `${esc(kz(k.title))} Lv ${skLv(f, s)}` : ''}</span><i class="c-sk">${esc(a.join(' / '))}</i>${x.on && x.more ? '<em>그 밖의 전투 효과 있음</em>' : ''}</summary>${k ? `<p class="txt">${esc(skTx(k, skLv(f, s))).replace(/\n/g, '<br>')}</p>` : ''}${tc.map(o => `<p class="txt"><b>${esc(kz(o.q.name))}</b> ${o.lv}단계 · ${esc(tacTx(o.q, o.lv))}</p>`).join('')}</details></li>`; }).join('')}</ul>`;
+      return `<li><details><summary><b>${esc(nk(s, f))}</b><span>${k ? `${esc(kz(k.title))} Lv ${skLv(f, s)}` : ''}</span><i class="c-sk">${esc(a.join(' / '))}</i>${x.on && x.more ? '<em>그 밖의 전투 효과 있음</em>' : ''}</summary>${k ? `<p class="txt">${esc(skTx(k, skLv(f, s))).replace(/\n/g, '<br>')}</p>` : ''}${tc.map(o => `<p class="txt"><b>${esc(kz(o.q.name))}</b> ${o.lv}단계 · ${esc(tacTx(o.q, o.lv))}</p>`).join('')}</details></li>`; }).join('')}</ul>`;
 }
 $('tot').onclick = e => { const b = e.target.closest('[data-w]'); if (b) { war = b.dataset.w === '1'; drawTot(); $('tot').querySelector(`[data-w="${+war}"]`).focus({preventScroll:true}); } };
 function drawGrid(){
-  const all = own(), hit = finder($('q').value), r = order(all.filter(s => byNo(s, $('q').value) || hit(keys(form(s)))), $('ord').value);
+  const all = own(), hit = finder($('q').value), r = order(all.filter(s => byNo(s, $('q').value) || hit(keys(s))), $('ord').value);
   $('cnt').textContent = all.length + '척'; $('find').hidden = !all.length;
   $('grid').innerHTML = r.map(s => `<li>${tile(s, form(s), 'a', `href="#${s.id}"`)}</li>`).join('');
   $('empty').hidden = !!r.length;
@@ -108,9 +108,9 @@ function pickShip(i){
   D.className = '';
   const mates = J.fleets[J.cur].slots.map(byId).filter(Boolean), inF = new Set(mates.map(s => s.id));
   D.setAttribute('aria-label', '함선 고르기');
-  D.innerHTML = `<div class="dh"><b>함선 고르기</b><span>${esc(J.fleets[J.cur].name)}</span><button type="button" aria-label="닫기" data-x>×</button></div><div class="find"><input id="pq" type="search" placeholder="이름, 도감 번호, 원어명, 중국어, 초성" aria-label="함선 찾기" autocomplete="off"></div><div class="pl"><ul class="sg"></ul><p class="empty" hidden></p></div>`;
+  D.innerHTML = `<div class="dh"><b>함선 고르기</b><span>${esc(J.fleets[J.cur].name)}</span><button type="button" aria-label="닫기" data-x>×</button></div><div class="find"><input id="pq" type="search" placeholder="별명, 이름, 도감 번호, 원어명, 중국어, 초성" aria-label="함선 찾기" autocomplete="off"></div><div class="pl"><ul class="sg"></ul><p class="empty" hidden></p></div>`;
   const draw = () => {
-    const hit = finder($('pq').value), r = order(own().filter(s => !inF.has(s.id) && (byNo(s, $('pq').value) || hit(keys(form(s))))), 'lv');
+    const hit = finder($('pq').value), r = order(own().filter(s => !inF.has(s.id) && (byNo(s, $('pq').value) || hit(keys(s)))), 'lv');
     const no = s => mates.some(m => sameShip(m, s));
     D.querySelector('.sg').innerHTML = [...r.filter(s => !no(s)), ...r.filter(no)].map(s => `<li>${tile(s, form(s), 'button', `type="button" data-id="${s.id}"${no(s) ? ' aria-disabled="true"' : ''}`, no(s) ? '동시 편성 불가' : '')}</li>`).join('');
     const p = D.querySelector('.empty'); p.hidden = !!r.length; p.textContent = '넣을 수 있는 함선이 없습니다. 함선 도감에서 먼저 등록해 주세요.';
@@ -123,24 +123,43 @@ function pickShip(i){
 /* ── 함선 편집 ── */
 const eqOf = s => s.eq.map(c => EQ.get(c)).filter(Boolean);
 const eqSum = (s, k) => eqOf(s).reduce((t, e) => t + (e.st[k] || 0), 0);
+let endNick = () => {};   // 적던 별명을 마무리한다. 화면을 옮기기 전에 부른다
 function drawEdit(){
-  const {s, f} = E, nm = kz(f.name), ups = UPS.filter(([k]) => room(f, k));
+  const {s, f} = E, ups = UPS.filter(([k]) => room(f, k));
+  let nm = nk(s, f);
   document.title = `${nm} · 내 모항`;
   const next = f.evo && DOC[s.no].forms.find(x => x.cid === f.evo.to);
   const row = (id, name, min, max, lo) => `<div class="rw" data-k="${id}"><div class="t"><label for="n_${id}">${name}</label><output></output></div><div class="c"><input type="range" min="${min}" max="${max}" aria-label="${name}"><input id="n_${id}" type="number" inputmode="numeric" min="${min}" max="${max}"><button type="button" class="btn" data-v="${min}">${lo}</button><button type="button" class="btn" data-v="${max}">최대</button></div></div>`;
   $('edit').innerHTML = `<div class="doc">
-    <div class="art"><img src="img/shipm/${esc(f.pic)}.webp" alt="${esc(nm)}" width="218" height="585"></div>
-    <header class="hd"><h1>${esc(nm)}</h1><div>${f.native && f.native !== nm ? `<span class="nat" lang="und">${esc(f.native)}</span>` : ''}</div>
+    <div class="art"><img src="img/shipm/${esc(f.pic)}.webp" alt="${esc(kz(f.name))}" width="218" height="585"></div>
+    <header class="hd"><div class="nk"><h1><button type="button" id="nick" title="별명 바꾸기">${esc(nm)}</button><input id="nin" maxlength="${NICK}" placeholder="${esc(kz(f.name))}" aria-label="별명" autocomplete="off" enterkeyhint="done" hidden></h1><div class="on"><b>${esc(kz(f.name))}</b>${f.native && f.native !== kz(f.name) ? `<span class="nat" lang="und">${esc(f.native)}</span>` : ''}</div></div>
       <div class="meta"><b>${esc(f.type_full)}</b><span>${esc(f.country)}</span><span aria-label="별 ${f.star}개">${'★'.repeat(f.star)}</span></div>
       <div class="acts">${next ? `<button type="button" class="btn pri" id="evo">개조</button>` : ''}<button type="button" class="btn" id="reset">초기화</button><button type="button" class="btn" id="del">보유 함선에서 삭제</button><a href="ship.html#${esc(s.no)}/${s.cid}">도감 보기</a></div></header>
     <div class="body">
-      <section><h2>능력치<span class="cur"><span class="c-lv">레벨</span><span class="c-up">강화</span><span class="c-eq">장비</span><span class="c-pt">모항</span><span class="c-sk">스킬</span></span></h2><div class="st" id="st"></div></section>
+      <section><h2>능력치<span class="cur"><span class="c-lv">레벨</span><span class="c-up">강화</span><span class="c-eq">장비</span><span class="c-pt">모항</span><span class="c-sk">스킬</span><span class="c-vw" id="cvw">맹약</span></span></h2><div class="st" id="st"></div></section>
       <section><h2>레벨·강화${ups.length ? '<span class="cur"><button type="button" class="btn" data-all="0">강화 모두 0</button><button type="button" class="btn" data-all="1">강화 모두 최대</button></span>' : ''}</h2><div class="ups">${row('lv', '레벨', f.min_lv, f.max_level, f.min_lv)}${ups.map(([k, n]) => row(k, n, 0, room(f, k), 0)).join('')}</div></section>
+      <section id="lo"><h2>호감도</h2><div class="rw"><div class="c"><img alt="" width="24" height="24"><input type="range" min="0" aria-label="호감도"><input type="number" inputmode="numeric" min="0" aria-label="호감도"><button type="button" class="btn" data-v="max">최대</button><button type="button" class="btn vow" id="vow"><img src="img/ui/ring.png" alt="" width="20" height="20">맹약</button></div><p class="lvs"></p></div></section>
       <section><h2>장비</h2><ul class="eq" id="eq"></ul><p class="note" id="mis" hidden>발사기를 장착하지 않으면 미사일을 쏠 수 없습니다.</p></section>
       ${f.skills.length ? '<section id="sk"></section>' : ''}
       <section id="tc"></section>
     </div></div>`;
-  paint(); paintEq(); paintTac(); if (f.skills.length) paintSk();
+  paint(); paintEq(); paintTac(); paintLove(); if (f.skills.length) paintSk();
+  const lo = $('lo'), love = (v, el) => { s.love = v; Object.assign(s, loveFix(s)); save(); paintLove(el); };
+  lo.oninput = e => love(+e.target.value || 0, e.target.type === 'number' ? e.target : null);
+  lo.onchange = () => paintLove();
+  /* 맹약은 호감도 100 에서 하므로 모자라면 100 으로 채운다. 풀면 한도가 100 으로 돌아온다 */
+  lo.onclick = e => { const b = e.target.closest('button'); if (!b) return; if (b.id === 'vow') { s.vow = !s.vow; love(s.vow ? Math.max(100, s.love) : s.love); paint(); } else love(loveMax(s)); };
+  /* 별명: 비우거나 함명과 같게 두면 함명으로 돌아간다. 다른 단추를 누르다 입력이 끝날 수 있어 화면을 다시 그리지 않고 글자만 바꾼다 */
+  const nb = $('nick'), ni = $('nin');
+  const done = keep => {
+    if (ni.hidden) return; ni.hidden = true; nb.hidden = false; if (!keep) return;
+    const v = nickFix(ni.value), was = s.nick; if (v && v !== kz(f.name)) s.nick = v; else delete s.nick;
+    if (s.nick !== was) save();
+    nm = nk(s, f); nb.textContent = nm; document.title = `${nm} · 내 모항`;
+  };
+  nb.onclick = () => { ni.value = nickFix(s.nick); nb.hidden = true; ni.hidden = false; ni.focus(); ni.select(); };
+  ni.onblur = endNick = () => done(true);
+  ni.onkeydown = e => { if (e.isComposing) return; if (e.key === 'Enter' || e.key === 'Escape') { e.preventDefault(); done(e.key === 'Enter'); nb.focus({preventScroll:true}); } };
   const put = (k, v, el) => { const lv = k === 'lv', lo = lv ? f.min_lv : 0, hi = lv ? f.max_level : room(f, k); v = Math.min(hi, Math.max(lo, Math.round(+v) || lo)); const was = s.lv >= SCHOOL.open; if (lv) s.lv = v; else s.up[k] = v; save(); paint(el); if (s.lv >= SCHOOL.open !== was) paintTac(); };
   const ub = $('edit').querySelector('.ups');
   ub.oninput = e => put(e.target.closest('.rw').dataset.k, e.target.value, e.target.type === 'number' ? e.target : null);
@@ -154,19 +173,27 @@ function drawEdit(){
     Object.assign(s, {cid:next.cid, lv:Math.min(next.max_level, Math.max(s.lv, f.evo.level)), up:d.up, eq:d.eq, sk:keep ? s.sk : d.sk}); save(); route(); $('reset').focus({preventScroll:true});
     toast(`${nm} 개조 · Lv ${s.lv}`, '되돌리기', () => { const t = byId(old.id); if (t) { Object.assign(t, old); save(); route(); } });
   };
-  $('reset').onclick = () => { const old = structuredClone(s); Object.assign(s, fresh(f)); save(); drawEdit(); toast(`Lv ${s.lv}, 강화 0, 스킬 ${s.sk.lv}, 기본 장비, 전술 없음으로 초기화`, '되돌리기', () => { const t = byId(old.id); if (t) { Object.assign(t, old); save(); route(); } }); };
+  $('reset').onclick = () => { const old = structuredClone(s); Object.assign(s, fresh(f)); save(); drawEdit(); toast(`Lv ${s.lv}, 강화 0, 스킬 ${s.sk.lv}, 기본 장비, 전술 없음, 호감도 50으로 초기화`, '되돌리기', () => { const t = byId(old.id); if (t) { Object.assign(t, old); save(); route(); } }); };
   $('del').onclick = () => {
     const i = J.ships.indexOf(s), was = J.fleets.map(x => [...x.slots]);
     J.ships.splice(i, 1); J.fleets.forEach(x => x.slots = x.slots.map(v => v === s.id ? 0 : v)); save(); location.hash = '';
     toast(`${nm} 삭제`, '되돌리기', () => { J.ships.splice(i, 0, s); J.fleets.forEach((x, n) => was[n] && x.slots.forEach((v, q) => { if (!v && was[n][q] === s.id && !x.slots.some(z => z && byId(z) && sameShip(byId(z), s))) x.slots[q] = s.id; })); save(); route(); });
   };
 }
+function paintLove(skip){
+  const {s} = E, d = lovePct(s), max = loveMax(s), lo = $('lo'), pc = sg(d) || '0';
+  lo.querySelector('img').src = `img/ui/${loveIcon(s)}.png`;
+  lo.querySelectorAll('input').forEach(i => { i.max = max; if (i !== skip) i.value = s.love; });
+  $('vow').setAttribute('aria-pressed', s.vow);
+  lo.querySelector('.lvs').innerHTML = ['명중률', '회피율', '치명타율'].map(n => `<span>${n} <b>${pc}%p</b></span>`).join('') + (s.vow ? `<span>행운 <b>+${VOW.luck}</b></span><span>수리 시간 <b>−${VOW.fix}%</b></span>` : '');
+}
 function paint(skip){
   const {s, f} = E;
   const {b:B, p:P, v:V} = shipStat(f, s, eqOf(s), portStat(f, J.port)), sk = k => V[k] - P[k], pt = k => P[k] - B[k];
   const li = (n, v, d = 0, c = '', q = 0, z = 0, w = 0) => `<div><span>${n}</span><b>${esc(v)}</b><i class="${c}">${sg(d)}</i><i class="c-eq">${sg(q)}</i><i class="c-pt">${sg(w)}</i><i class="c-sk">${sg(z)}</i></div>`, b = eqSum(s, 'aircraft_atk');
-  $('st').innerHTML = STAT.map(([k, n]) => li(n, +V[k].toFixed(2), val(f, s, k) - f.stat[k][0], f.stat[k].length > 2 ? 'c-lv' : 'c-up', eqSum(s, k), sk(k), pt(k))).join('') + (b || V.aircraft_atk ? li('폭격', +V.aircraft_atk.toFixed(2), 0, '', b, sk('aircraft_atk')) : '') + li('속도', +V.speed.toFixed(2), 0, '', 0, sk('speed'), pt('speed')) + li('사정', f.range);
-  $('edit').querySelectorAll('.rw').forEach(r => {
+  $('cvw').hidden = !s.vow;
+  $('st').innerHTML = STAT.map(([k, n]) => li(n, +V[k].toFixed(2), val(f, s, k) - f.stat[k][0] + (k === 'luck' && s.vow ? VOW.luck : 0), k === 'luck' ? 'c-vw' : f.stat[k].length > 2 ? 'c-lv' : 'c-up', eqSum(s, k), sk(k), pt(k))).join('') + (b || V.aircraft_atk ? li('폭격', +V.aircraft_atk.toFixed(2), 0, '', b, sk('aircraft_atk')) : '') + li('속도', +V.speed.toFixed(2), 0, '', 0, sk('speed'), pt('speed')) + li('사정', f.range);
+  $('edit').querySelectorAll('.ups .rw').forEach(r => {
     const k = r.dataset.k, v = k === 'lv' ? s.lv : s.up[k];
     r.querySelectorAll('input').forEach(i => { if (i !== skip) i.value = v; });
     r.querySelector('output').innerHTML = k === 'lv' ? `${f.min_lv}~${f.max_level}` : `${f.stat[k][0]} <i>+${v}</i> = <b>${val(f, s, k)}</b>`;
@@ -202,7 +229,7 @@ function pickTac(i){
     const L = SCHOOL.tac.filter(q => q.t === i + 1), on = L.find(q => q.id === s.tac.on[i] && !tacNo(q, f));
     return `<section data-i="${i}"><h3>${TT[i + 1]}</h3><ul>${L.map(q => { const no = tacNo(q, f), n = s.tac.lv[q.id]; return `<li><button type="button" data-q="${q.id}" aria-pressed="${q === on}"${no ? ' disabled' : ''}>${tpic(q)}<span>${esc(kz(q.name))}${no ? `<small>${no}</small>` : ''}</span>${n && !no ? `<i class="num" aria-label="${n}단계 배움">${n}</i>` : ''}</button></li>`; }).join('')}</ul>${on ? `<div class="now"><p>${esc(tacTx(on, s.tac.lv[on.id]))}</p><span class="seg num" role="group" aria-label="${esc(kz(on.name))} 단계">${[1, 2, 3].map(v => `<button type="button" data-v="${v}" aria-pressed="${v === s.tac.lv[on.id]}">${v}</button>`).join('')}<button type="button" class="x" data-v="0" aria-label="배운 기록 지우기" title="배운 기록 지우기">×</button></span></div>` : '<div class="now"></div>'}</section>`;
   }).join('');
-  D.innerHTML = `<div class="dh"><b>학원 전술</b><span>${esc(kz(f.name))}</span><button type="button" aria-label="닫기" data-x>×</button></div><div class="pl tk" id="pl"></div>`;
+  D.innerHTML = `<div class="dh"><b>학원 전술</b><span>${esc(nk(s, f))}</span><button type="button" aria-label="닫기" data-x>×</button></div><div class="pl tk" id="pl"></div>`;
   draw();
   $('pl').onclick = e => {
     const b = e.target.closest('button'); if (!b) return;
@@ -221,7 +248,7 @@ function pickEquip(i){
   const cats = [...new Map([...L].sort((a, b) => !!a.why - !!b.why).map(x => [kz(x.e.cat), 1])).keys()], ok = new Set(L.filter(x => !x.why).map(x => kz(x.e.cat)));
   const opt = a => a.map(c => `<option>${esc(c)}</option>`).join('');
   D.setAttribute('aria-label', '장비 고르기');
-  D.innerHTML = `<div class="dh"><b>장비 고르기</b><span>${esc(kz(f.name))} ${i + 1}번 칸</span><button type="button" aria-label="닫기" data-x>×</button></div>
+  D.innerHTML = `<div class="dh"><b>장비 고르기</b><span>${esc(nk(s, f))} ${i + 1}번 칸</span><button type="button" aria-label="닫기" data-x>×</button></div>
     <div class="find"><input id="pq" type="search" placeholder="장비 이름, 초성" aria-label="장비 찾기" autocomplete="off"><select id="pc" aria-label="장비 종류"><option value="">종류 전체</option>${opt(cats.filter(c => ok.has(c)))}<optgroup label="장착 불가 종류">${opt(cats.filter(c => !ok.has(c)))}</optgroup></select>${now ? '<button type="button" class="btn" id="off" style="height:40px">해제</button>' : ''}</div><div class="pl" id="pl"></div>`;
   const li = ({e, why}) => `<button type="button" data-c="${e.cid}"${why ? ' aria-disabled="true"' : ''}${e.cid === now ? ' aria-current="true"' : ''}>${pic(e)}<span class="m">${esc(kz(e.name))}<small class="c-eq">${bonus(e)}</small>${kz(e.desc) ? `<small class="txt">${esc(kz(e.desc)).replace(/\n/g, ' · ')}</small>` : ''}</span><span class="r">${esc(why || kz(e.cat))}<br>${'★'.repeat(e.star)}</span></button>`;
   const draw = () => {
@@ -324,7 +351,7 @@ $('vw').onclick = e => { const b = e.target.closest('button'); if (b) location.h
 
 /* ── 내보내기·불러오기: 다른 기기나 에뮬레이터로 옮기기 ── */
 const pack = () => JSON.stringify({app:'wsgr-myfleet', v:1, saved:new Date().toISOString(),
-  ships:J.ships.map(s => ({id:s.id, name:form(s) ? kz(form(s).name) : undefined, no:s.no, cid:s.cid, lv:s.lv, up:s.up, sk:s.sk, eq:s.eq, tac:s.tac})), fleets:J.fleets.map(x => ({name:x.name, slots:x.slots})), port:J.port}, null, 1);
+  ships:J.ships.map(s => ({id:s.id, name:form(s) ? kz(form(s).name) : undefined, nick:nickFix(s.nick) || undefined, no:s.no, cid:s.cid, lv:s.lv, up:s.up, sk:s.sk, eq:s.eq, tac:s.tac, love:s.love, vow:s.vow || undefined})), fleets:J.fleets.map(x => ({name:x.name, slots:x.slots})), port:J.port}, null, 1);
 /* 받은 글을 검사해 쓸 수 있는 꼴로 고친다. 모르는 함선·장비, 범위를 벗어난 수치, 규칙에 어긋난 장착과 편성은 걸러 낸다 */
 async function unpack(text){
   let j; try { j = JSON.parse(text); } catch { throw '내 모항 파일이 아니거나 내용이 잘렸습니다.'; }
@@ -341,7 +368,7 @@ async function unpack(text){
     s.up = Object.fromEntries(UPS.map(([k]) => [k, int(x.up?.[k], 0, room(f, k))]));
     s.sk = t ? {t:t.t, lv:int(x.sk.lv, t.lo || 0, t.lv.length)} : d.sk;
     s.eq = d.eq.map((_, i) => { const c = +x.eq?.[i] || 0, e = EQ.get(c); if (!c) return 0; if (e && (!cannot(f, e) || f.equip.some(q => q.cid === c))) return c; fix++; return 0; });
-    s.tac = tacOf(x.tac);
+    s.tac = tacOf(x.tac); Object.assign(s, loveFix(x)); if (nickFix(x.nick)) s.nick = nickFix(x.nick);
     map.set(+x.id, s.id); ships.push(s);
   }
   const at = id => ships[id - 1];
@@ -385,6 +412,7 @@ const takeIn = () => {
 /* ── 주소와 시작 ── */
 let keep = 0, shown = '';
 function route(){
+  endNick(); endNick = () => {};
   const pv = location.hash === '#port', id = +location.hash.slice(1), s = id && byId(id), f = s && form(s), key = f ? String(id) : pv ? 'port' : '';
   if (f) { if (!$('home').hidden) keep = SC.scrollTop; E = {s, f}; drawEdit(); }
   else if (pv) { E = null; document.title = '모항 정보 · 내 모항'; drawPort(); }

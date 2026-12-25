@@ -55,6 +55,7 @@ function portFix(p){
 /* 함선 한 척의 스탯. pt = 모항 버프 → {b:레벨·강화·장비, p:모항 버프까지, v:자기 스킬까지} */
 function shipStat(f, s, eq, pt = {}){
   const b = {speed:f.speed}; STAT.forEach(([k]) => b[k] = val(f, s, k) + eq.reduce((t, e) => t + (e.st[k] || 0), 0));
+  if (s.vow) b.luck += VOW.luck;
   b.aircraft_atk = eq.reduce((t, e) => t + (e.st.aircraft_atk || 0), 0);
   const p = {...b}; Object.entries(pt).forEach(([k, n]) => { if (k in p) p[k] += n; });
   const v = {...p}, add = (k, n) => { if (k in v && n) v[k] += n; };
@@ -134,10 +135,20 @@ const sameShip = (a, b) => a.no.replace('L', '') === b.no.replace('L', '');
 /* 장착 검사: 낄 수 있으면 '', 아니면 까닭. 규칙과 근거는 build_ship.py 설명 */
 const cannot = (f, e) => !f.rule.bore.includes(e.bore) || !e.ships.includes(f.rule.ty) ? '장착 불가 종류' : e.cids.length && !e.cids.includes(f.cid) ? '다른 함선 전용' : e.countries.length && !e.countries.includes(f.rule.co) ? '국적 제한' : '';
 
-/* 내 모항: 이 기기(브라우저)에만 저장. port = {nick:닉네임, av:아바타 번호, desks·dishes:등록한 것, desk:진열 중(3점까지), dish:적용 중, race:[가구, 국적 0=모두], ws:{공정국 칸:단계}}, ships = [{id,no,cid,lv,up,sk:{t,lv},eq:[장비 cid 또는 0],tac:학원 전술(자리값)}], fleets = [{name, slots:[id 또는 0 ×6]}] */
+/* 내 모항: 이 기기(브라우저)에만 저장. port = {nick:닉네임, av:아바타 번호, desks·dishes:등록한 것, desk:진열 중(3점까지), dish:적용 중, race:[가구, 국적 0=모두], ws:{공정국 칸:단계}}, ships = [{id,no,cid,lv,up,sk:{t,lv},eq:[장비 cid 또는 0],tac:학원 전술(자리값),nick:별명(없으면 함명),love:호감도,vow:맹약}], fleets = [{name, slots:[id 또는 0 ×6]}] */
 const KEY = 'wsgr.myfleet.v1';
+/* 내 모항에서 붙인 별명. 없으면 함명 */
+const NICK = 20, nickFix = v => typeof v === 'string' ? v.replace(/\s+/g, ' ').trim().slice(0, NICK) : '', nk = (s, f) => nickFix(s.nick) || kz(f.name);
+/* 호감도와 맹약(12-26). 근거: 652.1 클라이언트. 호감도는 0~100, 맹약하면 0~200(common_type.ship_love: 안쪽 값은 100배).
+   전투(battle/damage/base.lua)에서 명중률·상대의 명중률(회피)·치명타율에 (호감도-50)/10 %p 씩 든다. 명중·회피 수치 자체를 고치는 함수(__attr_by_love)도 있으나 부르는 곳이 없어 수치에는 더하지 않는다.
+   맹약(marry)은 행운 +5(ship_detail.lua, base_attribute.lua), 수리 시간 0.7배(repair_marry_reduce). 맹약은 호감도 100 에서 할 수 있다(marry.lua).
+   50 은 효과가 0 인 값이라 처음 값으로 둔다 */
+const VOW = {luck:5, fix:30}, loveMax = s => s.vow ? 200 : 100;
+const loveFix = x => { const vow = x?.vow === true, n = Math.round(+x?.love); return {vow, love:x?.love == null || !Number.isFinite(n) ? 50 : Math.min(vow ? 200 : 100, Math.max(0, n))}; };
+const lovePct = s => (s.love - 50) / 10;
+const loveIcon = s => s.vow ? 'ring' : s.love < 50 ? 'heart_0' : s.love < 100 ? 'heart_1' : 'heart_2';     // 게임의 get_love_path 와 같은 갈림
 const My = {
-  read(){ try { const j = JSON.parse(localStorage.getItem(KEY)); if (j && Array.isArray(j.ships) && Array.isArray(j.fleets) && j.fleets.length) { j.port = {...port0(), ...j.port}; j.ships.forEach(s => s.tac ||= tacOf()); j.fleets.forEach(x => x.name = String(x.name ?? '').replace(/^(?:\uC81C(\d+)\uD568\uB300|Fleet (\d+))$/, (_, a, b) => `제${a || b}함대`)); return j; } } catch {} return {next:1, port:port0(), cur:0, ships:[], fleets:[{name:'제1함대', slots:[0,0,0,0,0,0]}]}; },
+  read(){ try { const j = JSON.parse(localStorage.getItem(KEY)); if (j && Array.isArray(j.ships) && Array.isArray(j.fleets) && j.fleets.length) { j.port = {...port0(), ...j.port}; j.ships.forEach(s => { s.tac ||= tacOf(); Object.assign(s, loveFix(s)); }); j.fleets.forEach(x => x.name = String(x.name ?? '').replace(/^(?:\uC81C(\d+)\uD568\uB300|Fleet (\d+))$/, (_, a, b) => `제${a || b}함대`)); return j; } } catch {} return {next:1, port:port0(), cur:0, ships:[], fleets:[{name:'제1함대', slots:[0,0,0,0,0,0]}]}; },
   write(j){ try { localStorage.setItem(KEY, JSON.stringify(j)); return true; } catch { toast('저장하지 못했습니다. 브라우저의 사이트 저장 공간을 확인해 주세요.'); return false; } },
 };
 /* 학원 전술(12-24). 자료는 data/school.json, 근거는 build_school.py 머리글. 저장·개조·내보내기·불러오기에서 그대로 따라다닌다.
@@ -160,7 +171,7 @@ const tacTx = (q, lv) => {
 };
 const slotN = f => Math.max(f.slots, f.equip.length);
 /* 처음 상태: 레벨 1(개조한 함선은 개조 레벨), 강화 0, 스킬 0, 기본 장비 */
-const fresh = f => ({lv:f.min_lv, up:Object.fromEntries(UPS.map(([k]) => [k, 0])), sk:{t:f.skills[0]?.t || 0, lv:f.skills[0]?.lo || 0}, eq:Array.from({length:slotN(f)}, (_, i) => f.equip[i]?.cid || 0), tac:tacOf()});
+const fresh = f => ({lv:f.min_lv, up:Object.fromEntries(UPS.map(([k]) => [k, 0])), sk:{t:f.skills[0]?.t || 0, lv:f.skills[0]?.lo || 0}, eq:Array.from({length:slotN(f)}, (_, i) => f.equip[i]?.cid || 0), tac:tacOf(), vow:false, love:50});
 
 let toastT;
 function toast(msg, label, fn){
