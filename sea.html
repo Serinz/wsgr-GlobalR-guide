@@ -725,9 +725,9 @@
   </div>
 </div>
 
-<script src="names.js?v=32c59b97"></script>
-<script src="calc.js?v=32c59b97"></script>
-<script src="rec.js?v=32c59b97"></script>
+<script src="names.js?v=f538edcc"></script>
+<script src="calc.js?v=f538edcc"></script>
+<script src="rec.js?v=f538edcc"></script>
 <script>
 const K_GUIDE = 'wsgr_map_guide_ok', K_OPEN = 'wsgr_map_open_all', K_ROT = 'wsgr_map_rotate_ok';
 // 가로로 눕힌 폰 = 정보 패널이 지도 위에 겹쳐 나오는 화면
@@ -1258,6 +1258,8 @@ document.addEventListener('click', e => {
    내 모항 함선으로 그 지점에 가는 함대 하나. 함선이 없으면 함종 구성만 보인다. 지도 오른쪽 위에서 함대를 고르면 지점마다 도달 확률 */
 const MY = {raw:null, J:null, list:null, eq:null, doc:{}, p:null, memo:{}, fleet:-1, lines:null};
 const LAST = 'wsgr.sea.fleet';      // 지도에서 고른 함대(이름). 다시 열어도 그대로
+/* 처음 이름은 한국어판과 영어판이 달라 '#번호'로 견주고 저장한다(글자는 영어판 만들기가 바꾸지 않게 \u 로 적음). 예전에 저장한 이름도 읽힌다 */
+const flKey = n => String(n).replace(/^(?:\uC81C(\d+)\uD568\uB300|Fleet (\d+))$/, (_, a, b) => '#' + (a || b));
 let crit = localStorage.getItem('wsgr.rec') || 'bal';
 const myRaw = () => { try { return localStorage.getItem(KEY); } catch { return null; } };
 const eqOf = s => s.eq.map(c => MY.eq.get(c)).filter(Boolean);
@@ -1279,11 +1281,11 @@ const graphNow = () => { const m = ROUTE[cur.title], shut = (m && m.e || []).fil
 const seats = i => MY.J.fleets[i].slots.map(id => MY.list.find(x => x.s.id === id) || null);
 function drawPicker(){
   const L = MY.list && MY.list.length ? MY.J.fleets.map((x, i) => [i, x.name || `제${i + 1}함대`]).filter(([i]) => seats(i).some(Boolean)) : [];
-  if (!L.some(([i]) => i === MY.fleet)) { let w = null; try { w = localStorage.getItem(LAST); } catch {} MY.fleet = w === null || !MY.list ? -1 : L.find(([, n]) => n === w)?.[0] ?? -1; }
+  if (!L.some(([i]) => i === MY.fleet)) { let w = null; try { w = localStorage.getItem(LAST); } catch {} MY.fleet = w === null || !MY.list ? -1 : L.find(([, n]) => flKey(n) === flKey(w))?.[0] ?? -1; }
   $('mfl').hidden = !L.length;
   $('mfl').innerHTML = `<option value="-1">내 함대</option>` + L.map(([i, n]) => `<option value="${i}"${i === MY.fleet ? ' selected' : ''}>${esc(n)}</option>`).join(''); placePicker();
 }
-$('mfl').onchange = e => { MY.fleet = +e.target.value; try { MY.fleet < 0 ? localStorage.removeItem(LAST) : localStorage.setItem(LAST, e.target.selectedOptions[0].textContent); } catch {} refreshState(); };
+$('mfl').onchange = e => { MY.fleet = +e.target.value; try { MY.fleet < 0 ? localStorage.removeItem(LAST) : localStorage.setItem(LAST, flKey(e.target.selectedOptions[0].textContent)); } catch {} refreshState(); };
 $('mfl').addEventListener('click', e => e.stopPropagation());
 /* 가로 휴대폰: 지도 오른쪽 여백이 넉넉하면 칸을 그리로 뺀다(지점을 가리지 않게) */
 function placePicker(){
@@ -1388,7 +1390,7 @@ $('side').addEventListener('click', e => {
   if (My.write(J)) { const m = MY.memo; syncMine(); MY.memo = m; MY.p.then(() => toast(`${it.name} 함대 저장`, '열기', 'fleet.html')); }
 });
 OV.addEventListener('change', () => setTimeout(placePicker, 300));
-addEventListener('storage', syncMine); addEventListener('focus', syncMine); addEventListener('pageshow', e => { if (e.persisted) syncMine(); });
+addEventListener('storage', e => { if ((e.key === LAST || e.key === null) && MY.list) { MY.fleet = -1; drawPicker(); if (cur) refreshState(); } syncMine(); }); addEventListener('focus', syncMine); addEventListener('pageshow', e => { if (e.persisted) syncMine(); });
 document.addEventListener('visibilitychange', () => { if (!document.hidden) syncMine(); });
 syncMine();
 
