@@ -671,7 +671,7 @@
       <li>다음 지점이 여럿이면 <span class="k">알파벳 순</span>으로 조건을 따져 처음 채운 갈래로 가고, 채운 갈래가 없으면 가중치 비율로 무작위로 고릅니다(게임 코드로 확인).</li>
       <li>추천 조합은 프로그램이 분기 조건과 함선 능력치만으로 계산한 결과입니다. 적 편성과의 상성, 진형, 스킬 효과의 궁합은 따지지 않으므로 실제로 알맞은 조합은 다를 수 있습니다.</li>
       <li>대잠 가능한 함선은 주간 포격전에서 잠수함을 공격할 수 있는 함종(CVL·CAV·CL·DD·AADG·CLT)입니다. CVL은 폭격기·공격기·정찰기를 실어야 합니다. 길을 바꾸지 않고 넣을 자리가 없으면 '대잠 가능한 함선 없음'으로 나옵니다.</li>
-      <li>도달 편성은 그 지점까지 가는 편성을 계산한 것입니다. 조건부 길은 봉쇄 전황 아이콘의 격파 완료·주둔 체크로 고른 상태를 따릅니다(처음 = 아무것도 격파·주둔하지 않음).</li>
+      <li>도달 편성은 그 지점까지 가는 편성을 계산한 것입니다. 조건부 길은 봉쇄 전황 아이콘의 격파 완료·주둔 체크로 고른 상태를 따릅니다(처음 = 아무것도 격파·주둔하지 않음). 체크는 이 기기에 저장됩니다.</li>
       <li>격파하면 열리거나 닫히는 길, 보스 약화 조건은 출격이 끝나도 남는 해역 진행 기록으로 판정됩니다(게임 코드로 확인). 한 출격 안에서 같은 지점을 다시 지나는 길은 계산하지 않습니다.</li>
       <li>확정 조건이 여럿이면 그 지점까지 거치는 전투가 적은 순서로 보입니다.</li>
       <li>속력·레벨·색적·행운 조건은 함종과 따로 맞춘다고 두고 계산합니다. 그래서 함종으로는 채울 수 없는 조합(예: SS만으로 최저 속력 33 이상)도 계산에 들어갑니다.</li>
@@ -725,9 +725,9 @@
   </div>
 </div>
 
-<script src="names.js?v=2271c45d"></script>
-<script src="calc.js?v=2271c45d"></script>
-<script src="rec.js?v=2271c45d"></script>
+<script src="names.js?v=32c59b97"></script>
+<script src="calc.js?v=32c59b97"></script>
+<script src="rec.js?v=32c59b97"></script>
 <script>
 const K_GUIDE = 'wsgr_map_guide_ok', K_OPEN = 'wsgr_map_open_all', K_ROT = 'wsgr_map_rotate_ok';
 // 가로로 눕힌 폰 = 정보 패널이 지도 위에 겹쳐 나오는 화면
@@ -1007,15 +1007,30 @@ function loadRoute(t){
   if (t in ROUTE) return;
   ROUTE[t] = null;
   fetch(`data/route/${encodeURIComponent(t)}.json`).then(r => r.ok ? r.json() : null).then(j => {
-    ROUTE[t] = j;
+    ROUTE[t] = j; pruneDone(t);
     if (j && cur && cur.title === t) refreshState();
   }).catch(() => { delete ROUTE[t]; });
 }
-/* ---- 격파 상태(12-20): 해역마다 '격파 완료'로 켠 지점. 새로 열면 처음(아무것도 격파 안 함) ----
+/* ---- 격파 상태(12-20): 해역마다 '격파 완료'·'주둔'으로 켠 지점. 12-26부터 이 기기에 저장(전에는 새로 열면 처음으로 돌아갔음) ----
    route/<해역>.json: g 표시등 글자, w 보스 약화 조건 지점(모두 격파해야 약화), e 조건부 길 [from,to,'o'(격파하면 열림)|'c'(닫힘),[지점],횟수],
    s[''] 처음 상태. 다른 상태는 route/<해역>@<글자들>.json 을 그때 불러온다. */
-const DONE = {}, PEND = new Set();
+const DONE = {}, PEND = new Set(), K_DONE = 'wsgr.sea.done';     // 저장 꼴 {해역:[글자, '~글자'(주둔)]}. 한국어판·영어판이 함께 쓴다
+function pruneDone(t){   // 자료가 바뀌어 없어진 체크 지점은 버린다
+  const m = ROUTE[t], d = DONE[t]; if (!m || !d) return;
+  const ok = new Set([...(m.g || []), ...(m.gr || []).map(l => '~' + l)]);
+  for (const l of [...d]) if (!ok.has(l)) d.delete(l);
+}
+function readDone(){
+  let j = null; try { j = JSON.parse(localStorage.getItem(K_DONE)); } catch {}
+  for (const t in DONE) delete DONE[t];
+  if (j && typeof j === 'object') for (const [t, a] of Object.entries(j)) if (Array.isArray(a)) { DONE[t] = new Set(a.filter(l => typeof l === 'string')); pruneDone(t); }
+}
+function saveDone(){
+  const o = {}; for (const t in DONE) if (DONE[t].size) o[t] = [...DONE[t]].sort();
+  try { Object.keys(o).length ? localStorage.setItem(K_DONE, JSON.stringify(o)) : localStorage.removeItem(K_DONE); } catch {}
+}
 const doneOf = t => DONE[t] || (DONE[t] = new Set());
+readDone();
 function stateKey(){
   const m = cur && ROUTE[cur.title]; if (!m) return '';
   const rg = new Set(m.e.flatMap(e => e[3]));
@@ -1130,10 +1145,14 @@ $('blk').addEventListener('click', e => { e.stopPropagation(); setBlk($('blkp').
 $('blkp').addEventListener('click', e => {
   e.stopPropagation();
   const b = e.target.closest('.gb'); if (!b || !cur) return;
-  const d = doneOf(cur.title), l = b.dataset.l;
-  d.has(l) ? d.delete(l) : d.add(l);
-  refreshState();
+  const l = b.dataset.l, on = !doneOf(cur.title).has(l);
+  readDone(); const d = doneOf(cur.title);     // 다른 탭에서 바꾼 것을 덮지 않게 다시 읽고 고친다
+  on ? d.add(l) : d.delete(l);
+  saveDone(); refreshState();
 });
+const syncDone = () => { readDone(); if (cur) refreshState(); };
+addEventListener('storage', e => { if (e.key === K_DONE || e.key === null) syncDone(); });
+addEventListener('pageshow', e => { if (e.persisted) syncDone(); });
 document.addEventListener('click', e => { if (!$('blkp').hidden && !e.target.closest('#blkp, #blk')) setBlk(false); });
 document.addEventListener('keydown', e => { if (e.key === 'Escape' && !$('blkp').hidden) setBlk(false); });
 // 보스 지점 상세의 전황: 지금 격파 상태(약화 여부)에 맞는 한 가지만

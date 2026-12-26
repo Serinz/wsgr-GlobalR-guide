@@ -7,7 +7,7 @@
 <link rel="icon" type="image/png" sizes="32x32" href="img/ui/icon-32.png">
 <link rel="icon" type="image/png" sizes="192x192" href="img/ui/icon-192.png">
 <link rel="apple-touch-icon" href="img/ui/icon-180.png">
-<link rel="stylesheet" href="dogam.css?v=2271c45d">
+<link rel="stylesheet" href="dogam.css?v=32c59b97">
 </head>
 <body>
 <nav class="bar"><a href="sea.html">해역</a><a href="ship.html">함선</a><a href="equip.html">장비</a><a href="goods.html#dish">요리</a><a href="goods.html#desk">전시품</a><a href="school.html">학원</a><a href="quiz.html">퀴즈</a><a href="#" class="on">내 모항</a><span class="ver num" id="ver"></span><a class="lg" href="en/fleet.html" lang="en" hreflang="en">English</a><a href="credits.html" class="cr" aria-label="크레딧" title="크레딧">ⓘ</a></nav>
@@ -28,9 +28,9 @@
   <article id="edit" hidden></article>
 </main>
 <dialog id="pick"></dialog>
-<script src="names.js?v=2271c45d"></script>
-<script src="calc.js?v=2271c45d"></script>
-<script src="dogam.js?v=2271c45d"></script>
+<script src="names.js?v=32c59b97"></script>
+<script src="calc.js?v=32c59b97"></script>
+<script src="dogam.js?v=32c59b97"></script>
 <script>
 let J = My.read(), EQ = new Map(), EQL = [], E = null;   // E = 편집 중인 함선 {s, f}
 const DOC = {}, form = s => DOC[s.no]?.forms.find(f => f.cid === s.cid);
@@ -350,8 +350,13 @@ $('port').onclick = e => {
 $('vw').onclick = e => { const b = e.target.closest('button'); if (b) location.hash = b.dataset.h; };
 
 /* ── 내보내기·불러오기: 다른 기기나 에뮬레이터로 옮기기 ── */
+/* 해역 지도의 격파·주둔 체크(sea.html 의 K_DONE 과 같은 꼴) */
+const SEA = 'wsgr.sea.done';
+const seaFix = j => { const o = {}; if (j && typeof j === 'object') for (const [t, a] of Object.entries(j).slice(0, 200)) if (/^[\w-]{1,12}$/.test(t) && Array.isArray(a)) { const l = [...new Set(a.filter(x => typeof x === 'string' && /^~?[A-Z]\d{0,2}$/.test(x)))].sort(); if (l.length) o[t] = l; } return o; };
+const seaRead = () => { try { return seaFix(JSON.parse(localStorage.getItem(SEA))); } catch { return {}; } };
+const seaWrite = o => { try { Object.keys(o).length ? localStorage.setItem(SEA, JSON.stringify(o)) : localStorage.removeItem(SEA); } catch {} };
 const pack = () => JSON.stringify({app:'wsgr-myfleet', v:1, saved:new Date().toISOString(),
-  ships:J.ships.map(s => ({id:s.id, name:form(s) ? kz(form(s).name) : undefined, nick:nickFix(s.nick) || undefined, no:s.no, cid:s.cid, lv:s.lv, up:s.up, sk:s.sk, eq:s.eq, tac:s.tac, love:s.love, vow:s.vow || undefined})), fleets:J.fleets.map(x => ({name:x.name, slots:x.slots})), port:J.port}, null, 1);
+  ships:J.ships.map(s => ({id:s.id, name:form(s) ? kz(form(s).name) : undefined, nick:nickFix(s.nick) || undefined, no:s.no, cid:s.cid, lv:s.lv, up:s.up, sk:s.sk, eq:s.eq, tac:s.tac, love:s.love, vow:s.vow || undefined})), fleets:J.fleets.map(x => ({name:x.name, slots:x.slots})), port:J.port, sea:seaRead()}, null, 1);
 /* 받은 글을 검사해 쓸 수 있는 꼴로 고친다. 모르는 함선·장비, 범위를 벗어난 수치, 규칙에 어긋난 장착과 편성은 걸러 낸다 */
 async function unpack(text){
   let j; try { j = JSON.parse(text); } catch { throw '내 모항 파일이 아니거나 내용이 잘렸습니다.'; }
@@ -373,13 +378,13 @@ async function unpack(text){
   }
   const at = id => ships[id - 1];
   const fleets = j.fleets.slice(0, 12).map((x, i) => { const on = []; return {name:String(x?.name ?? `제${i + 1}함대`).slice(0, 20), slots:Array.from({length:6}, (_, q) => { const id = map.get(+x?.slots?.[q]) || 0; if (!id) return 0; if (on.some(o => sameShip(at(o), at(id)))) { fix++; return 0; } on.push(id); return id; })}; });
-  return {ships, fleets, port:j.port ? portFix(j.port) : null, lost:j.ships.length - ships.length, fix};
+  return {ships, fleets, port:j.port ? portFix(j.port) : null, sea:j.sea ? seaFix(j.sea) : null, lost:j.ships.length - ships.length, fix};
 }
 const head = t => `<div class="dh"><b>${t}</b><button type="button" aria-label="닫기" data-x>×</button></div>`;
 const putOut = () => {
   const text = pack(), n = new Date(), day = `${n.getFullYear()}${String(n.getMonth() + 1).padStart(2, '0')}${String(n.getDate()).padStart(2, '0')}`;
   D.className = 'small'; D.setAttribute('aria-label', '내보내기');
-  D.innerHTML = head('내보내기') + `<div class="iob"><p>함선 ${J.ships.length}척, 함대 ${J.fleets.length}개, 모항 정보</p><textarea readonly aria-label="내 모항 자료"></textarea><div class="ior"><button type="button" class="btn pri" id="fsave">파일로 저장</button><button type="button" class="btn" id="copy">글로 복사</button></div></div>`;
+  D.innerHTML = head('내보내기') + `<div class="iob"><p>함선 ${J.ships.length}척, 함대 ${J.fleets.length}개, 모항 정보, 해역 체크</p><textarea readonly aria-label="내 모항 자료"></textarea><div class="ior"><button type="button" class="btn pri" id="fsave">파일로 저장</button><button type="button" class="btn" id="copy">글로 복사</button></div></div>`;
   const ta = D.querySelector('textarea'); ta.value = text;
   $('fsave').onclick = () => { const a = document.createElement('a'); a.href = URL.createObjectURL(new Blob([text], {type:'application/json'})); a.download = `WSGR_내모항_${day}.json`; a.click(); setTimeout(() => URL.revokeObjectURL(a.href), 10000); };
   $('copy').onclick = async () => { let ok = true; try { await navigator.clipboard.writeText(text); } catch { ta.focus(); ta.select(); ok = document.execCommand('copy'); } $('copy').textContent = ok ? '복사했습니다' : '직접 선택해 복사해 주세요'; };
@@ -391,20 +396,21 @@ const takeIn = () => {
   const ta = D.querySelector('textarea'), msg = $('iom'), go = D.querySelector('.ior'); let got = null, turn = 0;
   const look = async () => {
     const my = ++turn; got = null; go.hidden = true; msg.textContent = ''; if (!ta.value.trim()) return;
-    try { const r = await unpack(ta.value); if (my !== turn) return; got = r; msg.textContent = `함선 ${r.ships.length}척, 함대 ${r.fleets.length}개${r.port ? ', 모항 정보' : ''}` + (r.lost ? ` · 알 수 없는 함선 ${r.lost}척 제외` : '') + (r.fix ? ` · 규칙에 맞지 않는 장착·편성 ${r.fix}건 비움` : ''); go.hidden = false; go.querySelector('[data-m=add]').hidden = !J.ships.length; }
+    try { const r = await unpack(ta.value); if (my !== turn) return; got = r; msg.textContent = `함선 ${r.ships.length}척, 함대 ${r.fleets.length}개${r.port ? ', 모항 정보' : ''}${r.sea ? ', 해역 체크' : ''}` + (r.lost ? ` · 알 수 없는 함선 ${r.lost}척 제외` : '') + (r.fix ? ` · 규칙에 맞지 않는 장착·편성 ${r.fix}건 비움` : ''); go.hidden = false; go.querySelector('[data-m=add]').hidden = !J.ships.length; }
     catch (e) { if (my === turn) msg.textContent = typeof e === 'string' ? e : '자료를 읽지 못했습니다. 연결을 확인해 주세요.'; }
   };
   ta.oninput = look;
   D.querySelector('[type=file]').onchange = async e => { const x = e.target.files[0]; if (!x) return; if (x.size > 4e6) { msg.textContent = '파일이 너무 큽니다.'; return; } ta.value = await x.text(); look(); };
   go.onclick = e => {
     const m = e.target.dataset.m; if (!m || !got) return;
-    const old = JSON.stringify(J), base = m === 'add' ? J.next : 1, mv = id => id ? id + base - 1 : 0;
+    const old = JSON.stringify(J), oldSea = seaRead(), base = m === 'add' ? J.next : 1, mv = id => id ? id + base - 1 : 0;
     const ships = got.ships.map(s => ({...s, id:mv(s.id)})), fl = got.fleets.map(x => ({...x, slots:x.slots.map(mv)}));
     const none = {name:'제1함대', slots:[0,0,0,0,0,0]};
     if (m === 'add') { const has = J.fleets.filter(x => x.slots.some(Boolean)); J = {next:base + ships.length, cur:0, port:J.port, ships:[...J.ships, ...ships], fleets:[...has, ...fl.filter(x => x.slots.some(Boolean))].slice(0, 12)}; if (!J.fleets.length) J.fleets = [none]; }
     else J = {next:base + ships.length, cur:0, port:got.port || J.port, ships, fleets:fl.length ? fl : [none]};
     if (!save()) { J = JSON.parse(old); return; }
-    D.close(); drawPort(); toast(`함선 ${ships.length}척 불러옴`, '되돌리기', () => { J = JSON.parse(old); save(); need(J.ships.map(s => s.no)).then(route); });
+    if (m === 'all' && got.sea) seaWrite(got.sea);     // 더하기는 모항 정보처럼 지금 것을 둔다. 예전 파일에는 없다
+    D.close(); drawPort(); toast(`함선 ${ships.length}척 불러옴`, '되돌리기', () => { J = JSON.parse(old); save(); seaWrite(oldSea); need(J.ships.map(s => s.no)).then(route); });
   };
   showD();
 };

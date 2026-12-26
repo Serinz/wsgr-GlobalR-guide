@@ -669,7 +669,7 @@
       <li>When several nodes are next, conditions are checked in <span class="k">alphabetical order</span> and the fleet takes the first branch it meets. If it meets none, a branch is picked at random by weight (confirmed in the game code).</li>
       <li>Suggested Fleet is calculated only from branching conditions and ship stats. It does not consider matchups, formations or skill synergy, so the best fleet in practice may differ.</li>
       <li>ASW-capable ships are the types that can attack submarines in day shelling (CVL, CAV, CL, DD, AADG, CLT). A CVL must carry dive bombers, torpedo bombers or scout planes. If none fits without changing the route, it shows “No ASW-capable ship”.</li>
-      <li>Route Fleet shows fleets that reach the node. Conditional paths follow the Cleared and Garrison checks under the blockade icon (at first, nothing is cleared or garrisoned).</li>
+      <li>Route Fleet shows fleets that reach the node. Conditional paths follow the Cleared and Garrison checks under the blockade icon (at first, nothing is cleared or garrisoned). Your checks are saved on this device.</li>
       <li>Paths that open or close on a clear, and boss weakening, depend on map progress that is kept after a sortie (confirmed in the game code). Routes that pass the same node twice in one sortie are not calculated.</li>
       <li>If there are several guaranteed conditions, those with fewer battles on the way come first.</li>
       <li>Speed, level, Recon and Luck conditions are treated separately from ship types, so combinations that no ships can meet (such as SS only with a lowest speed of 33 or more) are also counted.</li>
@@ -723,9 +723,9 @@
   </div>
 </div>
 
-<script src="names.js?v=2271c45d"></script>
-<script src="calc.js?v=2271c45d"></script>
-<script src="rec.js?v=2271c45d"></script>
+<script src="names.js?v=32c59b97"></script>
+<script src="calc.js?v=32c59b97"></script>
+<script src="rec.js?v=32c59b97"></script>
 <script>
 const K_GUIDE = 'wsgr_map_guide_ok', K_OPEN = 'wsgr_map_open_all', K_ROT = 'wsgr_map_rotate_ok';
 
@@ -995,13 +995,28 @@ function loadRoute(t){
   if (t in ROUTE) return;
   ROUTE[t] = null;
   fetch(`data/route/${encodeURIComponent(t)}.json`).then(r => r.ok ? r.json() : null).then(j => {
-    ROUTE[t] = j;
+    ROUTE[t] = j; pruneDone(t);
     if (j && cur && cur.title === t) refreshState();
   }).catch(() => { delete ROUTE[t]; });
 }
 
-const DONE = {}, PEND = new Set();
+const DONE = {}, PEND = new Set(), K_DONE = 'wsgr.sea.done';
+function pruneDone(t){
+  const m = ROUTE[t], d = DONE[t]; if (!m || !d) return;
+  const ok = new Set([...(m.g || []), ...(m.gr || []).map(l => '~' + l)]);
+  for (const l of [...d]) if (!ok.has(l)) d.delete(l);
+}
+function readDone(){
+  let j = null; try { j = JSON.parse(localStorage.getItem(K_DONE)); } catch {}
+  for (const t in DONE) delete DONE[t];
+  if (j && typeof j === 'object') for (const [t, a] of Object.entries(j)) if (Array.isArray(a)) { DONE[t] = new Set(a.filter(l => typeof l === 'string')); pruneDone(t); }
+}
+function saveDone(){
+  const o = {}; for (const t in DONE) if (DONE[t].size) o[t] = [...DONE[t]].sort();
+  try { Object.keys(o).length ? localStorage.setItem(K_DONE, JSON.stringify(o)) : localStorage.removeItem(K_DONE); } catch {}
+}
 const doneOf = t => DONE[t] || (DONE[t] = new Set());
+readDone();
 function stateKey(){
   const m = cur && ROUTE[cur.title]; if (!m) return '';
   const rg = new Set(m.e.flatMap(e => e[3]));
@@ -1116,10 +1131,14 @@ $('blk').addEventListener('click', e => { e.stopPropagation(); setBlk($('blkp').
 $('blkp').addEventListener('click', e => {
   e.stopPropagation();
   const b = e.target.closest('.gb'); if (!b || !cur) return;
-  const d = doneOf(cur.title), l = b.dataset.l;
-  d.has(l) ? d.delete(l) : d.add(l);
-  refreshState();
+  const l = b.dataset.l, on = !doneOf(cur.title).has(l);
+  readDone(); const d = doneOf(cur.title);
+  on ? d.add(l) : d.delete(l);
+  saveDone(); refreshState();
 });
+const syncDone = () => { readDone(); if (cur) refreshState(); };
+addEventListener('storage', e => { if (e.key === K_DONE || e.key === null) syncDone(); });
+addEventListener('pageshow', e => { if (e.persisted) syncDone(); });
 document.addEventListener('click', e => { if (!$('blkp').hidden && !e.target.closest('#blkp, #blk')) setBlk(false); });
 document.addEventListener('keydown', e => { if (e.key === 'Escape' && !$('blkp').hidden) setBlk(false); });
 

@@ -21,7 +21,7 @@ const Names = (() => {
   }
 
   const again = u => fetch(u).catch(() => new Promise(r => setTimeout(r, 700)).then(() => fetch(u)));
-  const json = u => Promise.all([again(u + '?v=2271c45d').then(r => r.ok ? r.json() : null), ready]).then(([d]) => put(d));
+  const json = u => Promise.all([again(u + '?v=32c59b97').then(r => r.ok ? r.json() : null), ready]).then(([d]) => put(d));
 
   addEventListener('click', e => { const a = e.target.closest?.('a.lg'); if (!a) return; if (!a.closest('.lgp')) a.hash = location.hash; try { localStorage.setItem('wsgr.lang', a.lang); } catch (x) {}
     if (e.ctrlKey || e.metaKey || e.shiftKey || e.altKey) return;
@@ -33,6 +33,6 @@ const Names = (() => {
 
 /* 새 판이 올라왔는데 옛 화면이 열렸으면 한 번만 새로 읽는다 */
 fetch('ver.json', {cache:'no-store'}).then(r => r.json()).then(({v}) => {
-  if (v === '2271c45d' || sessionStorage.getItem('wsgr.ver') === v) return;
+  if (v === '32c59b97' || sessionStorage.getItem('wsgr.ver') === v) return;
   sessionStorage.setItem('wsgr.ver', v); location.reload();
 }).catch(() => {});
