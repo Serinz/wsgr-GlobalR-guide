@@ -7,7 +7,7 @@
 <link rel="icon" type="image/png" sizes="32x32" href="../img/ui/icon-32.png">
 <link rel="icon" type="image/png" sizes="192x192" href="../img/ui/icon-192.png">
 <link rel="apple-touch-icon" href="../img/ui/icon-180.png">
-<link rel="stylesheet" href="dogam.css?v=da5da874">
+<link rel="stylesheet" href="dogam.css?v=627add65">
 </head>
 <body>
 <nav class="bar"><a href="sea.html">海域</a><a href="ship.html">艦船</a><a href="equip.html">装備</a><a href="goods.html#dish">料理</a><a href="goods.html#desk">収蔵品</a><a href="school.html">学院</a><a href="quiz.html">クイズ</a><a href="fleet.html">マイ母港</a><span class="ver num" id="ver"></span><details class="lgm"><summary>日本語</summary><nav aria-label="Language"><a class="lg" href="../credits.html" lang="ko" hreflang="ko">한국어</a><a class="lg" href="../en/credits.html" lang="en" hreflang="en">English</a><a class="lg" href="../ru/credits.html" lang="ru" hreflang="ru">Русский</a></nav></details><a href="#" class="cr on" aria-label="クレジット" title="クレジット">ⓘ</a></nav>
@@ -40,7 +40,7 @@
   <section><h2>資料</h2>
     <dl>
       <dt>ゲーム資料</dt><dd>中国サーバーのクライアント <span class="num" id="cv"></span></dd>
-      <dt>日本語の文章</dt><dd>日本版クライアント 0.0.419.2 の公式テキスト。画面の案内文はこの図鑑で書いたものです。</dd>
+      <dt>日本語の文章</dt><dd>日本版クライアント 0.0.420.2 の公式テキスト。画面の案内文はこの図鑑で書いたものです。</dd>
     </dl>
   </section>
 
@@ -52,7 +52,7 @@
     </dl>
   </section>
 </main>
-<script src="lang.js?v=da5da874"></script>
+<script src="lang.js?v=627add65"></script>
 <script>
 fetch('data/maps.json').then(r => r.json()).then(j => { document.getElementById('cv').textContent = document.getElementById('ver').textContent = j.version; }).catch(() => {});
 </script>
