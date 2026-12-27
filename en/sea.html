@@ -61,7 +61,17 @@
   .gmn nav { position:absolute; right:0; top:calc(100% + 4px); z-index:19; min-width:112px; background:var(--bg2); border:1px solid var(--line2); border-radius:2px; }
   .gmn a { display:block; padding:0 14px; line-height:44px; color:var(--sub); text-decoration:none; }
   .gmn a + a { border-top:1px solid var(--line); }
-  @media (max-width: 1000px) { .gnav { display:none; } .gmn { display:block; } } @media (max-width: 1200px) { html[lang="ru"] .gnav { display:none; } html[lang="ru"] .gmn { display:block; } }
+
+  .lgm { position:relative; flex:0 0 auto; }
+  .lgm summary { list-style:none; display:inline-flex; align-items:center; gap:7px; height:44px; padding:0 10px; white-space:nowrap; font-size:12px; color:var(--faint); cursor:pointer; }
+  .lgm summary::-webkit-details-marker { display:none; } .lgm summary:hover, .lgm[open] summary { color:var(--text); }
+  .lgm summary::after { content:''; width:5px; height:5px; margin-top:-3px; border:solid currentColor; border-width:0 1px 1px 0; transform:rotate(45deg); } .lgm[open] summary::after { margin-top:3px; transform:rotate(225deg); }
+  .gnav .lgm nav { position:absolute; right:0; top:100%; z-index:19; min-width:140px; background:var(--bg2); border:1px solid var(--line2); border-radius:2px; }
+  .gnav .lgm nav a { display:flex; align-items:center; height:42px; padding:0 14px; border:0; font-size:13px; } .gnav .lgm nav a + a { border-top:1px solid var(--line); }
+  .gmn > nav { max-height:calc(100dvh - 48px); overflow-y:auto; }
+  .gmn .lgm { border-top:1px solid var(--line); } .gmn .lgm summary { display:flex; justify-content:space-between; height:44px; padding:0 14px; border:0; color:var(--sub); }
+  .gmn .lgm nav { position:static; min-width:0; border:0; border-top:1px solid var(--line); background:none; } .gmn .lgm a { padding-left:24px; white-space:nowrap; }
+  @media (max-width: 1000px) { .gnav { display:none; } .gmn { display:block; } } @media (max-width: 1100px) { html[lang="ru"] .gnav { display:none; } html[lang="ru"] .gmn { display:block; } }
   @media (pointer: coarse) { .gmn summary { height:34px; } }
   @media (pointer: coarse) { .bar { height:42px; } .pickb { height:34px; } }
 
@@ -634,8 +644,8 @@
 <div class="bar">
   <button type="button" class="pickb" id="pickb" aria-haspopup="dialog" aria-expanded="false" aria-controls="pick" title="Choose another map"><span id="pickt">Map</span><svg class="chev" viewBox="0 0 12 12" aria-hidden="true"><path d="M2.5 4.5 6 8l3.5-3.5"/></svg></button>
   <div class="ttl" id="head"></div>
-  <nav class="gnav" aria-label="Guide"><a class="on" aria-current="page">Maps</a><a href="ship.html">Ships</a><a href="equip.html">Gear</a><a href="goods.html#dish">Recipes</a><a href="goods.html#desk">Displays</a><a href="school.html">Academy</a><a href="quiz.html">Quiz</a><a href="fleet.html">Harbor</a><a class="lg" href="../sea.html" lang="ko" hreflang="ko">한국어</a><a class="lg" href="../ja/sea.html" lang="ja" hreflang="ja">日本語（中国版）</a><a class="lg" href="../ru/sea.html" lang="ru" hreflang="ru">Русский</a></nav>
-  <details class="gmn" id="gmn"><summary>Guide</summary><nav aria-label="Other guides"><a href="ship.html">Ships</a><a href="equip.html">Gear</a><a href="goods.html#dish">Recipes</a><a href="goods.html#desk">Displays</a><a href="school.html">Academy</a><a href="quiz.html">Quiz</a><a href="fleet.html">Harbor</a><a class="lg" href="../sea.html" lang="ko" hreflang="ko">한국어</a><a class="lg" href="../ja/sea.html" lang="ja" hreflang="ja">日本語（中国版）</a><a class="lg" href="../ru/sea.html" lang="ru" hreflang="ru">Русский</a></nav></details>
+  <nav class="gnav" aria-label="Guide"><a class="on" aria-current="page">Maps</a><a href="ship.html">Ships</a><a href="equip.html">Gear</a><a href="goods.html#dish">Recipes</a><a href="goods.html#desk">Displays</a><a href="school.html">Academy</a><a href="quiz.html">Quiz</a><a href="fleet.html">Harbor</a><details class="lgm"><summary>English</summary><nav aria-label="Language"><a class="lg" href="../sea.html" lang="ko" hreflang="ko">한국어</a><a class="lg" href="../ja/sea.html" lang="ja" hreflang="ja">日本語（中国版）</a><a class="lg" href="../ru/sea.html" lang="ru" hreflang="ru">Русский</a></nav></details></nav>
+  <details class="gmn" id="gmn"><summary>Guide</summary><nav aria-label="Other guides"><a href="ship.html">Ships</a><a href="equip.html">Gear</a><a href="goods.html#dish">Recipes</a><a href="goods.html#desk">Displays</a><a href="school.html">Academy</a><a href="quiz.html">Quiz</a><a href="fleet.html">Harbor</a><details class="lgm"><summary>English</summary><nav aria-label="Language"><a class="lg" href="../sea.html" lang="ko" hreflang="ko">한국어</a><a class="lg" href="../ja/sea.html" lang="ja" hreflang="ja">日本語（中国版）</a><a class="lg" href="../ru/sea.html" lang="ru" hreflang="ru">Русский</a></nav></details></nav></details>
   <div class="vsw" id="vsw" style="display:none" role="group" aria-label="Choose info panel draft" title="Info panel drafts (test)"><span>Draft</span></div>
   <button type="button" class="aboutb" id="aboutb" aria-haspopup="dialog" aria-expanded="false" aria-controls="about" aria-label="About this site" title="About this site"><svg viewBox="0 0 18 18" aria-hidden="true"><circle cx="9" cy="9" r="7.3"/><path d="M9 8v5"/><path d="M9 5.2v.1" stroke-width="1.8"/></svg></button>
 </div>
@@ -763,9 +773,10 @@
   </div>
 </div>
 
-<script src="names.js?v=61e106b4"></script>
-<script src="calc.js?v=61e106b4"></script>
-<script src="rec.js?v=61e106b4"></script>
+<script src="lang.js?v=da5da874"></script>
+<script src="names.js?v=da5da874"></script>
+<script src="calc.js?v=da5da874"></script>
+<script src="rec.js?v=da5da874"></script>
 <script>
 const K_GUIDE = 'wsgr_map_guide_ok', K_OPEN = 'wsgr_map_open_all', K_ROT = 'wsgr_map_rotate_ok';
 

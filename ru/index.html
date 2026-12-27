@@ -11,7 +11,7 @@
 <script>
 
 const lang = (() => { try { return localStorage.getItem('wsgr.lang'); } catch (e) {} })() || (/^(ko|ru|ja)/i.exec(navigator.language || 'ko')?.[1].toLowerCase() || 'en');
-const here = document.documentElement.lang, dir = lang === here || here === 'zh' ? '' : (here === 'ko' ? '' : '../') + (lang === 'ko' ? '' : lang + '/');
+const dir = document.documentElement.lang !== 'ko' || lang === 'ko' ? '' : lang + '/';
 location.replace(location.hash.length > 1 ? 'sea.html' + location.search + location.hash : dir + 'fleet.html');
 </script>
 </head>
