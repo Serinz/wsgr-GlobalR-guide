@@ -1,0 +1,80 @@
+<!doctype html>
+<html lang="ja">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>学院 · WSGirlobalR 図鑑</title>
+<link rel="icon" type="image/png" sizes="32x32" href="../img/ui/icon-32.png">
+<link rel="icon" type="image/png" sizes="192x192" href="../img/ui/icon-192.png">
+<link rel="apple-touch-icon" href="../img/ui/icon-180.png">
+<link rel="stylesheet" href="dogam.css?v=61e106b4">
+</head>
+<body>
+<nav class="bar"><a href="sea.html">海域</a><a href="ship.html">艦船</a><a href="equip.html">装備</a><a href="goods.html#dish">料理</a><a href="goods.html#desk">収蔵品</a><a href="#" class="on">学院</a><a href="quiz.html">クイズ</a><a href="fleet.html">マイ母港</a><span class="ver num" id="ver"></span><a class="lg" href="../en/school.html" lang="en" hreflang="en">English</a><a class="lg" href="../school.html" lang="ko" hreflang="ko">한국어</a><a class="lg" href="../ru/school.html" lang="ru" hreflang="ru">Русский</a><a href="credits.html" class="cr" aria-label="クレジット" title="クレジット">ⓘ</a></nav>
+<main class="sch">
+  <div class="find"><input id="q" type="search" placeholder="戦術名、効果、中国語名" aria-label="戦術を検索" autocomplete="off"><span class="seg" id="ty" role="group" aria-label="戦術の種類"></span><button type="button" class="nfo" id="nf" aria-label="学院の説明">ⓘ</button></div>
+  <div id="ls"></div>
+  <p class="none" id="none" hidden>該当する戦術がありません。</p>
+</main>
+<dialog id="pick" class="small"></dialog>
+<script src="names.js?v=61e106b4"></script>
+<script src="calc.js?v=61e106b4"></script>
+<script src="dogam.js?v=61e106b4"></script>
+<script>
+
+let ty = 0;
+const D = $('pick');
+D.onclose = () => { if (history.state?.dlg) history.back(); };
+D.onclick = e => { if (e.target === D || e.target.closest('[data-x]')) D.close(); };
+addEventListener('popstate', () => { if (D.open) D.close(); });
+$('nf').onclick = () => {
+  D.innerHTML = `<div class="dh"><b>学院の説明</b><button type="button" data-x aria-label="閉じる">×</button></div><div class="nf">
+    <h3>戦術の装備</h3><p>レベル${SCHOOL.open}から、攻撃・防御・特殊戦術を1つずつ、合わせて3つ装備できます。Lv.1まで習得すると装備できます。</p>
+    <h3>経験値</h3><p>Lv.1、2、3の必要経験値は${SCHOOL.tac[0].exp.join('/')}です。第1~4海域（2-5、2-6を除く）、演習、フレンド演習、ノーマル難易度のイベント海域では獲得できません。</p>
+    <h3>学費</h3><p>学習を始めるときに改造コアで支払います。やめても進度は残りますが学費は戻らず、再開するときにまた支払います。学費が3/5/7の戦術は、Lv.0、1、2から始めるときの値です。</p>
+    <h3>重複</h3><p>艦隊全体に効く戦術は、複数の艦船が同じものを装備しても1回だけ有効です。</p></div>`;
+  D.setAttribute('aria-label', '学院の説明'); D.showModal(); history.pushState({dlg:1}, '');
+};
+const one = a => [...new Set(a)].join('/');
+function draw(){
+  const hit = finder($('q').value); let n = 0;
+  $('ls').innerHTML = SCHOOL.teach.map((t, i) => {
+    const L = SCHOOL.tac.filter(q => q.g === i && (!ty || q.t === ty) && hit([kz(q.name), q.name.zh, tacTx(q), TT[q.t]].map(norm))); n += L.length;
+    return L.length ? `<section><header><img src="../img/teacher/${t.pic}.webp" alt="" width="84" height="84"><h2>${esc(kz(t.name))}</h2>${t.buy ? `<p class="num">戦利品ショップ · ${esc(kz(t.buy.item))} · 戦利品 ${t.buy.spoils}</p>` : '<p>最初から開放</p>'}</header><ul class="gl tk">${L.map(q => `<li><img src="../img/tac/${q.id}.webp" alt="" loading="lazy"><h3>${esc(kz(q.name))}<small>${TT[q.t]}${q.ton ? ` · ${STON[q.ton]}専用` : ''}</small></h3><div class="ef num">${esc(tacTx(q))}</div><p>${esc(kz(q.by))}</p><div class="gm num" title="学費"><img src="../img/tac/c${q.core}.webp" alt=""><span>${esc(kz(q.res))} ${one(q.cost)}</span></div></li>`).join('')}</ul></section>` : '';
+  }).join('');
+  $('none').hidden = !!n;
+}
+const seg = () => $('ty').innerHTML = ['全部', ...TT.slice(1)].map((t, i) => `<button type="button" data-t="${i}" aria-pressed="${i === ty}">${t}</button>`).join('');
+$('ty').onclick = e => { const b = e.target.closest('button'); if (!b) return; ty = +b.dataset.t; seg(); draw(); SC.scrollTop = 0; $('ty').children[ty].focus({preventScroll:true}); };
+$('q').oninput = draw;
+loadSchool().then(() => { $('ver').textContent = SCHOOL.version; seg(); draw(); }).catch(() => { $('none').hidden = false; $('none').textContent = 'データを読み込めませんでした。'; });
+</script>
+<dialog id="jan" aria-labelledby="jant">
+<style>
+#jan { box-sizing:border-box; width:min(520px,calc(100vw - 32px)); max-height:calc(100dvh - 32px); margin:auto; padding:24px; overflow-y:auto; background:var(--bg2); color:var(--text); border:1px solid var(--line2); border-radius:2px; font-family:var(--font); }
+#jan::backdrop { background:rgba(6,10,15,.86); }
+#jan h2 { margin:0 0 12px; font-size:18px; }
+#jan p { margin:0 0 12px; font-size:14px; line-height:1.8; line-break:strict; color:var(--sub); }
+#jan p:last-of-type { font-size:12px; }
+#jan button { display:block; margin:18px 0 0 auto; height:44px; padding:0 24px; border:0; border-radius:2px; background:var(--text); color:var(--bg2); font:600 14px var(--font); cursor:pointer; }
+</style>
+<h2 id="jant">日本語版について</h2>
+<p>この図鑑は、数値をはじめとする各種データを中国版に基づいて作成しています。日本サーバーとは異なる場合があります。</p>
+<p>ゲーム内の文章は、日本サーバーの公式翻訳をそのまま使わせていただきました。日本サーバーの運営に敬意を表し、まだ反映されていないものは独自に訳さず、中国語の原文のまま残しています。</p>
+<p>非公式・非営利のファン資料です。</p>
+<button id="janok" autofocus>図鑑を見る</button>
+</dialog>
+<script>
+(() => {
+  const K = 'wsgr.jaNotice', d = document.getElementById('jan');
+  let seen = null; try { seen = localStorage.getItem(K); } catch (e) {}
+  if (seen || !d.showModal) return;
+  const done = () => { try { localStorage.setItem(K, '1'); } catch (e) {} };
+  document.getElementById('janok').onclick = () => { done(); d.close(); };
+  d.addEventListener('keydown', e => e.stopPropagation());
+  d.addEventListener('cancel', done);
+  d.showModal();
+})();
+</script>
+</body>
+</html>

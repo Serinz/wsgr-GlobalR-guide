@@ -1,0 +1,87 @@
+<!doctype html>
+<html lang="ja">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>料理 · WSGirlobalR 図鑑</title>
+<link rel="icon" type="image/png" sizes="32x32" href="../img/ui/icon-32.png">
+<link rel="icon" type="image/png" sizes="192x192" href="../img/ui/icon-192.png">
+<link rel="apple-touch-icon" href="../img/ui/icon-180.png">
+<link rel="stylesheet" href="dogam.css?v=61e106b4">
+</head>
+<body>
+<nav class="bar"><a href="sea.html">海域</a><a href="ship.html">艦船</a><a href="equip.html">装備</a><a href="#dish" data-k="dish">料理</a><a href="#desk" data-k="desk">収蔵品</a><a href="school.html">学院</a><a href="quiz.html">クイズ</a><a href="fleet.html">マイ母港</a><span class="ver num" id="ver"></span><a class="lg" href="../en/goods.html" lang="en" hreflang="en">English</a><a class="lg" href="../goods.html" lang="ko" hreflang="ko">한국어</a><a class="lg" href="../ru/goods.html" lang="ru" hreflang="ru">Русский</a><a href="credits.html" class="cr" aria-label="クレジット" title="クレジット">ⓘ</a></nav>
+<main>
+  <div class="find"><input id="q" type="search" placeholder="名前、効果、中国語名" aria-label="検索" autocomplete="off">
+    <select id="fk" aria-label="能力値"></select><select id="fc" aria-label="国籍"></select></div>
+  <p class="cnt" id="cnt" role="status"></p>
+  <ul class="gl" id="gl"></ul>
+</main>
+<script src="names.js?v=61e106b4"></script>
+<script src="calc.js?v=61e106b4"></script>
+<script src="dogam.js?v=61e106b4"></script>
+<script>
+
+let J, kind = 'dish';
+const REG = {dish:'dishes', desk:'desks'}, NAME = Object.fromEntries([...STAT, ['speed', '航速']]);
+const load = () => { J = My.read(); J.port = portFix(J.port); };
+function fill(){
+  const L = PORT[kind], ks = [...new Set(L.flatMap(x => Object.keys(x.st)))].sort((a, b) => Object.keys(NAME).indexOf(a) - Object.keys(NAME).indexOf(b)), cs = new Set(L.flatMap(x => x.co || []));
+  $('fk').innerHTML = '<option value="">すべての能力値</option>' + ks.map(k => `<option value="${k}">${NAME[k]}</option>`).join('') + (L.some(x => !Object.keys(x.st).length) ? '<option value="etc">その他の効果</option>' : '');
+  $('fc').innerHTML = '<option value="">すべての国籍</option><option value="0">国籍制限なし</option>' + PORT.co.filter(([c]) => cs.has(c)).map(([c, n]) => `<option value="${c}">${esc(n)}</option>`).join('');
+}
+function draw(){
+  const hit = finder($('q').value), k = $('fk').value, c = $('fc').value, p = J.port;
+  const L = PORT[kind].filter(x => hit([kz(x.name), x.name.zh, kz(x.ef), kz(x.who)].map(norm)) && (!k || (k === 'etc' ? !Object.keys(x.st).length : k in x.st)) && (!c || (+c ? x.co?.includes(+c) : !x.co)));
+  $('cnt').textContent = `${L.length}件` + (p[REG[kind]].length ? ` · 登録${p[REG[kind]].length}件` : '');
+  $('gl').innerHTML = L.map(x => {
+    const on = p[REG[kind]].includes(x.cid), ef = kz(x.ef), ds = kz(x.desc).replace(ef, '').trim();
+    return `<li><img src="../img/goods/${x.cid}.webp" alt="" loading="lazy"><h3>${esc(kz(x.name))}${x.star ? `<small>${'★'.repeat(x.star)}</small>` : ''}</h3><div class="ef">${esc(kind === 'dish' ? `${kz(x.who)} ${ef}` : ef)}</div>${kind === 'dish' ? `<div class="gm num"><span>${x.min}分</span><span>燃料 ${x.use[0]}</span><span>弾薬 ${x.use[1]}</span><span>鋼材 ${x.use[2]}</span><span>ボーキサイト ${x.use[3]}</span></div>` : ''}${ds ? `<p>${esc(ds)}</p>` : '<p></p>'}<button type="button" class="btn${on ? ' in' : ''}" data-c="${x.cid}" aria-pressed="${on}">${on ? '登録済み' : 'マイ母港に登録'}</button></li>`;
+  }).join('') || '<li class="none">該当する項目がありません。</li>';
+}
+$('gl').onclick = e => {
+  const b = e.target.closest('[data-c]'); if (!b) return; load();
+  const p = J.port, a = p[REG[kind]], c = +b.dataset.c, i = a.indexOf(c), nm = kz(PORT[kind].find(x => x.cid === c).name);
+  if (i < 0) a.push(c); else { a.splice(i, 1); if (kind === 'dish') { if (p.dish === c) p.dish = 0; } else p.desk = p.desk.filter(x => x !== c); }
+  if (!My.write(J)) return load();
+  draw(); $('gl').querySelector(`[data-c="${c}"]`)?.focus({preventScroll:true});
+  toast(i < 0 ? `${nm}を登録しました` : `${nm}の登録を解除しました`, i < 0 ? 'マイ母港で使う' : '', 'fleet.html#port');
+};
+$('q').oninput = $('fk').onchange = $('fc').onchange = draw;
+function route(){
+  kind = location.hash === '#desk' ? 'desk' : 'dish'; document.title = `${kind === 'desk' ? '収蔵品' : '料理'} · WSGirlobalR 図鑑`;
+  document.querySelectorAll('[data-k]').forEach(a => a.classList.toggle('on', a.dataset.k === kind));
+  $('q').value = ''; fill(); draw(); SC.scrollTop = 0;
+}
+loadPort().then(() => { $('ver').textContent = PORT.version; load(); route(); addEventListener('hashchange', route); addEventListener('storage', e => { if (e.key === KEY) { load(); draw(); } }); addEventListener('pageshow', e => { if (e.persisted) { load(); draw(); } }); })
+  .catch(() => $('cnt').textContent = 'データを読み込めませんでした。');
+</script>
+<dialog id="jan" aria-labelledby="jant">
+<style>
+#jan { box-sizing:border-box; width:min(520px,calc(100vw - 32px)); max-height:calc(100dvh - 32px); margin:auto; padding:24px; overflow-y:auto; background:var(--bg2); color:var(--text); border:1px solid var(--line2); border-radius:2px; font-family:var(--font); }
+#jan::backdrop { background:rgba(6,10,15,.86); }
+#jan h2 { margin:0 0 12px; font-size:18px; }
+#jan p { margin:0 0 12px; font-size:14px; line-height:1.8; line-break:strict; color:var(--sub); }
+#jan p:last-of-type { font-size:12px; }
+#jan button { display:block; margin:18px 0 0 auto; height:44px; padding:0 24px; border:0; border-radius:2px; background:var(--text); color:var(--bg2); font:600 14px var(--font); cursor:pointer; }
+</style>
+<h2 id="jant">日本語版について</h2>
+<p>この図鑑は、数値をはじめとする各種データを中国版に基づいて作成しています。日本サーバーとは異なる場合があります。</p>
+<p>ゲーム内の文章は、日本サーバーの公式翻訳をそのまま使わせていただきました。日本サーバーの運営に敬意を表し、まだ反映されていないものは独自に訳さず、中国語の原文のまま残しています。</p>
+<p>非公式・非営利のファン資料です。</p>
+<button id="janok" autofocus>図鑑を見る</button>
+</dialog>
+<script>
+(() => {
+  const K = 'wsgr.jaNotice', d = document.getElementById('jan');
+  let seen = null; try { seen = localStorage.getItem(K); } catch (e) {}
+  if (seen || !d.showModal) return;
+  const done = () => { try { localStorage.setItem(K, '1'); } catch (e) {} };
+  document.getElementById('janok').onclick = () => { done(); d.close(); };
+  d.addEventListener('keydown', e => e.stopPropagation());
+  d.addEventListener('cancel', done);
+  d.showModal();
+})();
+</script>
+</body>
+</html>

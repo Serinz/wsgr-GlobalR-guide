@@ -1,0 +1,86 @@
+<!doctype html>
+<html lang="ja">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>クレジット · WSGirlobalR 図鑑</title>
+<link rel="icon" type="image/png" sizes="32x32" href="../img/ui/icon-32.png">
+<link rel="icon" type="image/png" sizes="192x192" href="../img/ui/icon-192.png">
+<link rel="apple-touch-icon" href="../img/ui/icon-180.png">
+<link rel="stylesheet" href="dogam.css?v=61e106b4">
+</head>
+<body>
+<nav class="bar"><a href="sea.html">海域</a><a href="ship.html">艦船</a><a href="equip.html">装備</a><a href="goods.html#dish">料理</a><a href="goods.html#desk">収蔵品</a><a href="school.html">学院</a><a href="quiz.html">クイズ</a><a href="fleet.html">マイ母港</a><span class="ver num" id="ver"></span><a class="lg" href="../en/credits.html" lang="en" hreflang="en">English</a><a class="lg" href="../credits.html" lang="ko" hreflang="ko">한국어</a><a class="lg" href="../ru/credits.html" lang="ru" hreflang="ru">Русский</a><a href="#" class="cr on" aria-label="クレジット" title="クレジット">ⓘ</a></nav>
+<main class="crd">
+  <h1>WSGirlobalR 図鑑</h1>
+<p class="lgp"><a class="lg" href="../en/" lang="en" hreflang="en">English</a><a class="lg" href="../" lang="ko" hreflang="ko">한국어</a><a class="lg" href="../ru/" lang="ru" hreflang="ru">Русский</a></p>
+  <p>戦艦少女Rの海域、艦船、装備、料理、収蔵品、学院戦術、クイズを日本語でまとめた、非公式・非営利のファン資料です。</p>
+
+  <section><h2>日本語版について</h2>
+<p>この図鑑は、数値をはじめとする各種データを中国版に基づいて作成しています。日本サーバーとは異なる場合があります。</p>
+<p>ゲーム内の文章は、日本サーバーの公式翻訳をそのまま使わせていただきました。日本サーバーの運営に敬意を表し、まだ反映されていないものは独自に訳さず、中国語の原文のまま残しています。</p>
+<p>非公式・非営利のファン資料です。</p>
+  </section>
+
+  <section><h2>制作</h2>
+    <dl>
+      <dt>作者</dt><dd>SERINZ<span lang="zh">韩</span> @serinzKOR</dd>
+      <dt>開始日</dt><dd class="num">2026年10月11日</dd>
+    </dl>
+  </section>
+
+  <section><h2>原作</h2>
+    <dl>
+      <dt>ゲーム</dt><dd>戦艦少女R <span lang="zh">战舰少女R</span> (Warship Girls R)</dd>
+      <dt>開発元</dt><dd>Moe Fantasy</dd>
+    </dl>
+    <p>ゲームの資料、画像、名称の権利は開発元に帰属します。海域マップはゲームの画像を合成して作りました。艦船イラストは意図的に画質を落として掲載しています。</p>
+  </section>
+
+  <section><h2>資料</h2>
+    <dl>
+      <dt>ゲーム資料</dt><dd>中国サーバーのクライアント <span class="num" id="cv"></span></dd>
+      <dt>日本語の文章</dt><dd>日本版クライアント 0.0.419.2 の公式テキスト。画面の案内文はこの図鑑で書いたものです。</dd>
+    </dl>
+  </section>
+
+  <section><h2>参考</h2>
+    <dl>
+      <dt><a href="https://www.zjsnrwiki.com/" target="_blank" rel="noopener" lang="zh">舰R百科</a></dt><dd>能力値の計算、迂回確率、封鎖戦況の照合</dd>
+      <dt>TapTapユーザーの投稿</dt><dd>レースバフの<a href="https://www.taptap.cn/moment/15207216562833111" target="_blank" rel="noopener">時間</a>と<a href="https://www.taptap.cn/moment/39064192992413165" target="_blank" rel="noopener">国籍条件</a></dd>
+      <dt><a href="https://js.ntwikis.com/" target="_blank" rel="noopener" lang="zh">舰少资料库</a></dt><dd>図鑑の構成</dd>
+    </dl>
+  </section>
+</main>
+<script>
+fetch('data/maps.json').then(r => r.json()).then(j => { document.getElementById('cv').textContent = document.getElementById('ver').textContent = j.version; }).catch(() => {});
+</script>
+<dialog id="jan" aria-labelledby="jant">
+<style>
+#jan { box-sizing:border-box; width:min(520px,calc(100vw - 32px)); max-height:calc(100dvh - 32px); margin:auto; padding:24px; overflow-y:auto; background:var(--bg2); color:var(--text); border:1px solid var(--line2); border-radius:2px; font-family:var(--font); }
+#jan::backdrop { background:rgba(6,10,15,.86); }
+#jan h2 { margin:0 0 12px; font-size:18px; }
+#jan p { margin:0 0 12px; font-size:14px; line-height:1.8; line-break:strict; color:var(--sub); }
+#jan p:last-of-type { font-size:12px; }
+#jan button { display:block; margin:18px 0 0 auto; height:44px; padding:0 24px; border:0; border-radius:2px; background:var(--text); color:var(--bg2); font:600 14px var(--font); cursor:pointer; }
+</style>
+<h2 id="jant">日本語版について</h2>
+<p>この図鑑は、数値をはじめとする各種データを中国版に基づいて作成しています。日本サーバーとは異なる場合があります。</p>
+<p>ゲーム内の文章は、日本サーバーの公式翻訳をそのまま使わせていただきました。日本サーバーの運営に敬意を表し、まだ反映されていないものは独自に訳さず、中国語の原文のまま残しています。</p>
+<p>非公式・非営利のファン資料です。</p>
+<button id="janok" autofocus>図鑑を見る</button>
+</dialog>
+<script>
+(() => {
+  const K = 'wsgr.jaNotice', d = document.getElementById('jan');
+  let seen = null; try { seen = localStorage.getItem(K); } catch (e) {}
+  if (seen || !d.showModal) return;
+  const done = () => { try { localStorage.setItem(K, '1'); } catch (e) {} };
+  document.getElementById('janok').onclick = () => { done(); d.close(); };
+  d.addEventListener('keydown', e => e.stopPropagation());
+  d.addEventListener('cancel', done);
+  d.showModal();
+})();
+</script>
+</body>
+</html>

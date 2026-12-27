@@ -1,0 +1,79 @@
+<!doctype html>
+<html lang="ru">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Снаряжение · Справочник WSGirlobalR</title>
+<link rel="icon" type="image/png" sizes="32x32" href="../img/ui/icon-32.png">
+<link rel="icon" type="image/png" sizes="192x192" href="../img/ui/icon-192.png">
+<link rel="apple-touch-icon" href="../img/ui/icon-180.png">
+<link rel="stylesheet" href="dogam.css?v=61e106b4">
+</head>
+<body>
+<nav class="bar"><a href="sea.html">Карты</a><a href="ship.html">Корабли</a><a href="#" class="on">Снаряж.</a><a href="goods.html#dish">Рецепты</a><a href="goods.html#desk">Экспонаты</a><a href="school.html">Академия</a><a href="quiz.html">Викторина</a><a href="fleet.html">Порт</a><span class="ver num" id="ver"></span><a class="lg" href="../en/equip.html" lang="en" hreflang="en">English</a><a class="lg" href="../ja/equip.html" lang="ja" hreflang="ja">日本語（中国版）</a><a class="lg" href="../equip.html" lang="ko" hreflang="ko">한국어</a><a href="credits.html" class="cr" aria-label="О справочнике" title="О справочнике">ⓘ</a></nav>
+<main>
+  <div id="list">
+    <div class="find"><input id="q" type="search" placeholder="Название, номер или эффект" aria-label="Поиск" autocomplete="off">
+      <select id="fk" aria-label="Категория"></select><select id="fs" aria-label="Характеристики"></select><select id="ft" aria-label="Тип"></select></div>
+    <p class="cnt" id="cnt" role="status"></p>
+    <ul class="el" id="el"></ul>
+    <h2 class="abh" id="abh" hidden>Снаряжение Бездны</h2>
+    <ul class="el" id="abl"></ul>
+    <p class="empty" id="none" hidden>Снаряжение не найдено.</p>
+  </div>
+  <article id="doc" hidden></article>
+</main>
+<script src="names.js?v=61e106b4"></script>
+<script src="calc.js?v=61e106b4"></script>
+<script src="dogam.js?v=61e106b4"></script>
+<script>
+
+let EQ = [], INFO = {}, USE = {}, keep = 0;
+const AN = 'Снаряжение Бездны', pl = e => !e.abyss;
+const star = n => '★'.repeat(n), catOf = e => kz(e.cat);
+function fill(){
+  const opt = (id, all, a) => $(id).innerHTML = `<option value="">${all}</option>` + a.map(([v, t]) => `<option value="${esc(v)}">${esc(t)}</option>`).join('');
+  opt('fk', 'Все категории', [...new Set(EQ.filter(pl).map(catOf)), AN].map(c => [c, c]));
+  opt('fs', 'Все характеристики', ESTAT.filter(([k]) => EQ.some(e => e.st[k] > 0)));
+  const ty = new Map(EQ.filter(pl).flatMap(e => INFO[e.cid].ty).map(([t]) => [t, t])); opt('ft', 'Все типы', [...ty]);
+}
+function draw(){
+  const v = $('q').value, hit = finder(v), no = dexHit(v), k = $('fk').value, s = $('fs').value, t = $('ft').value;
+  const a = EQ.filter(e => (!k || catOf(e) === k || e.abyss && (k === AN || k.startsWith(catOf(e)) && /^\s*[-(]/.test(k.slice(catOf(e).length)))) && (!s || e.st[s] > 0) && (!t || pl(e) && INFO[e.cid].ty.some(x => x[0] === t)) && (no(e.index) || hit(e.k)));
+  if (s) a.sort((x, y) => y.st[s] - x.st[s]); if (dexNo(v)) a.sort((x, y) => no(y.index) - no(x.index));
+  $('cnt').textContent = 'Предметов: ' + a.length; $('none').hidden = !!a.length;
+  const li = e => `<li><a href="#${e.cid}">${e.abyss ? '' : `<img src="../img/equip/${e.pic}.webp" alt="" loading="lazy" decoding="async">`}<span>${esc(kz(e.name))}<small>${esc(bonus(e) || catOf(e))}</small></span><em aria-label="Звёзд: ${e.star}">★${e.star}</em></a></li>`;
+  const y = a.filter(e => e.abyss); $('abh').hidden = !y.length; $('abl').innerHTML = y.map(li).join('');
+  $('el').innerHTML = a.filter(pl).map(li).join('');
+}
+function drawDoc(e){
+  const d = INFO[e.cid] || {range:e.range}, nm = kz(e.name), sect = (t, b) => b ? `<section><h2>${t}</h2>${b}</section>` : '';
+  const ship = a => a?.length ? `<ul class="tys">${a.map(s => `<li><a href="ship.html#${s.no}/${s.cid}">${esc(kz(s))}${s.evo ? '<small>Модерн.</small>' : ''}<small>${esc(s.ty)}</small></a></li>`).join('')}</ul>` : '';
+  const foe = a => a ? `<ul class="tys">${a.map(s => `<li><a href="ship.html#${s.no}/${s.cid}">${esc(kz(s))}${s.label ? `<small>${esc(s.label)}</small>` : ''}<small>${esc(s.ty)}</small></a></li>`).join('')}</ul>` : '';
+  const st = ESTAT.filter(([k]) => e.st[k]).map(([k, n]) => [n, sg(e.st[k])]); if (d.range) st.push(['Дальность', d.range]);
+  document.title = nm + ' · Справочник WSGirlobalR';
+  $('doc').innerHTML = `<div class="ed"><div class="eh">${e.abyss ? '' : `<img src="../img/equip/${e.pic}.webp" alt="" width="96" height="96">`}<header class="hd"><h1>${esc(nm)}</h1>${e.name.zh && e.name.zh !== nm ? `<div><span class="zh" lang="zh">${esc(e.name.zh)}</span></div>` : ''}
+      <div class="meta"><b>${esc(catOf(e))}</b><span aria-label="Звёзд: ${e.star}">${star(e.star)}</span><span${e.abyss ? `>${AN}` : ` class="num">No. ${e.index}`}</span></div></header></div>
+    <div class="body">
+      ${sect('Характеристики', st.length ? `<div class="st">${st.map(([n, x]) => `<div><span>${n}</span><b class="c-eq">${esc(x)}</b></div>`).join('')}</div>` : '')}
+      ${sect('Эффект', kz(e.desc) ? `<p class="txt">${esc(kz(e.desc)).replace(/\n/g, '<br>')}</p>` : '')}
+      ${e.abyss ? '' : d.only ? sect('Только для', ship(d.only)) : sect('Кто может установить' + (d.co ? ` <span class="key">Только ${esc(d.co.join(', '))}</span>` : ''), `<ul class="tys">${d.ty.map(([t, n]) => `<li${n < 2 ? ' class="p"' : ''}>${esc(t)}${n < 2 && !d.co ? '<small>некоторые</small>' : ''}</li>`).join('')}</ul>`)}
+      ${sect('Исходное снаряжение кораблей', ship(d.by))}
+      ${sect('Кто носит', foe(USE[e.cid]))}
+      ${sect('Описание', kz(d.tx) ? `<p class="desc txt">${esc(kz(d.tx)).replace(/\n/g, '<br>')}</p>` : '')}
+    </div></div>`;
+}
+function route(){
+  const e = EQ.find(x => x.cid === +location.hash.slice(1));
+  if (e) { if (!$('list').hidden) keep = SC.scrollTop; drawDoc(e); } else document.title = 'Снаряжение · Справочник WSGirlobalR';
+  backBar(!!e, '← К списку снаряжения'); $('list').hidden = !!e; $('doc').hidden = !e; SC.scrollTop = e ? 0 : keep;
+}
+$('q').oninput = $('fk').onchange = $('fs').onchange = $('ft').onchange = draw;
+Promise.all([Names.json('data/equips.json'), Names.json('data/equip_docs.json'), Names.json('data/abyss.json')]).then(([a, b, y]) => {
+  EQ = [...a.equips, ...y.equips]; USE = y.use; INFO = b.docs; $('ver').textContent = a.version;
+  EQ.forEach(e => e.k = [kz(e.name), e.name.zh, catOf(e), kz(e.desc), e.abyss && AN].filter(Boolean).map(norm));
+  fill(); draw(); route(); addEventListener('hashchange', route);
+}).catch(() => $('cnt').textContent = 'Не удалось загрузить данные.');
+</script>
+</body>
+</html>

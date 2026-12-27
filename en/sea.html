@@ -16,6 +16,7 @@
   }
   * { box-sizing:border-box; }
   html { -webkit-text-size-adjust:100%; }
+  html[lang="ja"] { --font:'Hiragino Sans','Meiryo','Noto Sans JP',sans-serif; } html[lang="zh"] { --font:'PingFang SC','Microsoft YaHei','Noto Sans SC',sans-serif; }
   body { margin:0; background:var(--bg); color:var(--text); font:14px/1.6 var(--font); letter-spacing:-.003em; }
   button { font:inherit; color:inherit; }
   a { color:var(--text); text-decoration:underline; text-decoration-color:var(--line2); text-underline-offset:3px; }
@@ -60,7 +61,7 @@
   .gmn nav { position:absolute; right:0; top:calc(100% + 4px); z-index:19; min-width:112px; background:var(--bg2); border:1px solid var(--line2); border-radius:2px; }
   .gmn a { display:block; padding:0 14px; line-height:44px; color:var(--sub); text-decoration:none; }
   .gmn a + a { border-top:1px solid var(--line); }
-  @media (max-width: 1000px) { .gnav { display:none; } .gmn { display:block; } }
+  @media (max-width: 1000px) { .gnav { display:none; } .gmn { display:block; } } @media (max-width: 1200px) { html[lang="ru"] .gnav { display:none; } html[lang="ru"] .gmn { display:block; } }
   @media (pointer: coarse) { .gmn summary { height:34px; } }
   @media (pointer: coarse) { .bar { height:42px; } .pickb { height:34px; } }
 
@@ -171,6 +172,36 @@
   .blkp .bt { display:flex; align-items:center; gap:8px; margin:0 0 4px; font-weight:700; }
   .blkp .bt img { width:24px; height:auto; }
   .blkp .sub { margin:0 0 8px; color:var(--sub); font-size:12.5px; line-height:1.5; }
+
+  .shopb { position:absolute; left:calc(1.2% + max(34px, 3.6%) + 8px); top:2%; z-index:4; height:32px; padding:0 10px; background:var(--bg2); border:1px solid var(--line2); border-radius:2px; color:var(--text); font:inherit; font-size:12.5px; cursor:pointer; }
+  .shopb[hidden] { display:none; }
+  .shopb.on { border-color:#8fb3a0; }
+  .shopb .num { margin-left:5px; color:#8fb3a0; font-weight:700; }
+  .shopb:focus-visible, .bf:focus-visible { outline:1px solid var(--text); outline-offset:1px; }
+  .ars .evh { grid-column:1/-1; margin:2px 0 0; font-size:13.5px; font-weight:700; }
+  .ars .evh span { margin-left:8px; font-size:11.5px; font-weight:400; color:var(--faint); font-variant-numeric:tabular-nums; }
+  .shs { display:flex; align-items:center; flex-wrap:wrap; gap:4px 12px; margin:0 0 10px; font-size:13px; color:var(--sub); }
+  .shs b { color:var(--text); font-variant-numeric:tabular-nums; }
+  .shs .btn { padding:4px 10px; font-size:12.5px; }
+  .shs .only { display:flex; align-items:center; gap:6px; margin-left:auto; min-height:32px; cursor:pointer; color:var(--text); }
+  .shs .only input { width:16px; height:16px; margin:0; accent-color:#8fb3a0; }
+  #shopl .seg { display:flex; flex-wrap:wrap; gap:5px; margin:0 0 12px; border:0; }
+  #shopl .seg button { border:1px solid var(--line2); border-radius:2px; }
+  .bfs { display:grid; grid-template-columns:repeat(auto-fill, minmax(min(100%, 270px), 1fr)); gap:5px; margin:0 0 12px; }
+  .bf { display:flex; align-items:center; gap:8px; min-width:0; min-height:36px; padding:6px 10px; text-align:left; border:1px solid var(--line2); border-radius:2px; background:var(--bg); color:var(--sub); font:inherit; font-size:13px; line-height:1.4; cursor:pointer; }
+  .bf svg { flex:none; width:14px; height:14px; fill:none; stroke:currentColor; stroke-width:1.4; }
+  .bf svg .ck { display:none; stroke:var(--bg2); stroke-width:1.8; stroke-linecap:round; stroke-linejoin:round; }
+  .bf .tx { flex:1; min-width:0; word-break:keep-all; overflow-wrap:anywhere; }
+  .bf .hv { flex:none; font-size:11.5px; color:#8fb3a0; }
+  .bf .hv.no { color:var(--faint); }
+  .bf .cost { flex:none; min-width:26px; text-align:right; font-variant-numeric:tabular-nums; color:var(--text); }
+  .bf.on { color:var(--text); border-color:#8fb3a0; }
+  .bf.on svg { color:#8fb3a0; }
+  .bf.on svg circle { fill:#8fb3a0; }
+  .bf.on svg .ck { display:inline; }
+  @media (pointer: coarse) { .shopb { height:38px; } .bf { min-height:42px; } }
+  @media (orientation: portrait) and (max-width: 820px) { .shopb { top:auto; bottom:calc(100% + 8px); left:8px; } }
+  @media (orientation: landscape) and (max-height: 500px) { .shopb { top:3px; height:34px; } }
   .gcs { display:flex; flex-wrap:wrap; gap:4px; }
   .gb { display:inline-flex; align-items:center; gap:4px; height:32px; padding:0 9px 0 7px; border:1px solid var(--line2); border-radius:2px; background:var(--bg); color:var(--sub); cursor:pointer; font:inherit; font-size:13px; font-weight:600; }
   .gb svg { width:14px; height:14px; fill:none; stroke:currentColor; stroke-width:1.4; }
@@ -603,14 +634,14 @@
 <div class="bar">
   <button type="button" class="pickb" id="pickb" aria-haspopup="dialog" aria-expanded="false" aria-controls="pick" title="Choose another map"><span id="pickt">Map</span><svg class="chev" viewBox="0 0 12 12" aria-hidden="true"><path d="M2.5 4.5 6 8l3.5-3.5"/></svg></button>
   <div class="ttl" id="head"></div>
-  <nav class="gnav" aria-label="Guide"><a class="on" aria-current="page">Maps</a><a href="ship.html">Ships</a><a href="equip.html">Gear</a><a href="goods.html#dish">Recipes</a><a href="goods.html#desk">Displays</a><a href="school.html">Academy</a><a href="quiz.html">Quiz</a><a href="fleet.html">Harbor</a><a class="lg" href="../sea.html" lang="ko" hreflang="ko">한국어</a></nav>
-  <details class="gmn" id="gmn"><summary>Guide</summary><nav aria-label="Other guides"><a href="ship.html">Ships</a><a href="equip.html">Gear</a><a href="goods.html#dish">Recipes</a><a href="goods.html#desk">Displays</a><a href="school.html">Academy</a><a href="quiz.html">Quiz</a><a href="fleet.html">Harbor</a><a class="lg" href="../sea.html" lang="ko" hreflang="ko">한국어</a></nav></details>
+  <nav class="gnav" aria-label="Guide"><a class="on" aria-current="page">Maps</a><a href="ship.html">Ships</a><a href="equip.html">Gear</a><a href="goods.html#dish">Recipes</a><a href="goods.html#desk">Displays</a><a href="school.html">Academy</a><a href="quiz.html">Quiz</a><a href="fleet.html">Harbor</a><a class="lg" href="../sea.html" lang="ko" hreflang="ko">한국어</a><a class="lg" href="../ja/sea.html" lang="ja" hreflang="ja">日本語（中国版）</a><a class="lg" href="../ru/sea.html" lang="ru" hreflang="ru">Русский</a></nav>
+  <details class="gmn" id="gmn"><summary>Guide</summary><nav aria-label="Other guides"><a href="ship.html">Ships</a><a href="equip.html">Gear</a><a href="goods.html#dish">Recipes</a><a href="goods.html#desk">Displays</a><a href="school.html">Academy</a><a href="quiz.html">Quiz</a><a href="fleet.html">Harbor</a><a class="lg" href="../sea.html" lang="ko" hreflang="ko">한국어</a><a class="lg" href="../ja/sea.html" lang="ja" hreflang="ja">日本語（中国版）</a><a class="lg" href="../ru/sea.html" lang="ru" hreflang="ru">Русский</a></nav></details>
   <div class="vsw" id="vsw" style="display:none" role="group" aria-label="Choose info panel draft" title="Info panel drafts (test)"><span>Draft</span></div>
   <button type="button" class="aboutb" id="aboutb" aria-haspopup="dialog" aria-expanded="false" aria-controls="about" aria-label="About this site" title="About this site"><svg viewBox="0 0 18 18" aria-hidden="true"><circle cx="9" cy="9" r="7.3"/><path d="M9 8v5"/><path d="M9 5.2v.1" stroke-width="1.8"/></svg></button>
 </div>
 
 <main class="stage" id="stage">
-  <div class="map" id="map"><img id="mapimg" alt="" draggable="false"><div id="hots"></div><div id="marks" aria-hidden="true"></div><select class="mfl" id="mfl" aria-label="My fleet" title="My fleet" hidden></select><button type="button" class="blk" id="blk" aria-haspopup="dialog" aria-expanded="false" aria-controls="blkp" hidden></button><div class="blkp" id="blkp" role="dialog" aria-label="Blockade condition" hidden></div><div class="card" id="card" role="dialog" aria-label="Node summary"></div><div class="hint" id="hint" aria-hidden="true"></div></div>
+  <div class="map" id="map"><img id="mapimg" alt="" draggable="false"><div id="hots"></div><div id="marks" aria-hidden="true"></div><select class="mfl" id="mfl" aria-label="My fleet" title="My fleet" hidden></select><button type="button" class="shopb" id="shopb" aria-haspopup="dialog" aria-expanded="false" aria-controls="shop" hidden></button><button type="button" class="blk" id="blk" aria-haspopup="dialog" aria-expanded="false" aria-controls="blkp" hidden></button><div class="blkp" id="blkp" role="dialog" aria-label="Blockade condition" hidden></div><div class="card" id="card" role="dialog" aria-label="Node summary"></div><div class="hint" id="hint" aria-hidden="true"></div></div>
   <button type="button" class="wideb" id="wideb" aria-pressed="false" aria-label="Fit map to width" title="Fit map to width" hidden></button>
   <button type="button" class="infob" id="infob" aria-haspopup="dialog" aria-expanded="false" aria-controls="info"><svg class="chev" viewBox="0 0 12 12" aria-hidden="true"><path d="M2.5 7.5 6 4l3.5 3.5"/></svg><span>Map info</span><span class="dot" aria-hidden="true"></span></button>
 </main>
@@ -633,6 +664,14 @@
     <div class="repl"><button type="button" class="btn repb" id="repInfo">Report this map</button></div>
     <div style="height:28px"></div>
   </div>
+</section>
+
+<section class="info" id="shop" role="dialog" aria-labelledby="shoph">
+  <div class="ibar">
+    <button type="button" class="dn" id="shopx" aria-label="Close Situation Shop" title="Close"><svg class="chev" viewBox="0 0 12 12" aria-hidden="true"><path d="M2.5 4.5 6 8l3.5-3.5"/></svg></button>
+    <h2 id="shoph">Situation Shop</h2>
+  </div>
+  <div class="ibody"><div id="shopl"></div><div style="height:28px"></div></div>
 </section>
 
 <section class="about" id="about" role="dialog" aria-labelledby="abouth">
@@ -666,6 +705,7 @@
 
     <h3>Assumptions and limits</h3>
     <ul class="ab">
+      <li>Buffs chosen in the <span class="k">Situation Shop</span> of event maps do not affect route calculation. Event map data is based on game client 0.0.650.2.</li>
       <li>When several nodes are next, conditions are checked in <span class="k">alphabetical order</span> and the fleet takes the first branch it meets. If it meets none, a branch is picked at random by weight (confirmed in the game code).</li>
       <li>Suggested Fleet is calculated only from branching conditions and ship stats. It does not consider matchups, formations or skill synergy, so the best fleet in practice may differ.</li>
       <li>ASW-capable ships are the types that can attack submarines in day shelling (CVL, CAV, CL, DD, AADG, CLT). A CVL must carry dive bombers, torpedo bombers or scout planes. If none fits without changing the route, it shows “No ASW-capable ship”.</li>
@@ -683,7 +723,7 @@
     <p><button type="button" class="btn repb" id="repAbout"><svg viewBox="0 0 14 14" aria-hidden="true"><path d="M2 2.5h10v7H6.5L3.5 12V9.5H2z"/></svg>Send a report</button></p>
     <p class="small">Reports are private. Only your description and details of the screen you were viewing (map and node, screen size, browser) are sent.</p>
 
-    <div class="end"><span>Updated <span class="num">2026-12-19</span></span><button type="button" class="btn" id="reguide">Show the first notice again</button></div>
+    <div class="end"><span>Updated <span class="num" id="upd"></span></span><button type="button" class="btn" id="reguide">Show the first notice again</button></div>
   </div>
 </section>
 
@@ -723,9 +763,9 @@
   </div>
 </div>
 
-<script src="names.js?v=b23bcaeb"></script>
-<script src="calc.js?v=b23bcaeb"></script>
-<script src="rec.js?v=b23bcaeb"></script>
+<script src="names.js?v=61e106b4"></script>
+<script src="calc.js?v=61e106b4"></script>
+<script src="rec.js?v=61e106b4"></script>
 <script>
 const K_GUIDE = 'wsgr_map_guide_ok', K_OPEN = 'wsgr_map_open_all', K_ROT = 'wsgr_map_rotate_ok';
 
@@ -921,37 +961,47 @@ const groupGrids = gs => gs.map(g => `<div class="grp${g.group === 3 ? ' rare' :
 
 
 let IDX = null, pickCh = null;
-const chOf = m => m.chapter || +m.title.split('-')[0];
+const LB = m => m.label || m.title;
+const chOf = m => m.event ? 0 : m.chapter || +m.title.split('-')[0];
+const dirOf = t => IDX.maps.some(m => m.title === t && m.event) ? 'ev/' : '';
 
 
+const evHead = e => `<div class="evh">${esc(e.name.ko || e.name.zh)}<span>${e.start} ~ ${e.end}</span></div>`;
 function renderChips(ch){
   pickCh = ch;
   $('chaps').querySelectorAll('button').forEach(b => { b.classList.toggle('on', +b.dataset.c === ch); b.setAttribute('aria-pressed', +b.dataset.c === ch); });
-  $('chips').innerHTML = IDX.maps.filter(m => chOf(m) === ch).map(m =>
-    `<button type="button" data-t="${m.title}" title="${esc(m.name.ko || m.name.zh)}${m.limited ? ' · Has Spoils Event nodes' : ''}"${cur && cur.title === m.title ? ' class="on" aria-current="true"' : ''}><span class="an">${m.title}</span><span class="am">${esc(m.name.ko || m.name.zh)}</span>${m.limited ? '<span class="lim" aria-label="Has Spoils Event nodes"></span>' : ''}</button>`).join('');
+  $('chips').innerHTML = IDX.maps.filter(m => chOf(m) === ch).map((m, i, L) =>
+    (m.event && L[i - 1]?.event !== m.event ? evHead(IDX.events.find(e => e.id === m.event)) : '') + `<button type="button" data-t="${m.title}" title="${esc(m.name.ko || m.name.zh)}${m.limited ? ' · Has Spoils Event nodes' : ''}"${cur && cur.title === m.title ? ' class="on" aria-current="true"' : ''}><span class="an">${LB(m)}</span><span class="am">${esc(m.name.ko || m.name.zh)}</span>${m.limited ? '<span class="lim" aria-label="Has Spoils Event nodes"></span>' : ''}</button>`).join('');
   $('chips').querySelectorAll('button').forEach(b => b.onclick = () => chooseArea(b.dataset.t));
 }
 const iconsP = fetch('data/ship_icons.json').then(r => r.json()).then(j => { ICONS = j; }).catch(() => {});
-Promise.all([Names.json('data/maps.json'), iconsP]).then(([idx]) => {
-  IDX = idx;
+const evP = Promise.all([Names.json('data/events.json'), fetch('data/ev/ship_icons.json').then(r => r.json()), iconsP]).then(([e, ic]) => {
+  for (const k in ic) ICONS[k] = {...ic[k], ...ICONS[k]};
+  return e.events;
+}).catch(() => []);
+Promise.all([Names.json('data/maps.json'), evP, iconsP]).then(([idx, evs]) => {
+  IDX = idx; idx.events = evs;
+  for (const e of evs) idx.maps.push(...e.maps.map(m => ({...m, event:e.id})));
   const chs = [...new Set(idx.maps.map(chOf))];
-  $('chaps').insertAdjacentHTML('beforeend', chs.map(c => `<button type="button" data-c="${c}" title="Chapter ${c}">${c}</button>`).join(''));
+  $('chaps').insertAdjacentHTML('beforeend', chs.map(c => `<button type="button" data-c="${c}" title="${c ? `Chapter ${c}` : 'Event maps'}">${c || 'Event'}</button>`).join(''));
   $('chaps').querySelectorAll('button').forEach(b => b.onclick = () => renderChips(+b.dataset.c));
   const go = () => { const t = decodeURIComponent(location.hash.slice(1)); load(idx.maps.some(m => m.title === t) ? t : idx.maps[0].title); };
   window.onhashchange = go; go();
 }).catch(e => { $('head').innerHTML = '<div class="note">Could not load the data. This page must be opened from a web server.</div>'; document.body.classList.remove('locked'); });
 
+let want = '';
 function load(t){
-  $('pickt').textContent = t;
+  want = t;
+  $('pickt').textContent = LB(IDX.maps.find(m => m.title === t));
   loadRoute(t);
-  Names.json(`data/${t}.json`).then(d => { cur = d; closeAll(false); renderHead(d); renderMap(d); $('blkp').hidden = true; refreshState(); panFX = panFY = .5; fit(); showHint(); });
+  Names.json(`data/${dirOf(t)}${t}.json`).then(d => { if (want !== t) return; if (!d) throw 0; cur = d; closeAll(false); renderHead(d); renderMap(d); $('blkp').hidden = true; refreshState(); panFX = panFY = .5; fit(); showHint(); }).catch(() => { if (want === t) toast('Could not load the data. Please check your connection.', 'Retry', () => load(t)); });
 }
 
 
 function renderHead(d){
-  $('head').innerHTML = `<span class="no">${esc(d.title)}</span><h1>${esc(d.name.ko || d.name.zh)}</h1>${d.name.ko && d.name.zh ? `<span class="zh">${esc(d.name.zh)}</span>` : ''}`;
-  $('infoh').innerHTML = `<span class="no">${esc(d.title)}</span>${esc(d.name.ko || d.name.zh)}`;
-  document.title = `${d.title} ${d.name.ko || d.name.zh} · Map Guide`;
+  $('head').innerHTML = `<span class="no">${esc(LB(d))}</span><h1>${esc(d.name.ko || d.name.zh)}</h1>${d.name.ko && d.name.zh ? `<span class="zh">${esc(d.name.zh)}</span>` : ''}`;
+  $('infoh').innerHTML = `<span class="no">${esc(LB(d))}</span>${esc(d.name.ko || d.name.zh)}`;
+  document.title = `${LB(d)} ${d.name.ko || d.name.zh} · Map Guide`;
 
   const lim = d.limited_nodes && d.limited_nodes.length
     ? `<b>Spoils Event nodes</b> ${d.limited_nodes.map(esc).join('·')}: during the event the enemy fleet changes to the Abyssal Spoils Transport Unit.` : '';
@@ -961,7 +1011,11 @@ function renderHead(d){
   const r = [];
   r.push(row('Unlock', (d.open.map ? `<span class="num">${esc(d.open.map)}</span> cleared` : 'None') + (d.open.user_level > 1 ? ` · Admiral Lv <span class="num">${d.open.user_level}</span>+` : '')));
   r.push(row('EXP', `<span class="kvs"><span><b>Normal</b>Ship ${d.exp.ship} · Admiral ${d.exp.user}</span><span><b>BOSS</b>Ship ${d.exp.boss_ship} · Admiral ${d.exp.boss_user}</span></span>`));
-  r.push(row('Suppression quest', d.task ? `<p>${nm(d.task.title, false)}</p><div class="sub">${nm(d.task.desc, false)}</div>` : '<span class="faint">None</span>'));
+  const ev = evOf(d);
+  if (ev) {
+    r.unshift(row('Event', `${nm(ev.name)}<div class="sub num">${ev.start} ~ ${ev.end}</div>`));
+    if (d.merit.length) r.push(row('Merit quests', d.merit.map(q => `<p>${nm(q.title, false)} · Merit <span class="num">${q.n}</span></p><div class="sub">${nm(q.desc, false)}</div>`).join('')));
+  } else r.push(row('Suppression quest', d.task ? `<p>${nm(d.task.title, false)}</p><div class="sub">${nm(d.task.desc, false)}</div>` : '<span class="faint">None</span>'));
   if (d.situation) {
     const s = d.situation;
     r.push(row('Condition', `<p><b>${nm(s.base.title)}</b><br><span class="sub">${nm(s.base.desc, false)}</span></p>` +
@@ -994,7 +1048,7 @@ const ROUTE = {};
 function loadRoute(t){
   if (t in ROUTE) return;
   ROUTE[t] = null;
-  fetch(`data/route/${encodeURIComponent(t)}.json`).then(r => r.ok ? r.json() : null).then(j => {
+  fetch(`data/${dirOf(t)}route/${encodeURIComponent(t)}.json`).then(r => r.ok ? r.json() : null).then(j => {
     ROUTE[t] = j; pruneDone(t);
     if (j && cur && cur.title === t) refreshState();
   }).catch(() => { delete ROUTE[t]; });
@@ -1029,7 +1083,7 @@ function stateData(){
   const id = t + '@' + k;
   if (!PEND.has(id)) {
     PEND.add(id);
-    fetch(`data/route/${encodeURIComponent(id)}.json`).then(r => r.ok ? r.json() : null).then(j => {
+    fetch(`data/${dirOf(t)}route/${encodeURIComponent(id)}.json`).then(r => r.ok ? r.json() : null).then(j => {
       PEND.delete(id); if (j) { m.s[k] = j; if (cur && cur.title === t) refreshState(); }
     }).catch(() => PEND.delete(id));
   }
@@ -1117,11 +1171,12 @@ function formsHTML(n){
         </table></div>`).join(''));
 }
 function refreshState(){
-  renderBlk(); renderMarks();
+  renderBlk(); renderShopBtn(); renderMarks();
   if (curNode != null && $('nroute')) {
     const n = cur.nodes[curNode];
     $('nroute').innerHTML = routeBlock(n); drawRec();
     if ($('nsit')) $('nsit').outerHTML = sitHTML(n);
+    if ($('nsup')) $('nsup').outerHTML = supHTML(n);
     const fe = $('nforms');
     if (fe && n.formations.some(f => f.group === 'Special')) { const op = fe.querySelector('details') && fe.querySelector('details').open; fe.innerHTML = formsHTML(n); if (op) fe.querySelector('details').open = true; }
   }
@@ -1241,10 +1296,70 @@ document.addEventListener('click', e => {
 });
 
 
+const K_BUFF = 'wsgr.sea.buff';
+let shopCat = 0, shopOnly = false;
+const evOf = d => d && d.event && IDX.events.find(e => e.id === d.event);
+function buffAll(){ try { const j = JSON.parse(localStorage.getItem(K_BUFF)); return j && typeof j === 'object' && !Array.isArray(j) ? j : {}; } catch { return {}; } }
+const buffOn = e => new Set([buffAll()[e.id]].flat().filter(i => e.buffs.some(b => b.id === i)));
+function setBuffs(e, S){
+  const j = buffAll(); if (S.size) j[e.id] = [...S].sort((a, b) => a - b); else delete j[e.id];
+  try { Object.keys(j).length ? localStorage.setItem(K_BUFF, JSON.stringify(j)) : localStorage.removeItem(K_BUFF); } catch {}
+}
+const myTeam = () => MY.fleet >= 0 && MY.list ? seats(MY.fleet).filter(Boolean).map(x => x.f.rule) : [];
+function buffHit(b, T){
+  const w = b.who; if (b.at) return null;
+  if (w.team) return T.filter(r => w.team[0].includes(r.ty)).length >= w.team[1] ? T.length : 0;
+  return T.filter(r => w.ton ? w.ton.includes(r.ton) : w.type ? w.type.includes(r.ty) : w.nat.includes(r.co)).length;
+}
+const buffBtn = (b, on, T) => { const h = T.length ? buffHit(b, T) : null; return `<button type="button" class="bf${on ? ' on' : ''}" data-b="${b.id}" aria-pressed="${on}"><svg viewBox="0 0 16 16" aria-hidden="true"><circle cx="8" cy="8" r="6"/><path class="ck" d="M5 8.2l2 2 4-4.2"/></svg><span class="tx">${nm(b.desc, false)}</span>${h === null ? '' : `<span class="hv${h ? '' : ' no'}">${h}</span>`}<span class="cost">${b.cost}</span></button>`; };
+function renderShopBtn(){
+  const e = evOf(cur), b = $('shopb'); b.hidden = !e; if (!e) return;
+  const n = buffOn(e).size; b.innerHTML = 'Situation Shop' + (n ? `<span class="num">${n}</span>` : ''); b.classList.toggle('on', n > 0);
+  if (layer === 'shop') renderShop();
+}
+function renderShop(){
+  const e = evOf(cur); if (!e) return;
+  const S = buffOn(e), T = myTeam(), L = e.buffs.filter(b => (!shopCat || b.cat === shopCat) && (!shopOnly || S.has(b.id))), G = new Map();
+
+  for (const b of [...L].sort((a, b) => !!a.at - !!b.at || (b.at?.[0] === cur.title) - (a.at?.[0] === cur.title))) {
+    const k = b.at ? `Support Attack · ${LB(IDX.maps.find(m => m.title === b.at[0]))}` : b.lock ? `${b.lock[0]} cleared by ${b.lock[1]} players across all servers` : 'From the start';
+    G.set(k, [...G.get(k) || [], b]);
+  }
+  const tab = (c, t) => `<button type="button" data-cat="${c}" aria-pressed="${c === shopCat}">${t}</button>`;
+  $('shopl').innerHTML = `<div class="shs"><span>Chosen <b>${S.size}</b></span><span>Sea Area Points <b>${e.buffs.reduce((t, b) => t + (S.has(b.id) ? b.cost : 0), 0)}</b></span>${T.length ? `<span>Showing how many ships of ${esc(MY.J.fleets[MY.fleet].name)} each one affects</span>` : ''}${S.size ? '<button type="button" class="btn" id="shopclr">Remove all</button>' : ''}<label class="only"><input type="checkbox" id="shopo"${shopOnly ? ' checked' : ''}>Chosen only</label></div>` +
+    `<div class="seg" role="group" aria-label="Buff type">${tab(0, 'All')}${e.cats.map(([c, t]) => tab(c, esc(t))).join('')}</div>` +
+    ([...G].map(([k, B]) => `<div class="grp">${esc(k)}</div><div class="bfs">${B.map(b => buffBtn(b, S.has(b.id), T)).join('')}</div>`).join('') || '<p class="faint">Nothing chosen</p>');
+}
+
+function supHTML(n){
+  const e = evOf(cur), b = e && e.buffs.find(b => b.at && b.at[0] === cur.title && b.at[1] === n.letter);
+  return b ? `<section id="nsup"><div class="sect">Support Attack</div><div class="bfs">${buffBtn(b, buffOn(e).has(b.id), [])}</div></section>` : '';
+}
+
+function teamBuffs(T){
+  const e = evOf(cur); if (!e) return '';
+  const S = buffOn(e), L = e.buffs.filter(b => S.has(b.id) && !b.at); if (!L.length) return '';
+  return `<div class="small" style="margin-top:8px">Chosen buffs</div>${L.map(b => { const h = buffHit(b, T); return `<p class="fo">${nm(b.desc, false)}<i${h ? '' : ' class="no"'}>${h ? h + (h > 1 ? ' ships' : ' ship') : 'No match'}</i></p>`; }).join('')}`;
+}
+document.addEventListener('click', ev => {
+  const e = evOf(cur); if (!e) return;
+  const b = ev.target.closest('.bf'), c = ev.target.closest('#shopl [data-cat]');
+  if (!b && !c && !ev.target.closest('#shopclr')) return;
+  ev.stopImmediatePropagation();
+  if (c) { shopCat = +c.dataset.cat; renderShop(); $('shopl').querySelector(`[data-cat="${shopCat}"]`).focus({preventScroll:true}); return; }
+  const S = buffOn(e), id = b ? +b.dataset.b : 0, inShop = b && b.closest('#shopl');
+  if (!b) S.clear(); else S.has(id) ? S.delete(id) : S.add(id);
+  setBuffs(e, S); refreshState();
+  if (b) (inShop ? $('shopl') : $('nsup'))?.querySelector(`[data-b="${id}"]`)?.focus({preventScroll:true});
+}, true);
+$('shopl').addEventListener('change', e => { if (e.target.id !== 'shopo') return; shopOnly = e.target.checked; renderShop(); $('shopo').focus({preventScroll:true}); });
+addEventListener('storage', e => { if (cur && (e.key === K_BUFF || e.key === null)) refreshState(); });
+
+
 const MY = {raw:null, J:null, list:null, eq:null, doc:{}, p:null, memo:{}, fleet:-1, lines:null};
 const LAST = 'wsgr.sea.fleet';
 
-const flKey = n => String(n).replace(/^(?:\uC81C(\d+)\uD568\uB300|Fleet (\d+))$/, (_, a, b) => '#' + (a || b));
+const flKey = n => String(n).replace(/^(?:\uC81C(\d+)\uD568\uB300|Fleet (\d+)|Флот (\d+))$/, (_, a, b, c) => '#' + (a || b || c));
 let crit = localStorage.getItem('wsgr.rec') || 'bal';
 const myRaw = () => { try { return localStorage.getItem(KEY); } catch { return null; } };
 const eqOf = s => s.eq.map(c => MY.eq.get(c)).filter(Boolean);
@@ -1280,7 +1395,7 @@ function fleetMarks(){
   placePicker();
   if (MY.fleet < 0 || !MY.list || !ROUTE[cur.title]) return '';
   if (!MY.lines) { MY.lines = {}; Names.json('data/lines.json').then(d => { MY.lines = d || {}; renderMarks(); }).catch(() => {}); }
-  const F = Rec.measure(seats(MY.fleet), eqOf, MY.J.port), G = graphNow(), T = c => Rec.test(c, F), P = F ? Rec.reachAll(G, T) : {}, ch = cur.crop ? cur.crop.h : 720, k = 1280 / ch, W = MY.lines[cur.title] || {};
+  const F = Rec.measure(seats(MY.fleet), eqOf, MY.J.port), G = graphNow(), T = c => Rec.test(c, F), P = F ? Rec.reachAll(G, T) : {}, ch = cur.crop ? cur.crop.h : 720, k = 1280 / ch, W = cur.lines || MY.lines[cur.title] || {};
   const way = Object.entries(F ? Rec.flow(G, T) : {}).map(([e, p]) => W[e] ? `<polyline opacity="${(.22 + .43 * p).toFixed(2)}" points="${W[e].map(([x, y]) => `${(x * 12.8).toFixed(1)},${(y * ch / 100).toFixed(1)}`).join(' ')}"/>` : '').join('');
   return (way ? `<svg class="way" viewBox="0 0 1280 ${ch}" preserveAspectRatio="none">${way}</svg>` : '') + cur.nodes.filter(n => !n.start && P[n.letter]).map(n => { const p = P[n.letter]; return `<span class="mk pr${p > .9999 ? ' all' : ''}" style="left:${n.px}%;top:${n.py + 3.1 * k}%${n.px > 92 ? ';transform:translate(-80%,-50%)' : n.px < 8 ? ';transform:translate(-20%,-50%)' : ''}">${pc(p)}%</span>`; }).join('');
 }
@@ -1321,7 +1436,7 @@ function drawMine(n, e){
   const T = MY.fleet >= 0 && MY.list && e && !e.never ? seats(MY.fleet).filter(Boolean) : [];
   if (!T.length) { el.innerHTML = ''; return; }
   const F = Rec.measure(seats(MY.fleet), eqOf, MY.J.port), L = Rec.paths(graphNow(), n.letter, c => Rec.test(c, F)), p = L.reduce((t, x) => t + x.prob, 0), M = p > .9999 ? {html:''} : missHTML(e, F);
-  el.innerHTML = `<div class="sect">My Sortie Fleet</div><p class="bh">${esc(MY.J.fleets[MY.fleet].name)} · ${bigP(p)}</p>${rowHTML(T, M.mark)}${M.html}${legs(L)}`;
+  el.innerHTML = `<div class="sect">My Sortie Fleet</div><p class="bh">${esc(MY.J.fleets[MY.fleet].name)} · ${bigP(p)}</p>${rowHTML(T, M.mark)}${M.html}${legs(L)}${teamBuffs(T.map(x => x.f.rule))}`;
 }
 function drawRec(){
   const el = $('nrec'), n = cur && cur.nodes[curNode]; if (!el || !n || n.start) return;
@@ -1370,7 +1485,7 @@ $('side').addEventListener('click', e => {
   const n = cur.nodes[curNode], r = MY.memo[[cur.title, stateKey(), n.letter, crit].join('|')]; if (!r || !r.p) return;
   const J = My.read(), ids = r.T.map(x => x.s.id), slots = [...ids, 0, 0, 0, 0, 0, 0].slice(0, 6), spare = J.fleets.findIndex(x => !x.slots.some(Boolean));
   if (spare < 0 && J.fleets.length >= 12) { toast('You can save up to 12 fleets.', 'My Harbor', 'fleet.html'); return; }
-  const it = {name:`${cur.title} ${n.letter}`, slots};
+  const it = {name:`${LB(cur)} ${n.letter}`, slots};
   J.cur = spare < 0 ? J.fleets.push(it) - 1 : (J.fleets[spare] = it, spare);
   if (My.write(J)) { const m = MY.memo; syncMine(); MY.memo = m; MY.p.then(() => toast(`${it.name} fleet saved`, 'Open', 'fleet.html')); }
 });
@@ -1383,7 +1498,7 @@ syncMine();
 function renderMap(d){
 
   const h = d.crop ? d.crop.h : 720;
-  $('mapimg').src = d.image; $('mapimg').alt = `Map of ${d.title}`;
+  $('mapimg').src = d.image; $('mapimg').alt = `Map of ${LB(d)}`;
   $('hots').innerHTML = d.nodes.map((n, i) => `<button class="hot" style="left:${n.px}%;top:${n.py}%" data-i="${i}" aria-label="${n.start ? 'Start' : `Node ${esc(n.letter)}`}" title="${n.start ? 'Start' : esc(n.letter)}"></button>`).join('');
 }
 
@@ -1600,7 +1715,7 @@ function showNode(i){
   const meta = metaOf(n);
   if (meta.length) h += `<div class="meta">${meta.join(' · ')}</div>`;
   if (!n.start) h += `<section class="boss" id="nmine" aria-label="My Sortie Fleet"></section><section class="boss" id="nroute" aria-label="Route Fleet">${routeBlock(n)}</section><section class="boss" id="nrec" aria-label="Suggested Fleet"></section>`;
-  h += sitHTML(n);
+  h += sitHTML(n) + supHTML(n);
   if (n.limited) h += `<div class="note">During a Spoils Event the enemy fleet changes to the Abyssal Spoils Transport Unit.${n.event_task ? ' Target of a limited Spoils Event quest.' : ''}</div>`;
   const kv = [];
   if (n.ship_exp || n.user_exp) kv.push(row('EXP', `<span class="num">Ship ${n.ship_exp} · Admiral ${n.user_exp}</span>`));
@@ -1644,7 +1759,7 @@ function showNode(i){
 }
 
 let layer = null, layerLv = 0;
-const LAYER_BTN = { pick:'pickb', info:'infob', about:'aboutb' };
+const LAYER_BTN = { pick:'pickb', info:'infob', about:'aboutb', shop:'shopb' }, LAYER_X = { info:'infox', about:'aboutx', shop:'shopx' };
 function showLayer(name){
   layer = name;
   $(name).classList.add('open');
@@ -1653,7 +1768,7 @@ function showLayer(name){
   if (name === 'pick') {
     renderChips(cur ? chOf(cur) : 1);
     const on = $('chips').querySelector('.on') || $('chips').querySelector('button'); if (on) on.focus();
-  } else { $(name).scrollTop = 0; $(name === 'info' ? 'infox' : 'aboutx').focus(); }
+  } else { $(name).scrollTop = 0; if (name === 'shop') renderShop(); $(LAYER_X[name]).focus(); }
 }
 function hideLayer(){
   if (!layer) return;
@@ -1682,13 +1797,16 @@ function chooseArea(t){
 $('pickb').onclick = () => openLayer('pick');
 $('infob').onclick = () => openLayer('info');
 $('infox').onclick = closeLayer;
+$('shopb').onclick = e => { e.stopPropagation(); openLayer('shop'); };
+$('shopx').onclick = closeLayer;
 $('aboutb').onclick = () => openLayer('about');
 $('aboutx').onclick = closeLayer;
 $('scrim').onclick = closeLayer;
 
 
 const REPORT_URL = 'https://script.google.com/macros/s/AKfycbw8Cs7SevLoHokhxTA_SeG_HWf3u8lZtfBdMRVijZXzU1EHS_qK4_LsywpC9nRGTyns/exec';
-const REPORT_TAG = 'wsgrMapGuide-report-v1', SITE_UPDATED = '2026-12-24', K_DEV = 'wsgr_map_devid', REPORT_MAX = 1000;
+const REPORT_TAG = 'wsgrMapGuide-report-v1', SITE_UPDATED = '2026-12-27', K_DEV = 'wsgr_map_devid', REPORT_MAX = 1000;
+$('upd').textContent = SITE_UPDATED;
 const REPORT_ERR = {
   cooldown: 'You just sent one. Please try again in 2 minutes.',
   daily_limit: 'Today’s limit has been reached. Please try again tomorrow.',
@@ -1729,7 +1847,7 @@ function repContext(from){
   const page = cur ? cur.title + (node ? ' ' + node : '') : '-';
   const screen = `${window.innerWidth}×${window.innerHeight}`, ua = uaShort();
   const text = [
-    'Map: ' + (cur ? `${cur.title} ${cur.name.ko || cur.name.zh}` : '-'),
+    'Map: ' + (cur ? `${cur.title}${cur.label ? ` (${cur.label})` : ''} ${cur.name.ko || cur.name.zh}` : '-'),
     'Node: ' + (node || 'None'),
     'Opened from: ' + (FROM_KO[from] || from),
     'Screen: ' + screen,

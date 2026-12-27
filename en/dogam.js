@@ -26,3 +26,5 @@ function backBar(on, name){
   if (!b) { b = document.createElement('div'); b.id = 'bk'; b.innerHTML = '<button type="button"></button>'; document.querySelector('.bar').after(b); b.firstChild.onclick = () => { if (history.state?.up) history.back(); else location.hash = ''; }; }
   b.firstChild.textContent = name; b.hidden = !on;
 }
+
+{ const b = document.querySelector('.bar'), a = b?.querySelector('a.on'); if (a && b.scrollWidth > b.clientWidth) b.scrollLeft = a.offsetLeft - (b.clientWidth - a.offsetWidth) / 2; }

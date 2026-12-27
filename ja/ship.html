@@ -1,0 +1,184 @@
+<!doctype html>
+<html lang="ja">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>艦船 · WSGirlobalR 図鑑</title>
+<link rel="icon" type="image/png" sizes="32x32" href="../img/ui/icon-32.png">
+<link rel="icon" type="image/png" sizes="192x192" href="../img/ui/icon-192.png">
+<link rel="apple-touch-icon" href="../img/ui/icon-180.png">
+<link rel="stylesheet" href="dogam.css?v=61e106b4">
+</head>
+<body>
+<nav class="bar"><a href="sea.html" id="toMap">海域</a><a href="#" class="on">艦船</a><a href="equip.html">装備</a><a href="goods.html#dish">料理</a><a href="goods.html#desk">収蔵品</a><a href="school.html">学院</a><a href="quiz.html">クイズ</a><a href="fleet.html">マイ母港</a><span class="ver num" id="ver"></span><a class="lg" href="../en/ship.html" lang="en" hreflang="en">English</a><a class="lg" href="../ship.html" lang="ko" hreflang="ko">한국어</a><a class="lg" href="../ru/ship.html" lang="ru" hreflang="ru">Русский</a><a href="credits.html" class="cr" aria-label="クレジット" title="クレジット">ⓘ</a></nav>
+<main>
+  <div id="list">
+    <div class="find">
+      <input id="q" type="search" placeholder="名前、図鑑番号、原語名、中国語名" aria-label="艦船を検索" autocomplete="off">
+      <select id="ft" aria-label="艦種"></select><select id="fc" aria-label="国籍"></select>
+    </div>
+    <p class="cnt" id="cnt"></p>
+    <ul class="sg" id="grid"></ul>
+    <h2 class="abh" id="abh" hidden>深海艦隊</h2>
+    <ul class="sg ab" id="abg"></ul>
+    <p class="none" id="none" hidden>該当する艦船がありません。</p>
+  </div>
+  <article id="doc" hidden></article>
+</main>
+<script src="names.js?v=61e106b4"></script>
+<script src="calc.js?v=61e106b4"></script>
+<script src="dogam.js?v=61e106b4"></script>
+<script>
+const MAP = 'sea.html';
+const GROUP = {4:'ボスマス限定', 3:'レア', 2:'高級', 1:'ノーマル'};
+let IDX = null, AB = [], cur = null, fcid = 0, LV = 0, scrollKeep = 0;
+
+function drawList(){
+  const q = $('q').value.trim(), t = $('ft').value, c = $('fc').value, hit = finder(q), nq = norm(q), no = dexHit(q), at = s => no(...s.n);
+  const ok = f => !t || f.type === t, AN = '深海艦隊';
+  const r = IDX.ships.filter(s => (ok(s) || s.sub.some(ok)) && (!c || s.country === c) && (at(s) || hit(s.k)));
+  const ab = c && c !== AN ? [] : AB.map(d => ({d, f:d.forms.filter(f => f.tile && ok(f) && (no(d.no) || hit(f.k)))})).filter(x => x.f.length);
+  if (nq) r.sort((a, b) => at(b) - at(a) || b.k.some(x => x.startsWith(nq)) - a.k.some(x => x.startsWith(nq)));
+
+  const tile = (h, pic, ty, no, nm, sub, na, more = '') => `<li><a class="tile${sub ? ' kid' : ''}" href="#${h}"><span class="pic"><img src="../img/ship/${esc(pic)}.webp" alt="" loading="lazy" decoding="async"><span class="ty">${esc(ty)}</span>${na ? `<span class="ty na">${esc(na)}</span>` : ''}<span class="ty no">No. ${no}</span></span><span class="tn">${esc(nm)}</span>${more}</a></li>`;
+  const tz = (s, nm) => (s.nat && s.nat !== nm ? `<span class="tz" lang="und">${esc(s.nat)}</span>` : '') + (s.tag ? `<span class="tz">${esc(s.tag)}</span>` : '');
+  const nb = r.filter(ok).length, ns = r.reduce((a, s) => a + s.sub.filter(ok).length, 0), na = ab.reduce((a, x) => a + x.f.length, 0);
+  $('cnt').textContent = [nb && `艦船 ${nb}隻`, ns && `改造 ${ns}隻`, na && `深海艦 ${na}隻`].filter(Boolean).join(' · ');
+  $('none').hidden = !!(r.length || na); $('abh').hidden = !na;
+  $('abg').innerHTML = ab.map(({d, f}) => f.map(x => tile(`${d.no}/${x.cid}`, d.pic, x.type, d.no, kz(x.name), x !== d.forms[0])).join('')).join('');
+  $('grid').innerHTML = r.map(s => (ok(s) ? tile(s.no, s.pic, s.type, s.n[0], s.ko, 0, s.country, tz(s, s.ko)) : '') + s.sub.filter(ok).map(x => tile(`${s.no}/${x.cid}`, x.pic, x.type, x.n, x.ko, 1, '改造', tz(x, x.ko))).join('')).join('');
+}
+
+
+function statHtml(f){
+  const li = (n, a, b = a, c = '') => `<div><span>${n}</span>${a === b ? '' : `<em>${esc(a)}</em><u aria-label="から">→</u>`}<b class="${a === b ? '' : c}">${esc(b)}</b></div>`;
+  return STAT.map(([k, n]) => li(n, f.stat[k][0], f.stat[k][1], f.stat[k].length > 2 ? 'c-lv' : 'c-up')).join('') + li('航速', f.speed + ' kt') + li('射程', f.range);
+}
+function dropHtml(f){
+  let h = '';
+  for (const g of [4, 3, 2, 1]) {
+    const a = f.drops.filter(d => d.group === g);
+    if (a.length) h += `<p class="lbl${g === 3 ? ' rare' : ''}">${GROUP[g]}</p>` + mapLinks(a);
+  }
+  const n = f.drops.filter(d => d.node);
+  if (n.length) h += '<p class="lbl">特定マス限定</p>' + mapLinks(n);
+  const ac = f.access.filter(a => !(f.drops.length && a.startsWith('海域ドロップ')));
+  if (ac.length) h += `<p class="acc${f.drops.length ? ' lbl' : ''}">${ac.map(esc).join(' · ')}</p>`;
+  return h;
+}
+const mapLinks = a => `<div class="maps">${a.map(d => `<a href="${MAP}#${d.map}"><b>${d.map}</b><span>${esc(kz(d.name))}${d.node ? ` · ${esc(d.node)}マス` : ''}</span></a>`).join('')}</div>`;
+
+function drawDoc(){
+  const fs = cur.forms, f = fs.find(x => x.cid === fcid) || fs[0];
+  const base = fs.find(x => x.evo && x.evo.to === f.cid), after = f.evo;
+  const nm = kz(f.name), sect = (t, b, x = '') => b ? `<section><h2>${t}${x}</h2>${b}</section>` : '';
+  const seg = (id, a, on) => `<span class="seg" id="${id}">${a.map(([v, t]) => `<button type="button" data-v="${v}" aria-pressed="${v === on}">${t}</button>`).join('')}</span>`;
+  const label = (x, i) => fs.some(y => y.evo && y.evo.to === x.cid) ? '改造後' : x.evo ? '改造前' : kz(x.name);
+  document.title = nm + ' · WSGirlobalR 図鑑';
+  const slots = Array.from({length: Math.max(f.slots, f.equip.length)}, (_, i) => {
+    const e = f.equip[i], c = f.cap[i] || f.missile[i];
+    return (x => e ? `<li class="s"><a class="sl" href="equip.html#${e.cid}">${x}</a></li>` : `<li class="no">${x}</li>`)(`${e ? `<img src="../img/equip/${e.pic}.webp" alt="" loading="lazy">` : '<span class="e0"></span>'}<span>${e ? esc(kz(e)) + `<small>${bonus(e)}</small>` : '空き'}</span>${c ? `<span class="cp num">搭載 ${c}</span>` : ''}`);
+  }).join('');
+  const skillLv = Math.max(0, ...f.skills.map(s => s.lv.length));
+  const skillLo = Math.min(...f.skills.map(s => s.lo || 0)), lv = Math.min(skillLv, Math.max(skillLo, LV ?? Math.max(...f.skills.map(s => s.lo || 0))));
+  $('doc').innerHTML = `<div class="doc">
+    <div class="art"><img src="../img/shipm/${esc(f.pic)}.webp" alt="${esc(nm)}" width="218" height="585"></div>
+    <header class="hd"><h1>${esc(nm)}</h1><div>${f.native && f.native !== nm ? `<span class="nat" lang="und">${esc(f.native)}</span>` : ''}${f.name.zh && f.name.zh !== f.native ? `<span class="zh" lang="zh">${esc(f.name.zh)}</span>` : ''}</div>
+      <div class="meta"><b>${esc(f.type_full)}</b><span>${esc(f.country)}</span><span aria-label="★${f.star}">${'★'.repeat(f.star)}</span>${kz(f.cls_no) ? `<span>${esc(kz(f.cls_no))}</span>` : ''}${kz(f.cls) && !kz(f.cls_no).includes(kz(f.cls)) ? `<span>${esc(kz(f.cls))}</span>` : ''}<span class="num">No. ${f.index}</span></div>
+      ${fs.length > 1 ? `<div class="forms">${seg('sf', fs.map((x, i) => [x.cid, label(x, i)]), f.cid)}</div>` : ''}
+      <div class="acts"><button type="button" class="btn pri" id="reg">マイ母港に登録</button><a href="fleet.html" id="mine"></a></div></header>
+    <div class="body">
+      ${sect('能力値', `<div class="st">${statHtml(f)}</div>`, `<span class="key">初期 → <span class="c-lv">Lv ${f.max_level}</span>, <span class="c-up">強化最大</span></span>`)}
+      ${sect('入手方法', base ? '' : dropHtml(f))}
+      ${base ? sect('改造', cost(base.evo) + gain(base, f)) : after ? sect('改造', cost(after) + gain(f, fs.find(x => x.cid === after.to))) : ''}
+      ${sect('スキル', f.skills.map(s => `<div class="skill"><b>${esc(kz(s.title))}</b><p class="txt">${esc(skTx(s, lv)).replace(/\n/g, '<br>')}</p></div>`).join(''), skillLv ? seg('sl', Array.from({length: skillLv - skillLo + 1}, (_, i) => [i + skillLo, 'Lv ' + (i + skillLo)]), lv) : '')}
+      ${sect('装備', `<ul class="eq">${slots}</ul>${f.cats.length ? `<p class="lbl">装備できる種類</p><p class="acc txt">${f.cats.map(c => esc(kz(c))).join(' · ')}</p>` : ''}`)}
+      ${sect('補給', `<div class="cost"><span>燃料 <b>${f.oil}</b></span><span>弾薬 <b>${f.ammo}</b></span></div>`)}
+      ${sect('衣装', f.skins.length ? `<p class="acc txt">${f.skins.map(s => esc(kz(s))).join(' · ')}</p>` : '')}
+      ${sect('紹介', kz(f.desc) ? `<p class="desc txt">${esc(kz(f.desc)).replace(/\n/g, '<br>')}</p>` : '')}
+    </div></div>`;
+  const on = (id, fn) => { const e = $(id); if (e) e.onclick = v => { const b = v.target.closest('button'); if (b) { fn(+b.dataset.v); const y = SC.scrollTop; drawDoc(); SC.scrollTop = y; const n = $(id); n && n.querySelector(`[data-v="${b.dataset.v}"]`)?.focus({preventScroll:true}); } }; };
+  const cnt = mineCnt;
+  cnt();
+  $('reg').onclick = () => { const j = My.read(), id = j.next++; j.ships.push({id, no:cur.no, cid:f.cid, ...fresh(f)}); if (My.write(j)) { cnt(); toast(`${nm}を登録しました`, '編集', `fleet.html#${id}`); } };
+  on('sl', v => LV = v);
+  on('sf', v => { fcid = v; history.replaceState(history.state, '', `#${cur.no}/${v}`); });
+}
+
+function drawAbyss(){
+  const fs = cur.forms, f = fs.find(x => x.cid === fcid) || fs[0], nm = kz(f.name);
+  const sect = (t, b, x = '') => b ? `<section><h2>${t}${x}</h2>${b}</section>` : '', sp = v => v.join(' ~ ');
+  const li = (n, v) => `<div><span>${n}</span><b>${esc(v)}</b></div>`;
+  const slots = (f.equip || []).map((e, i) => ((c = f.cap[i]) => `<li class="s"><a class="sl" href="equip.html#${e.cid}">${e.cid > 2e7 ? '' : `<img src="../img/equip/${e.pic}.webp" alt="" loading="lazy">`}<span>${esc(kz(e))}<small>${bonus(e)}</small></span>${c ? `<span class="cp num">搭載 ${c}</span>` : ''}</a></li>`)()).join('');
+  document.title = nm + ' · WSGirlobalR 図鑑';
+  $('doc').innerHTML = `<div class="doc">
+    <div class="art"><img src="../img/shipm/${esc(cur.pic)}.webp" alt="${esc(nm)}" width="218" height="585"></div>
+    <header class="hd"><h1>${esc(nm)}</h1><div>${f.name.zh && f.name.zh !== nm ? `<span class="zh" lang="zh">${esc(f.name.zh)}</span>` : ''}</div>
+      <div class="meta"><b>${esc(f.type_full)}</b><span>深海艦隊</span><span aria-label="★${f.star}">${'★'.repeat(f.star)}</span><span>Lv ${sp(f.lv)}</span><span class="num">No. ${cur.no}</span></div>
+      ${fs.length > 1 ? `<div class="forms fw">${fs.map(x => `<button type="button" data-v="${x.cid}" aria-pressed="${x === f}">${esc(x.label || kz(x.name))}</button>`).join('')}</div>` : ''}</header>
+    <div class="body">
+      ${sect('能力値', `<div class="st ab">${STAT.map(([k, n]) => li(n, sp(f.stat[k]))).join('')}${li('航速', sp(f.speed) + ' kt')}${f.range ? li('射程', f.range) : ''}</div>`, f.many ? '<span class="key">戦闘ごとに変化</span>' : '')}
+      ${sect('出現海域', f.maps.length ? mapLinks(f.maps) : '')}
+      ${sect('装備', slots ? `<ul class="eq">${slots}</ul>` : '')}
+    </div></div>`;
+  const b = $('doc').querySelector('.fw');
+  if (b) b.onclick = e => { const x = e.target.closest('button'); if (!x) return; fcid = +x.dataset.v; history.replaceState(history.state, '', `#${cur.no}/${fcid}`); const y = SC.scrollTop; drawAbyss(); SC.scrollTop = y; $('doc').querySelector(`[data-v="${fcid}"]`)?.focus({preventScroll:true}); };
+}
+
+const gain = (a, b) => { const r = !b ? [] : STAT.map(([k, n]) => [n, b.stat[k][1] - a.stat[k][1]]).concat([['航速', b.speed - a.speed]]).filter(x => x[1]); return r.length ? `<div class="gain">${r.map(([n, d]) => `<span>${n} <b class="${d < 0 ? 'dn' : ''}">${d > 0 ? '+' : '−'}${Math.abs(+d.toFixed(2))}</b></span>`).join('')}</div>` : ''; };
+const cost = e => `<div class="cost"><span>レベル <b>${e.level}</b></span>${e.need.map(n => `<span>${esc(kz(n.name))} <b>${n.value}</b></span>`).join('')}</div>`;
+
+const mineCnt = () => { const n = My.read().ships.filter(s => s.no === cur.no).length; $('mine').textContent = n ? `マイ母港に${n}隻` : ''; };
+function route(){
+  const [no, cid] = decodeURIComponent(location.hash.slice(1)).split('/');
+  const s = no && IDX.ships.find(x => x.no === no), a = no && AB.find(x => x.no === no);
+  backBar(!!(s || a), '← 艦船一覧');
+  if (!s && !a) { $('doc').hidden = true; $('list').hidden = false; document.title = '艦船 · WSGirlobalR 図鑑'; SC.scrollTop = scrollKeep; return; }
+  if (!$('list').hidden) scrollKeep = SC.scrollTop;
+  if (a) { cur = a; fcid = +cid || a.forms[0].cid; drawAbyss(); $('list').hidden = true; $('doc').hidden = false; SC.scrollTop = 0; return; }
+  const h = location.hash;
+  Names.json(`data/ship/${no}.json`).then(d => {
+    if (location.hash !== h) return;
+    if (cur !== d) LV = null; cur = d; fcid = +cid || d.forms[0].cid;
+    drawDoc(); $('list').hidden = true; $('doc').hidden = false; SC.scrollTop = 0;
+  }).catch(() => { if (location.hash !== h) return; $('doc').innerHTML = '<p class="none">データを読み込めませんでした。</p>'; $('list').hidden = true; $('doc').hidden = false; });
+}
+Promise.all([Names.json('data/ships.json'), Names.json('data/abyss.json')]).then(([j, y]) => {
+  IDX = j; AB = y.docs; AB.forEach(d => d.forms.forEach(f => { f.k = [kz(f.name), f.name.zh, ...(f.q || [])].map(norm); })); $('ver').textContent = j.version;
+  j.ships.forEach(s => { s.k = s.q.map(norm); });
+  const opt = (a, t) => `<option value="">${t}</option>` + a.map(x => `<option>${esc(x)}</option>`).join('');
+  $('ft').innerHTML = opt([...new Set([...j.types, ...j.ships.flatMap(s => s.sub.map(x => x.type)), ...AB.flatMap(d => d.forms.map(f => f.type))])], 'すべての艦種'); $('fc').innerHTML = opt([...j.countries, '深海艦隊'], 'すべての国籍');
+  $('q').oninput = $('ft').onchange = $('fc').onchange = drawList;
+  drawList(); route(); window.onhashchange = route;
+  addEventListener('pageshow', e => { if (e.persisted && cur && $('mine') && !$('doc').hidden) mineCnt(); }); addEventListener('storage', () => { if (cur && $('mine') && !$('doc').hidden) mineCnt(); });
+}).catch(() => { $('cnt').textContent = 'データを読み込めませんでした。'; });
+</script>
+<dialog id="jan" aria-labelledby="jant">
+<style>
+#jan { box-sizing:border-box; width:min(520px,calc(100vw - 32px)); max-height:calc(100dvh - 32px); margin:auto; padding:24px; overflow-y:auto; background:var(--bg2); color:var(--text); border:1px solid var(--line2); border-radius:2px; font-family:var(--font); }
+#jan::backdrop { background:rgba(6,10,15,.86); }
+#jan h2 { margin:0 0 12px; font-size:18px; }
+#jan p { margin:0 0 12px; font-size:14px; line-height:1.8; line-break:strict; color:var(--sub); }
+#jan p:last-of-type { font-size:12px; }
+#jan button { display:block; margin:18px 0 0 auto; height:44px; padding:0 24px; border:0; border-radius:2px; background:var(--text); color:var(--bg2); font:600 14px var(--font); cursor:pointer; }
+</style>
+<h2 id="jant">日本語版について</h2>
+<p>この図鑑は、数値をはじめとする各種データを中国版に基づいて作成しています。日本サーバーとは異なる場合があります。</p>
+<p>ゲーム内の文章は、日本サーバーの公式翻訳をそのまま使わせていただきました。日本サーバーの運営に敬意を表し、まだ反映されていないものは独自に訳さず、中国語の原文のまま残しています。</p>
+<p>非公式・非営利のファン資料です。</p>
+<button id="janok" autofocus>図鑑を見る</button>
+</dialog>
+<script>
+(() => {
+  const K = 'wsgr.jaNotice', d = document.getElementById('jan');
+  let seen = null; try { seen = localStorage.getItem(K); } catch (e) {}
+  if (seen || !d.showModal) return;
+  const done = () => { try { localStorage.setItem(K, '1'); } catch (e) {} };
+  document.getElementById('janok').onclick = () => { done(); d.close(); };
+  d.addEventListener('keydown', e => e.stopPropagation());
+  d.addEventListener('cancel', done);
+  d.showModal();
+})();
+</script>
+</body>
+</html>

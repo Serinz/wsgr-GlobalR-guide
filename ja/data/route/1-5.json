@@ -1,0 +1,1 @@
+{"g":[],"w":[],"e":[],"s":{"":{"A":{"always":1,"guaranteed":[{"state":"正常","fleet":null,"paths":[{"steps":[{"node":"出発","kind":"出発"},{"node":"A","kind":"ボス戦"}],"why":[{"node":"出発","to":"A","prob":1.0,"why":"一本道"}]}]}]}}}}

@@ -1,8 +1,11 @@
 # WSGirlobalR 도감
 
-전함소녀 R(중국 본토판)의 자료를 한국어와 영어로 볼 수 있는 웹 도감입니다. 비공식·비영리 팬 자료이며, 설치 없이 브라우저에서 바로 열립니다.
+전함소녀 R(중국 본토판)의 자료를 한국어, 영어, 일본어, 러시아어로 볼 수 있는 웹 도감입니다. 비공식·비영리 팬 자료이며, 설치 없이 브라우저에서 바로 열립니다.
 
-**[도감 열기](https://serinz.github.io/wsgr-GlobalR-guide/)** · **[English](https://serinz.github.io/wsgr-GlobalR-guide/en/)**
+**[도감 열기](https://serinz.github.io/wsgr-GlobalR-guide/)**  
+**[English](https://serinz.github.io/wsgr-GlobalR-guide/en/)**  
+**[日本語（中国版）](https://serinz.github.io/wsgr-GlobalR-guide/ja/)** (화면 안내문은 검수 전)  
+**[Русский](https://serinz.github.io/wsgr-GlobalR-guide/ru/)** (검수 전)
 
 | 화면 | 내용 |
 |---|---|
@@ -24,4 +27,4 @@
 ---
 
 Unofficial, non-commercial fan guide to the mainland China version of Warship Girls R: maps, ships, equipment, dishes, exhibits, academy tactics, quizzes and a personal port planner.
-Open it in [English](https://serinz.github.io/wsgr-GlobalR-guide/en/). Original work: Warship Girls R / Moe Fantasy.
+Open it in [English](https://serinz.github.io/wsgr-GlobalR-guide/en/), [Japanese](https://serinz.github.io/wsgr-GlobalR-guide/ja/) (game text from the official Japanese client; anything missing there stays in Chinese) or [Russian](https://serinz.github.io/wsgr-GlobalR-guide/ru/) (not yet reviewed by a native speaker). Original work: Warship Girls R / Moe Fantasy.

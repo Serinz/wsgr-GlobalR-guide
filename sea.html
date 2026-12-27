@@ -16,6 +16,7 @@
   }
   * { box-sizing:border-box; }
   html { -webkit-text-size-adjust:100%; }
+  html[lang="ja"] { --font:'Hiragino Sans','Meiryo','Noto Sans JP',sans-serif; } html[lang="zh"] { --font:'PingFang SC','Microsoft YaHei','Noto Sans SC',sans-serif; }
   body { margin:0; background:var(--bg); color:var(--text); font:14px/1.6 var(--font); letter-spacing:-.003em; }
   button { font:inherit; color:inherit; }
   a { color:var(--text); text-decoration:underline; text-decoration-color:var(--line2); text-underline-offset:3px; }
@@ -60,7 +61,7 @@
   .gmn nav { position:absolute; right:0; top:calc(100% + 4px); z-index:19; min-width:112px; background:var(--bg2); border:1px solid var(--line2); border-radius:2px; }
   .gmn a { display:block; padding:0 14px; line-height:44px; color:var(--sub); text-decoration:none; }
   .gmn a + a { border-top:1px solid var(--line); }
-  @media (max-width: 1000px) { .gnav { display:none; } .gmn { display:block; } }
+  @media (max-width: 1000px) { .gnav { display:none; } .gmn { display:block; } } @media (max-width: 1200px) { html[lang="ru"] .gnav { display:none; } html[lang="ru"] .gmn { display:block; } }
   @media (pointer: coarse) { .gmn summary { height:34px; } }
   @media (pointer: coarse) { .bar { height:42px; } .pickb { height:34px; } }
   /* 위 줄 오른쪽 끝 'ⓘ 사이트 정보' 단추(해역 이름이 먼저 줄어들고 이 단추는 늘 보인다) */
@@ -171,6 +172,36 @@
   .blkp .bt { display:flex; align-items:center; gap:8px; margin:0 0 4px; font-weight:700; }
   .blkp .bt img { width:24px; height:auto; }
   .blkp .sub { margin:0 0 8px; color:var(--sub); font-size:12.5px; line-height:1.5; }
+  /* 이벤트 해역(12-27): 전황 상점 단추와 판 */
+  .shopb { position:absolute; left:calc(1.2% + max(34px, 3.6%) + 8px); top:2%; z-index:4; height:32px; padding:0 10px; background:var(--bg2); border:1px solid var(--line2); border-radius:2px; color:var(--text); font:inherit; font-size:12.5px; cursor:pointer; }
+  .shopb[hidden] { display:none; }
+  .shopb.on { border-color:#8fb3a0; }
+  .shopb .num { margin-left:5px; color:#8fb3a0; font-weight:700; }
+  .shopb:focus-visible, .bf:focus-visible { outline:1px solid var(--text); outline-offset:1px; }
+  .ars .evh { grid-column:1/-1; margin:2px 0 0; font-size:13.5px; font-weight:700; }
+  .ars .evh span { margin-left:8px; font-size:11.5px; font-weight:400; color:var(--faint); font-variant-numeric:tabular-nums; }
+  .shs { display:flex; align-items:center; flex-wrap:wrap; gap:4px 12px; margin:0 0 10px; font-size:13px; color:var(--sub); }
+  .shs b { color:var(--text); font-variant-numeric:tabular-nums; }
+  .shs .btn { padding:4px 10px; font-size:12.5px; }
+  .shs .only { display:flex; align-items:center; gap:6px; margin-left:auto; min-height:32px; cursor:pointer; color:var(--text); }
+  .shs .only input { width:16px; height:16px; margin:0; accent-color:#8fb3a0; }
+  #shopl .seg { display:flex; flex-wrap:wrap; gap:5px; margin:0 0 12px; border:0; }
+  #shopl .seg button { border:1px solid var(--line2); border-radius:2px; }
+  .bfs { display:grid; grid-template-columns:repeat(auto-fill, minmax(min(100%, 270px), 1fr)); gap:5px; margin:0 0 12px; }
+  .bf { display:flex; align-items:center; gap:8px; min-width:0; min-height:36px; padding:6px 10px; text-align:left; border:1px solid var(--line2); border-radius:2px; background:var(--bg); color:var(--sub); font:inherit; font-size:13px; line-height:1.4; cursor:pointer; }
+  .bf svg { flex:none; width:14px; height:14px; fill:none; stroke:currentColor; stroke-width:1.4; }
+  .bf svg .ck { display:none; stroke:var(--bg2); stroke-width:1.8; stroke-linecap:round; stroke-linejoin:round; }
+  .bf .tx { flex:1; min-width:0; word-break:keep-all; overflow-wrap:anywhere; }
+  .bf .hv { flex:none; font-size:11.5px; color:#8fb3a0; }
+  .bf .hv.no { color:var(--faint); }
+  .bf .cost { flex:none; min-width:26px; text-align:right; font-variant-numeric:tabular-nums; color:var(--text); }
+  .bf.on { color:var(--text); border-color:#8fb3a0; }
+  .bf.on svg { color:#8fb3a0; }
+  .bf.on svg circle { fill:#8fb3a0; }
+  .bf.on svg .ck { display:inline; }
+  @media (pointer: coarse) { .shopb { height:38px; } .bf { min-height:42px; } }
+  @media (orientation: portrait) and (max-width: 820px) { .shopb { top:auto; bottom:calc(100% + 8px); left:8px; } }
+  @media (orientation: landscape) and (max-height: 500px) { .shopb { top:3px; height:34px; } }
   .gcs { display:flex; flex-wrap:wrap; gap:4px; }
   .gb { display:inline-flex; align-items:center; gap:4px; height:32px; padding:0 9px 0 7px; border:1px solid var(--line2); border-radius:2px; background:var(--bg); color:var(--sub); cursor:pointer; font:inherit; font-size:13px; font-weight:600; }
   .gb svg { width:14px; height:14px; fill:none; stroke:currentColor; stroke-width:1.4; }
@@ -605,14 +636,14 @@
 <div class="bar">
   <button type="button" class="pickb" id="pickb" aria-haspopup="dialog" aria-expanded="false" aria-controls="pick" title="다른 해역 고르기"><span id="pickt">해역</span><svg class="chev" viewBox="0 0 12 12" aria-hidden="true"><path d="M2.5 4.5 6 8l3.5-3.5"/></svg></button>
   <div class="ttl" id="head"></div>
-  <nav class="gnav" aria-label="도감"><a class="on" aria-current="page">해역</a><a href="ship.html">함선</a><a href="equip.html">장비</a><a href="goods.html#dish">요리</a><a href="goods.html#desk">전시품</a><a href="school.html">학원</a><a href="quiz.html">퀴즈</a><a href="fleet.html">내 모항</a><a class="lg" href="en/sea.html" lang="en" hreflang="en">English</a></nav>
-  <details class="gmn" id="gmn"><summary>도감</summary><nav aria-label="다른 도감"><a href="ship.html">함선</a><a href="equip.html">장비</a><a href="goods.html#dish">요리</a><a href="goods.html#desk">전시품</a><a href="school.html">학원</a><a href="quiz.html">퀴즈</a><a href="fleet.html">내 모항</a><a class="lg" href="en/sea.html" lang="en" hreflang="en">English</a></nav></details>
+  <nav class="gnav" aria-label="도감"><a class="on" aria-current="page">해역</a><a href="ship.html">함선</a><a href="equip.html">장비</a><a href="goods.html#dish">요리</a><a href="goods.html#desk">전시품</a><a href="school.html">학원</a><a href="quiz.html">퀴즈</a><a href="fleet.html">내 모항</a><a class="lg" href="en/sea.html" lang="en" hreflang="en">English</a><a class="lg" href="ja/sea.html" lang="ja" hreflang="ja">日本語（中国版）</a><a class="lg" href="ru/sea.html" lang="ru" hreflang="ru">Русский</a></nav>
+  <details class="gmn" id="gmn"><summary>도감</summary><nav aria-label="다른 도감"><a href="ship.html">함선</a><a href="equip.html">장비</a><a href="goods.html#dish">요리</a><a href="goods.html#desk">전시품</a><a href="school.html">학원</a><a href="quiz.html">퀴즈</a><a href="fleet.html">내 모항</a><a class="lg" href="en/sea.html" lang="en" hreflang="en">English</a><a class="lg" href="ja/sea.html" lang="ja" hreflang="ja">日本語（中国版）</a><a class="lg" href="ru/sea.html" lang="ru" hreflang="ru">Русский</a></nav></details>
   <div class="vsw" id="vsw" style="display:none" role="group" aria-label="정보 패널 시안 고르기" title="정보 패널 방식 시안(시험용)"><span>시안</span></div>
   <button type="button" class="aboutb" id="aboutb" aria-haspopup="dialog" aria-expanded="false" aria-controls="about" aria-label="사이트 정보" title="사이트 정보"><svg viewBox="0 0 18 18" aria-hidden="true"><circle cx="9" cy="9" r="7.3"/><path d="M9 8v5"/><path d="M9 5.2v.1" stroke-width="1.8"/></svg></button>
 </div>
 
 <main class="stage" id="stage">
-  <div class="map" id="map"><img id="mapimg" alt="" draggable="false"><div id="hots"></div><div id="marks" aria-hidden="true"></div><select class="mfl" id="mfl" aria-label="내 함대" title="내 함대" hidden></select><button type="button" class="blk" id="blk" aria-haspopup="dialog" aria-expanded="false" aria-controls="blkp" hidden></button><div class="blkp" id="blkp" role="dialog" aria-label="봉쇄 전황" hidden></div><div class="card" id="card" role="dialog" aria-label="지점 요약"></div><div class="hint" id="hint" aria-hidden="true"></div></div>
+  <div class="map" id="map"><img id="mapimg" alt="" draggable="false"><div id="hots"></div><div id="marks" aria-hidden="true"></div><select class="mfl" id="mfl" aria-label="내 함대" title="내 함대" hidden></select><button type="button" class="shopb" id="shopb" aria-haspopup="dialog" aria-expanded="false" aria-controls="shop" hidden></button><button type="button" class="blk" id="blk" aria-haspopup="dialog" aria-expanded="false" aria-controls="blkp" hidden></button><div class="blkp" id="blkp" role="dialog" aria-label="봉쇄 전황" hidden></div><div class="card" id="card" role="dialog" aria-label="지점 요약"></div><div class="hint" id="hint" aria-hidden="true"></div></div>
   <button type="button" class="wideb" id="wideb" aria-pressed="false" aria-label="지도 폭에 맞추기" title="지도 폭에 맞추기" hidden></button>
   <button type="button" class="infob" id="infob" aria-haspopup="dialog" aria-expanded="false" aria-controls="info"><svg class="chev" viewBox="0 0 12 12" aria-hidden="true"><path d="M2.5 7.5 6 4l3.5 3.5"/></svg><span>해역 정보</span><span class="dot" aria-hidden="true"></span></button>
 </main>
@@ -635,6 +666,14 @@
     <div class="repl"><button type="button" class="btn repb" id="repInfo">이 해역 제보</button></div>
     <div style="height:28px"></div>
   </div>
+</section>
+
+<section class="info" id="shop" role="dialog" aria-labelledby="shoph">
+  <div class="ibar">
+    <button type="button" class="dn" id="shopx" aria-label="전황 상점 닫기" title="닫기"><svg class="chev" viewBox="0 0 12 12" aria-hidden="true"><path d="M2.5 4.5 6 8l3.5-3.5"/></svg></button>
+    <h2 id="shoph">전황 상점</h2>
+  </div>
+  <div class="ibody"><div id="shopl"></div><div style="height:28px"></div></div>
 </section>
 
 <section class="about" id="about" role="dialog" aria-labelledby="abouth">
@@ -668,6 +707,7 @@
 
     <h3>계산의 가정과 한계</h3>
     <ul class="ab">
+      <li>이벤트 해역의 <span class="k">전황 상점</span>에서 고른 버프는 길 계산에 영향을 주지 않습니다. 이벤트 해역 자료는 게임 클라이언트 0.0.650.2 기준입니다.</li>
       <li>다음 지점이 여럿이면 <span class="k">알파벳 순</span>으로 조건을 따져 처음 채운 갈래로 가고, 채운 갈래가 없으면 가중치 비율로 무작위로 고릅니다(게임 코드로 확인).</li>
       <li>추천 조합은 프로그램이 분기 조건과 함선 능력치만으로 계산한 결과입니다. 적 편성과의 상성, 진형, 스킬 효과의 궁합은 따지지 않으므로 실제로 알맞은 조합은 다를 수 있습니다.</li>
       <li>대잠 가능한 함선은 주간 포격전에서 잠수함을 공격할 수 있는 함종(CVL·CAV·CL·DD·AADG·CLT)입니다. CVL은 폭격기·공격기·정찰기를 실어야 합니다. 길을 바꾸지 않고 넣을 자리가 없으면 '대잠 가능한 함선 없음'으로 나옵니다.</li>
@@ -685,7 +725,7 @@
     <p><button type="button" class="btn repb" id="repAbout"><svg viewBox="0 0 14 14" aria-hidden="true"><path d="M2 2.5h10v7H6.5L3.5 12V9.5H2z"/></svg>제보하기</button></p>
     <p class="small">제보는 비공개로 접수되며, 적어 주신 설명과 보시던 화면 정보(해역·지점, 화면 크기, 브라우저 종류)만 전달됩니다.</p>
 
-    <div class="end"><span>갱신 <span class="num">2026-12-19</span></span><button type="button" class="btn" id="reguide">처음 안내 다시 보기</button></div>
+    <div class="end"><span>갱신 <span class="num" id="upd"></span></span><button type="button" class="btn" id="reguide">처음 안내 다시 보기</button></div>
   </div>
 </section>
 
@@ -725,9 +765,9 @@
   </div>
 </div>
 
-<script src="names.js?v=b23bcaeb"></script>
-<script src="calc.js?v=b23bcaeb"></script>
-<script src="rec.js?v=b23bcaeb"></script>
+<script src="names.js?v=61e106b4"></script>
+<script src="calc.js?v=61e106b4"></script>
+<script src="rec.js?v=61e106b4"></script>
 <script>
 const K_GUIDE = 'wsgr_map_guide_ok', K_OPEN = 'wsgr_map_open_all', K_ROT = 'wsgr_map_rotate_ok';
 // 가로로 눕힌 폰 = 정보 패널이 지도 위에 겹쳐 나오는 화면
@@ -930,37 +970,47 @@ const groupGrids = gs => gs.map(g => `<div class="grp${g.group === 3 ? ' rare' :
 
 /* ---- 목록 ---- */
 let IDX = null, pickCh = null;
-const chOf = m => m.chapter || +m.title.split('-')[0];
+const LB = m => m.label || m.title;      // 이벤트 해역은 도감 번호(78-1) 대신 게임의 이름(Ex-1)을 보인다
+const chOf = m => m.event ? 0 : m.chapter || +m.title.split('-')[0];      // 0 = 이벤트
+const dirOf = t => IDX.maps.some(m => m.title === t && m.event) ? 'ev/' : '';
 // 고르기 판: 장 줄을 누르면 아래 해역 칸만 바뀌고, 해역 칸을 누르면 그 해역으로 가며 판이 닫힌다.
 // 해역 칸의 작은 점 = 전리품 이벤트 지점이 있는 해역
+const evHead = e => `<div class="evh">${esc(e.name.ko || e.name.zh)}<span>${e.start} ~ ${e.end}</span></div>`;
 function renderChips(ch){
   pickCh = ch;
   $('chaps').querySelectorAll('button').forEach(b => { b.classList.toggle('on', +b.dataset.c === ch); b.setAttribute('aria-pressed', +b.dataset.c === ch); });
-  $('chips').innerHTML = IDX.maps.filter(m => chOf(m) === ch).map(m =>
-    `<button type="button" data-t="${m.title}" title="${esc(m.name.ko || m.name.zh)}${m.limited ? ' · 전리품 이벤트 지점 있음' : ''}"${cur && cur.title === m.title ? ' class="on" aria-current="true"' : ''}><span class="an">${m.title}</span><span class="am">${esc(m.name.ko || m.name.zh)}</span>${m.limited ? '<span class="lim" aria-label="전리품 이벤트 지점 있음"></span>' : ''}</button>`).join('');
+  $('chips').innerHTML = IDX.maps.filter(m => chOf(m) === ch).map((m, i, L) =>
+    (m.event && L[i - 1]?.event !== m.event ? evHead(IDX.events.find(e => e.id === m.event)) : '') + `<button type="button" data-t="${m.title}" title="${esc(m.name.ko || m.name.zh)}${m.limited ? ' · 전리품 이벤트 지점 있음' : ''}"${cur && cur.title === m.title ? ' class="on" aria-current="true"' : ''}><span class="an">${LB(m)}</span><span class="am">${esc(m.name.ko || m.name.zh)}</span>${m.limited ? '<span class="lim" aria-label="전리품 이벤트 지점 있음"></span>' : ''}</button>`).join('');
   $('chips').querySelectorAll('button').forEach(b => b.onclick = () => chooseArea(b.dataset.t));
 }
 const iconsP = fetch('data/ship_icons.json').then(r => r.json()).then(j => { ICONS = j; }).catch(() => {});   // 그림 표가 없어도 글자 자리표시로 돈다
-Promise.all([Names.json('data/maps.json'), iconsP]).then(([idx]) => {
-  IDX = idx;
+const evP = Promise.all([Names.json('data/events.json'), fetch('data/ev/ship_icons.json').then(r => r.json()), iconsP]).then(([e, ic]) => {
+  for (const k in ic) ICONS[k] = {...ic[k], ...ICONS[k]};
+  return e.events;
+}).catch(() => []);      // 이벤트 자료가 없어도 일반 해역은 열린다
+Promise.all([Names.json('data/maps.json'), evP, iconsP]).then(([idx, evs]) => {
+  IDX = idx; idx.events = evs;
+  for (const e of evs) idx.maps.push(...e.maps.map(m => ({...m, event:e.id})));
   const chs = [...new Set(idx.maps.map(chOf))];
-  $('chaps').insertAdjacentHTML('beforeend', chs.map(c => `<button type="button" data-c="${c}" title="${c}장">${c}</button>`).join(''));
+  $('chaps').insertAdjacentHTML('beforeend', chs.map(c => `<button type="button" data-c="${c}" title="${c ? c + '장' : '이벤트 해역'}">${c || '이벤트'}</button>`).join(''));
   $('chaps').querySelectorAll('button').forEach(b => b.onclick = () => renderChips(+b.dataset.c));
   const go = () => { const t = decodeURIComponent(location.hash.slice(1)); load(idx.maps.some(m => m.title === t) ? t : idx.maps[0].title); };
   window.onhashchange = go; go();
 }).catch(e => { $('head').innerHTML = '<div class="note">자료를 읽지 못했습니다. 이 페이지는 웹 서버로 열어야 합니다(파일을 바로 열면 자료를 못 읽습니다).</div>'; document.body.classList.remove('locked'); });
 
+let want = '';      // 지금 열려는 해역. 빠르게 옮기면 먼저 부른 자료가 늦게 와도 버린다
 function load(t){
-  $('pickt').textContent = t;
+  want = t;
+  $('pickt').textContent = LB(IDX.maps.find(m => m.title === t));
   loadRoute(t);
-  Names.json(`data/${t}.json`).then(d => { cur = d; closeAll(false); renderHead(d); renderMap(d); $('blkp').hidden = true; refreshState(); panFX = panFY = .5; fit(); showHint(); });
+  Names.json(`data/${dirOf(t)}${t}.json`).then(d => { if (want !== t) return; if (!d) throw 0; cur = d; closeAll(false); renderHead(d); renderMap(d); $('blkp').hidden = true; refreshState(); panFX = panFY = .5; fit(); showHint(); }).catch(() => { if (want === t) toast('자료를 읽지 못했습니다. 연결을 확인해 주세요.', '다시', () => load(t)); });
 }
 
 /* ---- 해역 머리 + 요약 ---- */
 function renderHead(d){
-  $('head').innerHTML = `<span class="no">${esc(d.title)}</span><h1>${esc(d.name.ko || d.name.zh)}</h1>${d.name.ko && d.name.zh ? `<span class="zh">${esc(d.name.zh)}</span>` : ''}`;
-  $('infoh').innerHTML = `<span class="no">${esc(d.title)}</span>${esc(d.name.ko || d.name.zh)}`;
-  document.title = `${d.title} ${d.name.ko || d.name.zh} · 해역 도감`;
+  $('head').innerHTML = `<span class="no">${esc(LB(d))}</span><h1>${esc(d.name.ko || d.name.zh)}</h1>${d.name.ko && d.name.zh ? `<span class="zh">${esc(d.name.zh)}</span>` : ''}`;
+  $('infoh').innerHTML = `<span class="no">${esc(LB(d))}</span>${esc(d.name.ko || d.name.zh)}`;
+  document.title = `${LB(d)} ${d.name.ko || d.name.zh} · 해역 도감`;
   // 전리품 이벤트 알림(12-20): 평소 편성이 기본, 이벤트 때 바뀌는 편성은 지점 상세 '전리품 이벤트'로 따로 보인다
   const lim = d.limited_nodes && d.limited_nodes.length
     ? `<b>전리품 이벤트 지점</b> ${d.limited_nodes.map(esc).join('·')} — 이벤트 때 적 편성이 '심해 전리품 수송대'로 바뀝니다.` : '';
@@ -970,7 +1020,11 @@ function renderHead(d){
   const r = [];
   r.push(row('개방 조건', (d.open.map ? `<span class="num">${esc(d.open.map)}</span> 해역 클리어` : '없음') + (d.open.user_level > 1 ? ` · 제독 Lv <span class="num">${d.open.user_level}</span> 이상` : '')));
   r.push(row('경험치', `<span class="kvs"><span><b>일반</b>함선 ${d.exp.ship} · 제독 ${d.exp.user}</span><span><b>BOSS</b>함선 ${d.exp.boss_ship} · 제독 ${d.exp.boss_user}</span></span>`));
-  r.push(row('제압 임무', d.task ? `<p>${nm(d.task.title, false)}</p><div class="sub">${nm(d.task.desc, false)}</div>` : '<span class="faint">없음</span>'));
+  const ev = evOf(d);
+  if (ev) {
+    r.unshift(row('이벤트', `${nm(ev.name)}<div class="sub num">${ev.start} ~ ${ev.end}</div>`));
+    if (d.merit.length) r.push(row('공훈패 임무', d.merit.map(q => `<p>${nm(q.title, false)} · 공훈패 <span class="num">${q.n}</span></p><div class="sub">${nm(q.desc, false)}</div>`).join('')));
+  } else r.push(row('제압 임무', d.task ? `<p>${nm(d.task.title, false)}</p><div class="sub">${nm(d.task.desc, false)}</div>` : '<span class="faint">없음</span>'));
   if (d.situation) {
     const s = d.situation;
     r.push(row('전황', `<p><b>${nm(s.base.title)}</b><br><span class="sub">${nm(s.base.desc, false)}</span></p>` +
@@ -1006,7 +1060,7 @@ const ROUTE = {};
 function loadRoute(t){
   if (t in ROUTE) return;
   ROUTE[t] = null;
-  fetch(`data/route/${encodeURIComponent(t)}.json`).then(r => r.ok ? r.json() : null).then(j => {
+  fetch(`data/${dirOf(t)}route/${encodeURIComponent(t)}.json`).then(r => r.ok ? r.json() : null).then(j => {
     ROUTE[t] = j; pruneDone(t);
     if (j && cur && cur.title === t) refreshState();
   }).catch(() => { delete ROUTE[t]; });
@@ -1043,7 +1097,7 @@ function stateData(){   // 지금 격파 상태의 지점별 항목. 아직 불�
   const id = t + '@' + k;
   if (!PEND.has(id)) {
     PEND.add(id);
-    fetch(`data/route/${encodeURIComponent(id)}.json`).then(r => r.ok ? r.json() : null).then(j => {
+    fetch(`data/${dirOf(t)}route/${encodeURIComponent(id)}.json`).then(r => r.ok ? r.json() : null).then(j => {
       PEND.delete(id); if (j) { m.s[k] = j; if (cur && cur.title === t) refreshState(); }
     }).catch(() => PEND.delete(id));
   }
@@ -1131,11 +1185,12 @@ function formsHTML(n){
         </table></div>`).join(''));
 }
 function refreshState(){
-  renderBlk(); renderMarks();
+  renderBlk(); renderShopBtn(); renderMarks();
   if (curNode != null && $('nroute')) {
     const n = cur.nodes[curNode];
     $('nroute').innerHTML = routeBlock(n); drawRec();
     if ($('nsit')) $('nsit').outerHTML = sitHTML(n);
+    if ($('nsup')) $('nsup').outerHTML = supHTML(n);
     const fe = $('nforms');
     if (fe && n.formations.some(f => f.group === '특수')) { const op = fe.querySelector('details') && fe.querySelector('details').open; fe.innerHTML = formsHTML(n); if (op) fe.querySelector('details').open = true; }
   }
@@ -1254,12 +1309,73 @@ document.addEventListener('click', e => {
   hot.classList.add('flash'); setTimeout(() => hot.classList.remove('flash'), 1600);
 });
 
+/* ---- 전황 상점(12-27): 이벤트마다 고른 버프. 이 기기에 저장한다. 저장 꼴 {이벤트 번호:[버프 번호]} ----
+   who = 버프가 걸리는 함선(체급 ton, 함종 type, 국적 nat). team = [함종들, 척수]: 그만큼 있으면 함대 전체 */
+const K_BUFF = 'wsgr.sea.buff';
+let shopCat = 0, shopOnly = false;      // 보고 있는 종류(0 = 전체), 고른 것만 보기
+const evOf = d => d && d.event && IDX.events.find(e => e.id === d.event);
+function buffAll(){ try { const j = JSON.parse(localStorage.getItem(K_BUFF)); return j && typeof j === 'object' && !Array.isArray(j) ? j : {}; } catch { return {}; } }
+const buffOn = e => new Set([buffAll()[e.id]].flat().filter(i => e.buffs.some(b => b.id === i)));
+function setBuffs(e, S){
+  const j = buffAll(); if (S.size) j[e.id] = [...S].sort((a, b) => a - b); else delete j[e.id];
+  try { Object.keys(j).length ? localStorage.setItem(K_BUFF, JSON.stringify(j)) : localStorage.removeItem(K_BUFF); } catch {}
+}
+const myTeam = () => MY.fleet >= 0 && MY.list ? seats(MY.fleet).filter(Boolean).map(x => x.f.rule) : [];
+function buffHit(b, T){      // 고른 함대에서 버프가 걸리는 척수. 지원 공격은 함선에 걸리는 것이 아니라 null
+  const w = b.who; if (b.at) return null;
+  if (w.team) return T.filter(r => w.team[0].includes(r.ty)).length >= w.team[1] ? T.length : 0;
+  return T.filter(r => w.ton ? w.ton.includes(r.ton) : w.type ? w.type.includes(r.ty) : w.nat.includes(r.co)).length;
+}
+const buffBtn = (b, on, T) => { const h = T.length ? buffHit(b, T) : null; return `<button type="button" class="bf${on ? ' on' : ''}" data-b="${b.id}" aria-pressed="${on}"><svg viewBox="0 0 16 16" aria-hidden="true"><circle cx="8" cy="8" r="6"/><path class="ck" d="M5 8.2l2 2 4-4.2"/></svg><span class="tx">${nm(b.desc, false)}</span>${h === null ? '' : `<span class="hv${h ? '' : ' no'}">${h}척</span>`}<span class="cost">${b.cost}</span></button>`; };
+function renderShopBtn(){
+  const e = evOf(cur), b = $('shopb'); b.hidden = !e; if (!e) return;
+  const n = buffOn(e).size; b.innerHTML = '전황 상점' + (n ? `<span class="num">${n}</span>` : ''); b.classList.toggle('on', n > 0);
+  if (layer === 'shop') renderShop();
+}
+function renderShop(){
+  const e = evOf(cur); if (!e) return;
+  const S = buffOn(e), T = myTeam(), L = e.buffs.filter(b => (!shopCat || b.cat === shopCat) && (!shopOnly || S.has(b.id))), G = new Map();
+  /* 지원 공격은 해역마다(지금 해역 먼저), 나머지는 상점에 풀리는 때마다 묶는다 */
+  for (const b of [...L].sort((a, b) => !!a.at - !!b.at || (b.at?.[0] === cur.title) - (a.at?.[0] === cur.title))) {
+    const k = b.at ? `지원 공격 · ${LB(IDX.maps.find(m => m.title === b.at[0]))}` : b.lock ? `전 서버 누적 ${b.lock[1]}명이 ${b.lock[0]} 클리어` : '처음부터';
+    G.set(k, [...G.get(k) || [], b]);
+  }
+  const tab = (c, t) => `<button type="button" data-cat="${c}" aria-pressed="${c === shopCat}">${t}</button>`;
+  $('shopl').innerHTML = `<div class="shs"><span>고른 전황 <b>${S.size}</b>개</span><span>해역 포인트 <b>${e.buffs.reduce((t, b) => t + (S.has(b.id) ? b.cost : 0), 0)}</b></span>${T.length ? `<span>${esc(MY.J.fleets[MY.fleet].name)}에 걸리는 척수 표시</span>` : ''}${S.size ? '<button type="button" class="btn" id="shopclr">모두 빼기</button>' : ''}<label class="only"><input type="checkbox" id="shopo"${shopOnly ? ' checked' : ''}>고른 것만</label></div>` +
+    `<div class="seg" role="group" aria-label="전황 종류">${tab(0, '전체')}${e.cats.map(([c, t]) => tab(c, esc(t))).join('')}</div>` +
+    ([...G].map(([k, B]) => `<div class="grp">${esc(k)}</div><div class="bfs">${B.map(b => buffBtn(b, S.has(b.id), T)).join('')}</div>`).join('') || '<p class="faint">고른 전황 없음</p>');
+}
+/* 지점 상세: 이 지점에서 쓰는 지원 공격 */
+function supHTML(n){
+  const e = evOf(cur), b = e && e.buffs.find(b => b.at && b.at[0] === cur.title && b.at[1] === n.letter);
+  return b ? `<section id="nsup"><div class="sect">지원 공격</div><div class="bfs">${buffBtn(b, buffOn(e).has(b.id), [])}</div></section>` : '';
+}
+/* 출격 함대: 고른 전황이 이 함대에서 걸리는 척수 */
+function teamBuffs(T){
+  const e = evOf(cur); if (!e) return '';
+  const S = buffOn(e), L = e.buffs.filter(b => S.has(b.id) && !b.at); if (!L.length) return '';
+  return `<div class="small" style="margin-top:8px">고른 전황</div>${L.map(b => { const h = buffHit(b, T); return `<p class="fo">${nm(b.desc, false)}<i${h ? '' : ' class="no"'}>${h ? h + '척' : '해당 없음'}</i></p>`; }).join('')}`;
+}
+document.addEventListener('click', ev => {
+  const e = evOf(cur); if (!e) return;
+  const b = ev.target.closest('.bf'), c = ev.target.closest('#shopl [data-cat]');
+  if (!b && !c && !ev.target.closest('#shopclr')) return;
+  ev.stopImmediatePropagation();      // 내용을 다시 그려 누른 단추가 떨어져 나가므로, '판 밖 누르면 닫기'가 오해하지 않게
+  if (c) { shopCat = +c.dataset.cat; renderShop(); $('shopl').querySelector(`[data-cat="${shopCat}"]`).focus({preventScroll:true}); return; }
+  const S = buffOn(e), id = b ? +b.dataset.b : 0, inShop = b && b.closest('#shopl');
+  if (!b) S.clear(); else S.has(id) ? S.delete(id) : S.add(id);
+  setBuffs(e, S); refreshState();
+  if (b) (inShop ? $('shopl') : $('nsup'))?.querySelector(`[data-b="${id}"]`)?.focus({preventScroll:true});
+}, true);
+$('shopl').addEventListener('change', e => { if (e.target.id !== 'shopo') return; shopOnly = e.target.checked; renderShop(); $('shopo').focus({preventScroll:true}); });
+addEventListener('storage', e => { if (cur && (e.key === K_BUFF || e.key === null)) refreshState(); });
+
 /* ---- 추천 조합: 지점별 추천 편성(12-24, 계산은 rec.js) ----
    내 모항 함선으로 그 지점에 가는 함대 하나. 함선이 없으면 함종 구성만 보인다. 지도 오른쪽 위에서 함대를 고르면 지점마다 도달 확률 */
 const MY = {raw:null, J:null, list:null, eq:null, doc:{}, p:null, memo:{}, fleet:-1, lines:null};
 const LAST = 'wsgr.sea.fleet';      // 지도에서 고른 함대(이름). 다시 열어도 그대로
 /* 처음 이름은 한국어판과 영어판이 달라 '#번호'로 견주고 저장한다(글자는 영어판 만들기가 바꾸지 않게 \u 로 적음). 예전에 저장한 이름도 읽힌다 */
-const flKey = n => String(n).replace(/^(?:\uC81C(\d+)\uD568\uB300|Fleet (\d+))$/, (_, a, b) => '#' + (a || b));
+const flKey = n => String(n).replace(/^(?:\uC81C(\d+)\uD568\uB300|Fleet (\d+)|Флот (\d+))$/, (_, a, b, c) => '#' + (a || b || c));
 let crit = localStorage.getItem('wsgr.rec') || 'bal';
 const myRaw = () => { try { return localStorage.getItem(KEY); } catch { return null; } };
 const eqOf = s => s.eq.map(c => MY.eq.get(c)).filter(Boolean);
@@ -1295,7 +1411,7 @@ function fleetMarks(){
   placePicker();
   if (MY.fleet < 0 || !MY.list || !ROUTE[cur.title]) return '';
   if (!MY.lines) { MY.lines = {}; Names.json('data/lines.json').then(d => { MY.lines = d || {}; renderMarks(); }).catch(() => {}); }
-  const F = Rec.measure(seats(MY.fleet), eqOf, MY.J.port), G = graphNow(), T = c => Rec.test(c, F), P = F ? Rec.reachAll(G, T) : {}, ch = cur.crop ? cur.crop.h : 720, k = 1280 / ch, W = MY.lines[cur.title] || {};
+  const F = Rec.measure(seats(MY.fleet), eqOf, MY.J.port), G = graphNow(), T = c => Rec.test(c, F), P = F ? Rec.reachAll(G, T) : {}, ch = cur.crop ? cur.crop.h : 720, k = 1280 / ch, W = cur.lines || MY.lines[cur.title] || {};
   const way = Object.entries(F ? Rec.flow(G, T) : {}).map(([e, p]) => W[e] ? `<polyline opacity="${(.22 + .43 * p).toFixed(2)}" points="${W[e].map(([x, y]) => `${(x * 12.8).toFixed(1)},${(y * ch / 100).toFixed(1)}`).join(' ')}"/>` : '').join('');
   return (way ? `<svg class="way" viewBox="0 0 1280 ${ch}" preserveAspectRatio="none">${way}</svg>` : '') + cur.nodes.filter(n => !n.start && P[n.letter]).map(n => { const p = P[n.letter]; return `<span class="mk pr${p > .9999 ? ' all' : ''}" style="left:${n.px}%;top:${n.py + 3.1 * k}%${n.px > 92 ? ';transform:translate(-80%,-50%)' : n.px < 8 ? ';transform:translate(-20%,-50%)' : ''}">${pc(p)}%</span>`; }).join('');
 }
@@ -1336,7 +1452,7 @@ function drawMine(n, e){
   const T = MY.fleet >= 0 && MY.list && e && !e.never ? seats(MY.fleet).filter(Boolean) : [];
   if (!T.length) { el.innerHTML = ''; return; }
   const F = Rec.measure(seats(MY.fleet), eqOf, MY.J.port), L = Rec.paths(graphNow(), n.letter, c => Rec.test(c, F)), p = L.reduce((t, x) => t + x.prob, 0), M = p > .9999 ? {html:''} : missHTML(e, F);
-  el.innerHTML = `<div class="sect">출격 함대</div><p class="bh">${esc(MY.J.fleets[MY.fleet].name)} · ${bigP(p)}</p>${rowHTML(T, M.mark)}${M.html}${legs(L)}`;
+  el.innerHTML = `<div class="sect">출격 함대</div><p class="bh">${esc(MY.J.fleets[MY.fleet].name)} · ${bigP(p)}</p>${rowHTML(T, M.mark)}${M.html}${legs(L)}${teamBuffs(T.map(x => x.f.rule))}`;
 }
 function drawRec(){
   const el = $('nrec'), n = cur && cur.nodes[curNode]; if (!el || !n || n.start) return;
@@ -1385,7 +1501,7 @@ $('side').addEventListener('click', e => {
   const n = cur.nodes[curNode], r = MY.memo[[cur.title, stateKey(), n.letter, crit].join('|')]; if (!r || !r.p) return;     // 그사이 다른 탭에서 바뀌었으면 다시 계산
   const J = My.read(), ids = r.T.map(x => x.s.id), slots = [...ids, 0, 0, 0, 0, 0, 0].slice(0, 6), spare = J.fleets.findIndex(x => !x.slots.some(Boolean));
   if (spare < 0 && J.fleets.length >= 12) { toast('함대는 12개까지 저장할 수 있습니다.', '내 모항', 'fleet.html'); return; }
-  const it = {name:`${cur.title} ${n.letter}`, slots};
+  const it = {name:`${LB(cur)} ${n.letter}`, slots};
   J.cur = spare < 0 ? J.fleets.push(it) - 1 : (J.fleets[spare] = it, spare);
   if (My.write(J)) { const m = MY.memo; syncMine(); MY.memo = m; MY.p.then(() => toast(`${it.name} 함대 저장`, '열기', 'fleet.html')); }
 });
@@ -1398,7 +1514,7 @@ syncMine();
 function renderMap(d){
   // 해역별 자르기: 표준 1280×720, 자르지 않은 해역은 1280×960
   const h = d.crop ? d.crop.h : 720;
-  $('mapimg').src = d.image; $('mapimg').alt = `${d.title} 해역 지도`;
+  $('mapimg').src = d.image; $('mapimg').alt = `${LB(d)} 해역 지도`;
   $('hots').innerHTML = d.nodes.map((n, i) => `<button class="hot" style="left:${n.px}%;top:${n.py}%" data-i="${i}" aria-label="${n.start ? '출발' : esc(n.letter)} 지점" title="${n.start ? '출발' : esc(n.letter)}"></button>`).join('');
 }
 
@@ -1620,7 +1736,7 @@ function showNode(i){
   const meta = metaOf(n);
   if (meta.length) h += `<div class="meta">${meta.join(' · ')}</div>`;
   if (!n.start) h += `<section class="boss" id="nmine" aria-label="출격 함대"></section><section class="boss" id="nroute" aria-label="도달 편성">${routeBlock(n)}</section><section class="boss" id="nrec" aria-label="추천 조합"></section>`;
-  h += sitHTML(n);
+  h += sitHTML(n) + supHTML(n);
   if (n.limited) h += `<div class="note">전리품 이벤트 때 적 편성이 '심해 전리품 수송대'로 바뀝니다.${n.event_task ? ' 전리품 이벤트 한정 임무 대상.' : ''}</div>`;
   const kv = [];
   if (n.ship_exp || n.user_exp) kv.push(row('경험치', `<span class="num">함선 ${n.ship_exp} · 제독 ${n.user_exp}</span>`));
@@ -1665,7 +1781,7 @@ function showNode(i){
 /* ---- 펼침 판(해역 고르기 · 해역 정보) ----
    열 때 기록을 한 단 쌓아 뒤로 가기·Esc·가림막·닫기 단추로 닫는다. 지점 말풍선이 열려 있으면 그것을 닫고 그 기록 자리를 물려받는다. */
 let layer = null, layerLv = 0;
-const LAYER_BTN = { pick:'pickb', info:'infob', about:'aboutb' };
+const LAYER_BTN = { pick:'pickb', info:'infob', about:'aboutb', shop:'shopb' }, LAYER_X = { info:'infox', about:'aboutx', shop:'shopx' };
 function showLayer(name){
   layer = name;
   $(name).classList.add('open');
@@ -1674,7 +1790,7 @@ function showLayer(name){
   if (name === 'pick') {
     renderChips(cur ? chOf(cur) : 1);
     const on = $('chips').querySelector('.on') || $('chips').querySelector('button'); if (on) on.focus();
-  } else { $(name).scrollTop = 0; $(name === 'info' ? 'infox' : 'aboutx').focus(); }
+  } else { $(name).scrollTop = 0; if (name === 'shop') renderShop(); $(LAYER_X[name]).focus(); }
 }
 function hideLayer(){
   if (!layer) return;
@@ -1703,6 +1819,8 @@ function chooseArea(t){
 $('pickb').onclick = () => openLayer('pick');
 $('infob').onclick = () => openLayer('info');
 $('infox').onclick = closeLayer;
+$('shopb').onclick = e => { e.stopPropagation(); openLayer('shop'); };
+$('shopx').onclick = closeLayer;
 $('aboutb').onclick = () => openLayer('about');
 $('aboutx').onclick = closeLayer;
 $('scrim').onclick = closeLayer;
@@ -1711,7 +1829,8 @@ $('scrim').onclick = closeLayer;
    본문은 JSON 문자열, Content-Type은 text/plain(CORS 미리 묻기를 피함). 중계가 비공개 저장소에 이슈로 만든다.
    열 때 기록을 한 단 쌓아(지점 상세·정보 판 위에 얹힘) 뒤로 가기·Esc·취소·×로 닫는다. */
 const REPORT_URL = 'https://script.google.com/macros/s/AKfycbw8Cs7SevLoHokhxTA_SeG_HWf3u8lZtfBdMRVijZXzU1EHS_qK4_LsywpC9nRGTyns/exec';
-const REPORT_TAG = 'wsgrMapGuide-report-v1', SITE_UPDATED = '2026-12-24', K_DEV = 'wsgr_map_devid', REPORT_MAX = 1000;
+const REPORT_TAG = 'wsgrMapGuide-report-v1', SITE_UPDATED = '2026-12-27', K_DEV = 'wsgr_map_devid', REPORT_MAX = 1000;
+$('upd').textContent = SITE_UPDATED;
 const REPORT_ERR = {
   cooldown: '방금 보내셨습니다. 2분 뒤 다시 보내 주세요.',
   daily_limit: '오늘 접수 한도가 찼습니다. 내일 다시 보내 주세요.',
@@ -1752,7 +1871,7 @@ function repContext(from){
   const page = cur ? cur.title + (node ? ' ' + node : '') : '-';
   const screen = `${window.innerWidth}×${window.innerHeight}`, ua = uaShort();
   const text = [
-    '해역: ' + (cur ? `${cur.title} ${cur.name.ko || cur.name.zh}` : '-'),
+    '해역: ' + (cur ? `${cur.title}${cur.label ? ` (${cur.label})` : ''} ${cur.name.ko || cur.name.zh}` : '-'),
     '지점: ' + (node || '없음'),
     '열었던 곳: ' + (FROM_KO[from] || from),
     '화면: ' + screen,

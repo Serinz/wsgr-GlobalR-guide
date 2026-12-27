@@ -1,0 +1,60 @@
+<!doctype html>
+<html lang="ru">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Рецепты · Справочник WSGirlobalR</title>
+<link rel="icon" type="image/png" sizes="32x32" href="../img/ui/icon-32.png">
+<link rel="icon" type="image/png" sizes="192x192" href="../img/ui/icon-192.png">
+<link rel="apple-touch-icon" href="../img/ui/icon-180.png">
+<link rel="stylesheet" href="dogam.css?v=61e106b4">
+</head>
+<body>
+<nav class="bar"><a href="sea.html">Карты</a><a href="ship.html">Корабли</a><a href="equip.html">Снаряж.</a><a href="#dish" data-k="dish">Рецепты</a><a href="#desk" data-k="desk">Экспонаты</a><a href="school.html">Академия</a><a href="quiz.html">Викторина</a><a href="fleet.html">Порт</a><span class="ver num" id="ver"></span><a class="lg" href="../en/goods.html" lang="en" hreflang="en">English</a><a class="lg" href="../ja/goods.html" lang="ja" hreflang="ja">日本語（中国版）</a><a class="lg" href="../goods.html" lang="ko" hreflang="ko">한국어</a><a href="credits.html" class="cr" aria-label="О справочнике" title="О справочнике">ⓘ</a></nav>
+<main>
+  <div class="find"><input id="q" type="search" placeholder="Название, эффект или китайское имя" aria-label="Поиск" autocomplete="off">
+    <select id="fk" aria-label="Характеристики"></select><select id="fc" aria-label="Страна"></select></div>
+  <p class="cnt" id="cnt" role="status"></p>
+  <ul class="gl" id="gl"></ul>
+</main>
+<script src="names.js?v=61e106b4"></script>
+<script src="calc.js?v=61e106b4"></script>
+<script src="dogam.js?v=61e106b4"></script>
+<script>
+
+let J, kind = 'dish';
+const REG = {dish:'dishes', desk:'desks'}, NAME = Object.fromEntries([...STAT, ['speed', 'Скорость']]);
+const load = () => { J = My.read(); J.port = portFix(J.port); };
+function fill(){
+  const L = PORT[kind], ks = [...new Set(L.flatMap(x => Object.keys(x.st)))].sort((a, b) => Object.keys(NAME).indexOf(a) - Object.keys(NAME).indexOf(b)), cs = new Set(L.flatMap(x => x.co || []));
+  $('fk').innerHTML = '<option value="">Все характеристики</option>' + ks.map(k => `<option value="${k}">${NAME[k]}</option>`).join('') + (L.some(x => !Object.keys(x.st).length) ? '<option value="etc">Другие эффекты</option>' : '');
+  $('fc').innerHTML = '<option value="">Все страны</option><option value="0">Без ограничения по стране</option>' + PORT.co.filter(([c]) => cs.has(c)).map(([c, n]) => `<option value="${c}">${esc(n)}</option>`).join('');
+}
+function draw(){
+  const hit = finder($('q').value), k = $('fk').value, c = $('fc').value, p = J.port;
+  const L = PORT[kind].filter(x => hit([kz(x.name), x.name.zh, kz(x.ef), kz(x.who)].map(norm)) && (!k || (k === 'etc' ? !Object.keys(x.st).length : k in x.st)) && (!c || (+c ? x.co?.includes(+c) : !x.co)));
+  $('cnt').textContent = `Предметов: ${L.length}` + (p[REG[kind]].length ? ` · добавлено: ${p[REG[kind]].length}` : '');
+  $('gl').innerHTML = L.map(x => {
+    const on = p[REG[kind]].includes(x.cid), ef = kz(x.ef), ds = kz(x.desc).replace(ef, '').trim();
+    return `<li><img src="../img/goods/${x.cid}.webp" alt="" loading="lazy"><h3>${esc(kz(x.name))}${x.star ? `<small>${'★'.repeat(x.star)}</small>` : ''}</h3><div class="ef">${esc(kind === 'dish' ? `${kz(x.who)} ${ef}` : ef)}</div>${kind === 'dish' ? `<div class="gm num"><span>${x.min} мин</span><span>Топливо ${x.use[0]}</span><span>Боеприпасы ${x.use[1]}</span><span>Сталь ${x.use[2]}</span><span>Бокситы ${x.use[3]}</span></div>` : ''}${ds ? `<p>${esc(ds)}</p>` : '<p></p>'}<button type="button" class="btn${on ? ' in' : ''}" data-c="${x.cid}" aria-pressed="${on}">${on ? 'Добавлено' : 'В мой порт'}</button></li>`;
+  }).join('') || '<li class="none">Ничего не найдено.</li>';
+}
+$('gl').onclick = e => {
+  const b = e.target.closest('[data-c]'); if (!b) return; load();
+  const p = J.port, a = p[REG[kind]], c = +b.dataset.c, i = a.indexOf(c), nm = kz(PORT[kind].find(x => x.cid === c).name);
+  if (i < 0) a.push(c); else { a.splice(i, 1); if (kind === 'dish') { if (p.dish === c) p.dish = 0; } else p.desk = p.desk.filter(x => x !== c); }
+  if (!My.write(J)) return load();
+  draw(); $('gl').querySelector(`[data-c="${c}"]`)?.focus({preventScroll:true});
+  toast(i < 0 ? `${nm}: добавлено` : `${nm}: удалено`, i < 0 ? 'Применить в моём порту' : '', 'fleet.html#port');
+};
+$('q').oninput = $('fk').onchange = $('fc').onchange = draw;
+function route(){
+  kind = location.hash === '#desk' ? 'desk' : 'dish'; document.title = `${kind === 'desk' ? 'Экспонаты' : 'Рецепты'} · Справочник WSGirlobalR`;
+  document.querySelectorAll('[data-k]').forEach(a => a.classList.toggle('on', a.dataset.k === kind));
+  $('q').value = ''; fill(); draw(); SC.scrollTop = 0;
+}
+loadPort().then(() => { $('ver').textContent = PORT.version; load(); route(); addEventListener('hashchange', route); addEventListener('storage', e => { if (e.key === KEY) { load(); draw(); } }); addEventListener('pageshow', e => { if (e.persisted) { load(); draw(); } }); })
+  .catch(() => $('cnt').textContent = 'Не удалось загрузить данные.');
+</script>
+</body>
+</html>

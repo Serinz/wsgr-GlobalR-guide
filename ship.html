@@ -7,10 +7,10 @@
 <link rel="icon" type="image/png" sizes="32x32" href="img/ui/icon-32.png">
 <link rel="icon" type="image/png" sizes="192x192" href="img/ui/icon-192.png">
 <link rel="apple-touch-icon" href="img/ui/icon-180.png">
-<link rel="stylesheet" href="dogam.css?v=b23bcaeb">
+<link rel="stylesheet" href="dogam.css?v=61e106b4">
 </head>
 <body>
-<nav class="bar"><a href="sea.html" id="toMap">해역</a><a href="#" class="on">함선</a><a href="equip.html">장비</a><a href="goods.html#dish">요리</a><a href="goods.html#desk">전시품</a><a href="school.html">학원</a><a href="quiz.html">퀴즈</a><a href="fleet.html">내 모항</a><span class="ver num" id="ver"></span><a class="lg" href="en/ship.html" lang="en" hreflang="en">English</a><a href="credits.html" class="cr" aria-label="크레딧" title="크레딧">ⓘ</a></nav>
+<nav class="bar"><a href="sea.html" id="toMap">해역</a><a href="#" class="on">함선</a><a href="equip.html">장비</a><a href="goods.html#dish">요리</a><a href="goods.html#desk">전시품</a><a href="school.html">학원</a><a href="quiz.html">퀴즈</a><a href="fleet.html">내 모항</a><span class="ver num" id="ver"></span><a class="lg" href="en/ship.html" lang="en" hreflang="en">English</a><a class="lg" href="ja/ship.html" lang="ja" hreflang="ja">日本語（中国版）</a><a class="lg" href="ru/ship.html" lang="ru" hreflang="ru">Русский</a><a href="credits.html" class="cr" aria-label="크레딧" title="크레딧">ⓘ</a></nav>
 <main>
   <div id="list">
     <div class="find">
@@ -25,9 +25,9 @@
   </div>
   <article id="doc" hidden></article>
 </main>
-<script src="names.js?v=b23bcaeb"></script>
-<script src="calc.js?v=b23bcaeb"></script>
-<script src="dogam.js?v=b23bcaeb"></script>
+<script src="names.js?v=61e106b4"></script>
+<script src="calc.js?v=61e106b4"></script>
+<script src="dogam.js?v=61e106b4"></script>
 <script>
 const MAP = 'sea.html';
 const GROUP = {4:'보스 노드 한정', 3:'희귀', 2:'고급', 1:'일반'};
@@ -136,10 +136,12 @@ function route(){
   if (!s && !a) { $('doc').hidden = true; $('list').hidden = false; document.title = '함선 · WSGirlobalR 도감'; SC.scrollTop = scrollKeep; return; }
   if (!$('list').hidden) scrollKeep = SC.scrollTop;
   if (a) { cur = a; fcid = +cid || a.forms[0].cid; drawAbyss(); $('list').hidden = true; $('doc').hidden = false; SC.scrollTop = 0; return; }
+  const h = location.hash;
   Names.json(`data/ship/${no}.json`).then(d => {
+    if (location.hash !== h) return;      // 그사이 다른 곳으로 옮겼으면 버린다
     if (cur !== d) LV = null; cur = d; fcid = +cid || d.forms[0].cid;
     drawDoc(); $('list').hidden = true; $('doc').hidden = false; SC.scrollTop = 0;
-  }).catch(() => { $('doc').innerHTML = '<p class="none">자료를 읽지 못했습니다.</p>'; $('list').hidden = true; $('doc').hidden = false; });
+  }).catch(() => { if (location.hash !== h) return; $('doc').innerHTML = '<p class="none">자료를 읽지 못했습니다.</p>'; $('list').hidden = true; $('doc').hidden = false; });
 }
 Promise.all([Names.json('data/ships.json'), Names.json('data/abyss.json')]).then(([j, y]) => {
   IDX = j; AB = y.docs; AB.forEach(d => d.forms.forEach(f => { f.k = [kz(f.name), f.name.zh, ...(f.q || [])].map(norm); })); $('ver').textContent = j.version;

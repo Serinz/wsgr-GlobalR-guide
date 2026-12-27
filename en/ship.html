@@ -7,10 +7,10 @@
 <link rel="icon" type="image/png" sizes="32x32" href="../img/ui/icon-32.png">
 <link rel="icon" type="image/png" sizes="192x192" href="../img/ui/icon-192.png">
 <link rel="apple-touch-icon" href="../img/ui/icon-180.png">
-<link rel="stylesheet" href="dogam.css?v=b23bcaeb">
+<link rel="stylesheet" href="dogam.css?v=61e106b4">
 </head>
 <body>
-<nav class="bar"><a href="sea.html" id="toMap">Maps</a><a href="#" class="on">Ships</a><a href="equip.html">Gear</a><a href="goods.html#dish">Recipes</a><a href="goods.html#desk">Displays</a><a href="school.html">Academy</a><a href="quiz.html">Quiz</a><a href="fleet.html">Harbor</a><span class="ver num" id="ver"></span><a class="lg" href="../ship.html" lang="ko" hreflang="ko">한국어</a><a href="credits.html" class="cr" aria-label="Credits" title="Credits">ⓘ</a></nav>
+<nav class="bar"><a href="sea.html" id="toMap">Maps</a><a href="#" class="on">Ships</a><a href="equip.html">Gear</a><a href="goods.html#dish">Recipes</a><a href="goods.html#desk">Displays</a><a href="school.html">Academy</a><a href="quiz.html">Quiz</a><a href="fleet.html">Harbor</a><span class="ver num" id="ver"></span><a class="lg" href="../ship.html" lang="ko" hreflang="ko">한국어</a><a class="lg" href="../ja/ship.html" lang="ja" hreflang="ja">日本語（中国版）</a><a class="lg" href="../ru/ship.html" lang="ru" hreflang="ru">Русский</a><a href="credits.html" class="cr" aria-label="Credits" title="Credits">ⓘ</a></nav>
 <main>
   <div id="list">
     <div class="find">
@@ -25,9 +25,9 @@
   </div>
   <article id="doc" hidden></article>
 </main>
-<script src="names.js?v=b23bcaeb"></script>
-<script src="calc.js?v=b23bcaeb"></script>
-<script src="dogam.js?v=b23bcaeb"></script>
+<script src="names.js?v=61e106b4"></script>
+<script src="calc.js?v=61e106b4"></script>
+<script src="dogam.js?v=61e106b4"></script>
 <script>
 const MAP = 'sea.html';
 const GROUP = {4:'Boss node only', 3:'Rare', 2:'Advanced', 1:'Normal'};
@@ -136,10 +136,12 @@ function route(){
   if (!s && !a) { $('doc').hidden = true; $('list').hidden = false; document.title = 'Ships · WSGirlobalR Guide'; SC.scrollTop = scrollKeep; return; }
   if (!$('list').hidden) scrollKeep = SC.scrollTop;
   if (a) { cur = a; fcid = +cid || a.forms[0].cid; drawAbyss(); $('list').hidden = true; $('doc').hidden = false; SC.scrollTop = 0; return; }
+  const h = location.hash;
   Names.json(`data/ship/${no}.json`).then(d => {
+    if (location.hash !== h) return;
     if (cur !== d) LV = null; cur = d; fcid = +cid || d.forms[0].cid;
     drawDoc(); $('list').hidden = true; $('doc').hidden = false; SC.scrollTop = 0;
-  }).catch(() => { $('doc').innerHTML = '<p class="none">Could not load the data.</p>'; $('list').hidden = true; $('doc').hidden = false; });
+  }).catch(() => { if (location.hash !== h) return; $('doc').innerHTML = '<p class="none">Could not load the data.</p>'; $('list').hidden = true; $('doc').hidden = false; });
 }
 Promise.all([Names.json('data/ships.json'), Names.json('data/abyss.json')]).then(([j, y]) => {
   IDX = j; AB = y.docs; AB.forEach(d => d.forms.forEach(f => { f.k = [kz(f.name), f.name.zh, ...(f.q || [])].map(norm); })); $('ver').textContent = j.version;

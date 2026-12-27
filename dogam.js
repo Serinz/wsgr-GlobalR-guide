@@ -26,3 +26,5 @@ function backBar(on, name){
   if (!b) { b = document.createElement('div'); b.id = 'bk'; b.innerHTML = '<button type="button"></button>'; document.querySelector('.bar').after(b); b.firstChild.onclick = () => { if (history.state?.up) history.back(); else location.hash = ''; }; }
   b.firstChild.textContent = name; b.hidden = !on;
 }
+/* 탭 줄이 화면보다 길면(러시아어판) 지금 탭이 보이게 민다 */
+{ const b = document.querySelector('.bar'), a = b?.querySelector('a.on'); if (a && b.scrollWidth > b.clientWidth) b.scrollLeft = a.offsetLeft - (b.clientWidth - a.offsetWidth) / 2; }

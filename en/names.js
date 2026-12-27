@@ -1,7 +1,7 @@
 
 const Names = (() => {
   const SEC = {s:'ship', c:'class', n:'class_no', e:'equip', k:'skin', a:'skill', i:'item', d:'dish', f:'furniture', m:'map', x:'enemy', g:'formation'};
-  const EN = document.documentElement.lang === 'en';
+  const EN = document.documentElement.lang !== 'ko';
   const LOCAL = /^(localhost|127\.0\.0\.1)$/.test(location.hostname), KEY = 'wsgr.names.ko';
   const URL_ = LOCAL ? 'data/names.json' : 'https://raw.githubusercontent.com/Serinz/wsgr-GlobalR-patch/main/ko/names.json';
   const good = j => j && j.schema === 1 && j.lang === 'ko' && j.names ? j : null;
@@ -21,7 +21,7 @@ const Names = (() => {
   }
 
   const again = u => fetch(u).catch(() => new Promise(r => setTimeout(r, 700)).then(() => fetch(u)));
-  const json = u => Promise.all([again(u + '?v=b23bcaeb').then(r => r.ok ? r.json() : null), ready]).then(([d]) => put(d));
+  const json = u => Promise.all([again(u + '?v=61e106b4').then(r => r.ok ? r.json() : null), ready]).then(([d]) => put(d));
 
   addEventListener('click', e => { const a = e.target.closest?.('a.lg'); if (!a) return; if (!a.closest('.lgp')) a.hash = location.hash; try { localStorage.setItem('wsgr.lang', a.lang); } catch (x) {}
     if (e.ctrlKey || e.metaKey || e.shiftKey || e.altKey) return;
@@ -34,6 +34,6 @@ const Names = (() => {
 /* 새 판이 올라왔는데 옛 화면이 열렸으면 화면(주소)마다 한 번만 새로 읽는다 */
 fetch('ver.json', {cache:'no-store'}).then(r => r.json()).then(({v}) => {
   const k = 'wsgr.ver' + location.pathname;
-  if (v === 'b23bcaeb' || sessionStorage.getItem(k) === v) return;
+  if (v === '61e106b4' || sessionStorage.getItem(k) === v) return;
   sessionStorage.setItem(k, v); location.reload();
 }).catch(() => {});

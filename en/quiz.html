@@ -7,10 +7,10 @@
 <link rel="icon" type="image/png" sizes="32x32" href="../img/ui/icon-32.png">
 <link rel="icon" type="image/png" sizes="192x192" href="../img/ui/icon-192.png">
 <link rel="apple-touch-icon" href="../img/ui/icon-180.png">
-<link rel="stylesheet" href="dogam.css?v=b23bcaeb">
+<link rel="stylesheet" href="dogam.css?v=61e106b4">
 </head>
 <body>
-<nav class="bar"><a href="sea.html">Maps</a><a href="ship.html">Ships</a><a href="equip.html">Gear</a><a href="goods.html#dish">Recipes</a><a href="goods.html#desk">Displays</a><a href="school.html">Academy</a><a href="#" class="on">Quiz</a><a href="fleet.html">Harbor</a><span class="ver num" id="ver"></span><a class="lg" href="../quiz.html" lang="ko" hreflang="ko">한국어</a><a href="credits.html" class="cr" aria-label="Credits" title="Credits">ⓘ</a></nav>
+<nav class="bar"><a href="sea.html">Maps</a><a href="ship.html">Ships</a><a href="equip.html">Gear</a><a href="goods.html#dish">Recipes</a><a href="goods.html#desk">Displays</a><a href="school.html">Academy</a><a href="#" class="on">Quiz</a><a href="fleet.html">Harbor</a><span class="ver num" id="ver"></span><a class="lg" href="../quiz.html" lang="ko" hreflang="ko">한국어</a><a class="lg" href="../ja/quiz.html" lang="ja" hreflang="ja">日本語（中国版）</a><a class="lg" href="../ru/quiz.html" lang="ru" hreflang="ru">Русский</a><a href="credits.html" class="cr" aria-label="Credits" title="Credits">ⓘ</a></nav>
 <main class="qz">
   <aside id="qpick" aria-label="Choose a question">
     <div class="find"><input id="q" type="search" placeholder="Search questions" aria-label="Search questions" autocomplete="off"><button type="button" id="qx">Close</button></div>
@@ -25,13 +25,14 @@
   </article>
 </main>
 <div id="toast" role="status" hidden></div>
-<script src="names.js?v=b23bcaeb"></script>
-<script src="dogam.js?v=b23bcaeb"></script>
+<script src="names.js?v=61e106b4"></script>
+<script src="dogam.js?v=61e106b4"></script>
 <script>
 
 const KEY = 'wsgr.quiz', KIND = [['o', 'Correct'], ['x', 'Wrong'], ['', 'Left']];
 let Q = [], REC = {}, cur = 1, kind = null, tm = 0;
-try { REC = JSON.parse(localStorage.getItem(KEY)) || {}; } catch (e) {}
+const read = () => { try { const j = JSON.parse(localStorage.getItem(KEY)); REC = j && typeof j === 'object' ? j : {}; } catch (e) { REC = {}; } };
+read();
 const save = () => { try { localStorage.setItem(KEY, JSON.stringify(REC)); } catch (e) {} };
 const got = n => [...(REC[n] || '')].map(Number);
 const done = n => Q[n - 1][2].every(a => got(n).includes(a));
@@ -84,6 +85,9 @@ addEventListener('keydown', e => {
   else { const i = '1234'.indexOf(e.key), j = 'abcd'.indexOf(e.key.toLowerCase()); if (e.key.length === 1 && (i >= 0 || j >= 0)) choose(Math.max(i, j)); }
 });
 addEventListener('hashchange', () => Q.length && route());
+
+addEventListener('storage', e => { if (e.key === KEY || e.key === null) { read(); if (Q.length) all(); } });
+addEventListener('pageshow', e => { if (e.persisted) { read(); if (Q.length) all(); } });
 Names.json('data/quiz.json').then(j => { Q = j.q; Q.forEach(q => q.k = [q[0], ...q[1]].map(norm)); route(); }).catch(() => $('qb').innerHTML = '<p class="empty">Could not load the data.</p>');
 fetch('data/maps.json').then(r => r.json()).then(j => $('ver').textContent = j.version).catch(() => {});
 </script>

@@ -1,0 +1,53 @@
+<!doctype html>
+<html lang="ru">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Академия · Справочник WSGirlobalR</title>
+<link rel="icon" type="image/png" sizes="32x32" href="../img/ui/icon-32.png">
+<link rel="icon" type="image/png" sizes="192x192" href="../img/ui/icon-192.png">
+<link rel="apple-touch-icon" href="../img/ui/icon-180.png">
+<link rel="stylesheet" href="dogam.css?v=61e106b4">
+</head>
+<body>
+<nav class="bar"><a href="sea.html">Карты</a><a href="ship.html">Корабли</a><a href="equip.html">Снаряж.</a><a href="goods.html#dish">Рецепты</a><a href="goods.html#desk">Экспонаты</a><a href="#" class="on">Академия</a><a href="quiz.html">Викторина</a><a href="fleet.html">Порт</a><span class="ver num" id="ver"></span><a class="lg" href="../en/school.html" lang="en" hreflang="en">English</a><a class="lg" href="../ja/school.html" lang="ja" hreflang="ja">日本語（中国版）</a><a class="lg" href="../school.html" lang="ko" hreflang="ko">한국어</a><a href="credits.html" class="cr" aria-label="О справочнике" title="О справочнике">ⓘ</a></nav>
+<main class="sch">
+  <div class="find"><input id="q" type="search" placeholder="Название тактики, эффект или китайское имя" aria-label="Поиск тактик" autocomplete="off"><span class="seg" id="ty" role="group" aria-label="Вид тактики"></span><button type="button" class="nfo" id="nf" aria-label="Об академии">ⓘ</button></div>
+  <div id="ls"></div>
+  <p class="none" id="none" hidden>Тактики не найдены.</p>
+</main>
+<dialog id="pick" class="small"></dialog>
+<script src="names.js?v=61e106b4"></script>
+<script src="calc.js?v=61e106b4"></script>
+<script src="dogam.js?v=61e106b4"></script>
+<script>
+
+let ty = 0;
+const D = $('pick');
+D.onclose = () => { if (history.state?.dlg) history.back(); };
+D.onclick = e => { if (e.target === D || e.target.closest('[data-x]')) D.close(); };
+addEventListener('popstate', () => { if (D.open) D.close(); });
+$('nf').onclick = () => {
+  D.innerHTML = `<div class="dh"><b>Об академии</b><button type="button" data-x aria-label="Закрыть">×</button></div><div class="nf">
+    <h3>Выбор тактик</h3><p>С уровня ${SCHOOL.open} корабль может взять одну атакующую, одну защитную и одну особую тактику, всего три. Тактику можно поставить, изучив её до уровня 1.</p>
+    <h3>Опыт</h3><p>Для уровней 1, 2 и 3 нужно ${SCHOOL.tac[0].exp.join('/')}. Опыт не даётся в главах 1–4 (кроме 2-5 и 2-6), на учениях, на учениях с друзьями и на картах событий обычной сложности.</p>
+    <h3>Стоимость</h3><p>Оплачивается ядрами модернизации в начале изучения. Если прервать изучение, прогресс сохранится, но ядра не вернутся, и продолжение снова придётся оплатить. Стоимость вида 3/5/7 указана для начала с уровня 0, 1 и 2.</p>
+    <h3>Суммирование</h3><p>Тактика, действующая на весь флот, срабатывает один раз, даже если её взяли несколько кораблей.</p></div>`;
+  D.setAttribute('aria-label', 'Об академии'); D.showModal(); history.pushState({dlg:1}, '');
+};
+const one = a => [...new Set(a)].join('/');
+function draw(){
+  const hit = finder($('q').value); let n = 0;
+  $('ls').innerHTML = SCHOOL.teach.map((t, i) => {
+    const L = SCHOOL.tac.filter(q => q.g === i && (!ty || q.t === ty) && hit([kz(q.name), q.name.zh, tacTx(q), TT[q.t]].map(norm))); n += L.length;
+    return L.length ? `<section><header><img src="../img/teacher/${t.pic}.webp" alt="" width="84" height="84"><h2>${esc(kz(t.name))}</h2>${t.buy ? `<p class="num">Магазин трофеев · ${esc(kz(t.buy.item))} · трофеев: ${t.buy.spoils}</p>` : '<p>Доступен с начала</p>'}</header><ul class="gl tk">${L.map(q => `<li><img src="../img/tac/${q.id}.webp" alt="" loading="lazy"><h3>${esc(kz(q.name))}<small>${TT[q.t]}${q.ton ? ` · Только ${STON[q.ton]}` : ''}</small></h3><div class="ef num">${esc(tacTx(q))}</div><p>${esc(kz(q.by))}</p><div class="gm num" title="Стоимость"><img src="../img/tac/c${q.core}.webp" alt=""><span>${esc(kz(q.res))} ${one(q.cost)}</span></div></li>`).join('')}</ul></section>` : '';
+  }).join('');
+  $('none').hidden = !!n;
+}
+const seg = () => $('ty').innerHTML = ['Все', ...TT.slice(1)].map((t, i) => `<button type="button" data-t="${i}" aria-pressed="${i === ty}">${t}</button>`).join('');
+$('ty').onclick = e => { const b = e.target.closest('button'); if (!b) return; ty = +b.dataset.t; seg(); draw(); SC.scrollTop = 0; $('ty').children[ty].focus({preventScroll:true}); };
+$('q').oninput = draw;
+loadSchool().then(() => { $('ver').textContent = SCHOOL.version; seg(); draw(); }).catch(() => { $('none').hidden = false; $('none').textContent = 'Не удалось загрузить данные.'; });
+</script>
+</body>
+</html>
