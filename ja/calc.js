@@ -165,6 +165,8 @@ const tacTx = (q, lv) => {
   const a = q.lv.map(x => kz(x).replace(/\s*[(（][^()（）]*重複[^()（）]*[)）]/g, '').split(/(\d+)/));
   return lv ? a[lv - 1].join('') : a[0].map((p, i) => i % 2 && a.some(x => x[i] !== p) ? a.map(x => x[i]).join('/') : p).join('');
 };
+
+const sayQ = t => `“${t.replace(/\s*\n\s*/g, ' ').replace(/“/g, '‘').replace(/”/g, '’').replace(/"([^"]*)"/g, '‘$1’')}”`;
 const slotN = f => Math.max(f.slots, f.equip.length);
 
 const fresh = f => ({lv:f.min_lv, up:Object.fromEntries(UPS.map(([k]) => [k, 0])), sk:{t:f.skills[0]?.t || 0, lv:f.skills[0]?.lo || 0}, eq:Array.from({length:slotN(f)}, (_, i) => f.equip[i]?.cid || 0), tac:tacOf(), vow:false, love:50});

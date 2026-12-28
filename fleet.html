@@ -7,7 +7,7 @@
 <link rel="icon" type="image/png" sizes="32x32" href="img/ui/icon-32.png">
 <link rel="icon" type="image/png" sizes="192x192" href="img/ui/icon-192.png">
 <link rel="apple-touch-icon" href="img/ui/icon-180.png">
-<link rel="stylesheet" href="dogam.css?v=627add65">
+<link rel="stylesheet" href="dogam.css?v=96ab1401">
 </head>
 <body>
 <nav class="bar"><a href="sea.html">해역</a><a href="ship.html">함선</a><a href="equip.html">장비</a><a href="goods.html#dish">요리</a><a href="goods.html#desk">전시품</a><a href="school.html">학원</a><a href="quiz.html">퀴즈</a><a href="#" class="on">내 모항</a><span class="ver num" id="ver"></span><details class="lgm"><summary>한국어</summary><nav aria-label="Language"><a class="lg" href="en/fleet.html" lang="en" hreflang="en">English</a><a class="lg" href="ja/fleet.html" lang="ja" hreflang="ja">日本語（中国版）</a><a class="lg" href="ru/fleet.html" lang="ru" hreflang="ru">Русский</a></nav></details><a href="credits.html" class="cr" aria-label="크레딧" title="크레딧">ⓘ</a></nav>
@@ -28,10 +28,10 @@
   <article id="edit" hidden></article>
 </main>
 <dialog id="pick"></dialog>
-<script src="lang.js?v=627add65"></script>
-<script src="names.js?v=627add65"></script>
-<script src="calc.js?v=627add65"></script>
-<script src="dogam.js?v=627add65"></script>
+<script src="lang.js?v=96ab1401"></script>
+<script src="names.js?v=96ab1401"></script>
+<script src="calc.js?v=96ab1401"></script>
+<script src="dogam.js?v=96ab1401"></script>
 <script>
 let J = My.read(), EQ = new Map(), EQL = [], E = null;   // E = 편집 중인 함선 {s, f}
 const DOC = {}, form = s => DOC[s.no]?.forms.find(f => f.cid === s.cid);
@@ -124,6 +124,22 @@ function pickShip(i){
 /* ── 함선 편집 ── */
 const eqOf = s => s.eq.map(c => EQ.get(c)).filter(Boolean);
 const eqSum = (s, k) => eqOf(s).reduce((t, e) => t + (e.st[k] || 0), 0);
+/* 모항 대사(12-28). 게임과 같은 규칙: 기기 시간 7시부터 19시 전까지가 낮, 맹약한 함선은 평소 대사와 맹약 대사를 반반으로 뽑는다.
+   조건부 대사(if)는 내 모항에 그 함선이 있을 때(개조했어도 됨) 섞이거나, i 번째 대사를 대신한다. 근거는 build_ship.py 머리글 */
+const SAY = {};
+const mine = (c, wed) => J.ships.some(t => (t.cid === c || DOC[t.no]?.forms.find(x => x.cid === c)?.evo?.to === t.cid) && (!wed || t.vow));
+function sayOf(s){
+  const q = SAY[s.no]?.[s.cid]; if (!q) return '';
+  const h = new Date().getHours(), at = (s.vow && Math.random() < .5 ? 'v' : '') + (h >= 7 && h < 19 ? 'd' : 'n');
+  const on = (q.if || []).filter(x => x.at === at && (x.has || []).every(c => mine(c)) && (x.wed || []).every(c => mine(c, true)));
+  const a = [...q[at].map((x, i) => on.find(y => y.i === i)?.s || x), ...on.filter(y => y.i == null).map(y => y.s)];
+  return kz(a[Math.random() * a.length | 0]);
+}
+/* wed = 방금 맹약을 맺음: 맹약할 때의 대사 */
+function paintSay(wed){
+  const {s} = E, put = () => { if (E?.s !== s || !$('say')) return; const t = wed ? kz(SAY[s.no]?.[s.cid]?.vow) : sayOf(s); $('say').textContent = t ? sayQ(t) : ''; $('say').hidden = !t; };
+  if (SAY[s.no]) put(); else Names.json(`data/say/${s.no}.json`).then(d => { SAY[s.no] = d; put(); }).catch(() => { if (E?.s === s && $('say')) $('say').hidden = true; });
+}
 let endNick = () => {};   // 적던 별명을 마무리한다. 화면을 옮기기 전에 부른다
 function drawEdit(){
   const {s, f} = E, ups = UPS.filter(([k]) => room(f, k));
@@ -135,6 +151,7 @@ function drawEdit(){
     <div class="art"><img src="img/shipm/${esc(f.pic)}.webp" alt="${esc(kz(f.name))}" width="218" height="585"></div>
     <header class="hd"><div class="nk"><h1><button type="button" id="nick" title="별명 바꾸기">${esc(nm)}</button><input id="nin" maxlength="${NICK}" placeholder="${esc(kz(f.name))}" aria-label="별명" autocomplete="off" enterkeyhint="done" hidden></h1><div class="on"><b>${esc(kz(f.name))}</b>${f.native && f.native !== kz(f.name) ? `<span class="nat" lang="und">${esc(f.native)}</span>` : ''}</div></div>
       <div class="meta"><b>${esc(f.type_full)}</b><span>${esc(f.country)}</span><span aria-label="별 ${f.star}개">${'★'.repeat(f.star)}</span></div>
+      <p class="say" id="say"></p>
       <div class="acts">${next ? `<button type="button" class="btn pri" id="evo">개조</button>` : ''}<button type="button" class="btn" id="reset">초기화</button><button type="button" class="btn" id="del">보유 함선에서 삭제</button><a href="ship.html#${esc(s.no)}/${s.cid}">도감 보기</a></div></header>
     <div class="body">
       <section><h2>능력치<span class="cur"><span class="c-lv">레벨</span><span class="c-up">강화</span><span class="c-eq">장비</span><span class="c-pt">모항</span><span class="c-sk">스킬</span><span class="c-vw" id="cvw">맹약</span></span></h2><div class="st" id="st"></div></section>
@@ -144,12 +161,12 @@ function drawEdit(){
       ${f.skills.length ? '<section id="sk"></section>' : ''}
       <section id="tc"></section>
     </div></div>`;
-  paint(); paintEq(); paintTac(); paintLove(); if (f.skills.length) paintSk();
+  paint(); paintEq(); paintTac(); paintLove(); paintSay(); if (f.skills.length) paintSk();
   const lo = $('lo'), love = (v, el) => { s.love = v; Object.assign(s, loveFix(s)); save(); paintLove(el); };
   lo.oninput = e => love(+e.target.value || 0, e.target.type === 'number' ? e.target : null);
   lo.onchange = () => paintLove();
   /* 맹약은 호감도 100 에서 하므로 모자라면 100 으로 채운다. 풀면 한도가 100 으로 돌아온다 */
-  lo.onclick = e => { const b = e.target.closest('button'); if (!b) return; if (b.id === 'vow') { s.vow = !s.vow; love(s.vow ? Math.max(100, s.love) : s.love); paint(); } else love(loveMax(s)); };
+  lo.onclick = e => { const b = e.target.closest('button'); if (!b) return; if (b.id === 'vow') { s.vow = !s.vow; love(s.vow ? Math.max(100, s.love) : s.love); paint(); paintSay(s.vow); } else love(loveMax(s)); };
   /* 별명: 비우거나 함명과 같게 두면 함명으로 돌아간다. 다른 단추를 누르다 입력이 끝날 수 있어 화면을 다시 그리지 않고 글자만 바꾼다 */
   const nb = $('nick'), ni = $('nin');
   const done = keep => {

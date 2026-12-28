@@ -171,6 +171,8 @@ const tacTx = (q, lv) => {
   const a = q.lv.map(x => kz(x).replace(/\s*[(（][^()（）]*중첩[^()（）]*[)）]/g, '').split(/(\d+)/));
   return lv ? a[lv - 1].join('') : a[0].map((p, i) => i % 2 && a.some(x => x[i] !== p) ? a.map(x => x[i]).join('/') : p).join('');
 };
+/* 대사(12-28): 바깥에 쌍따옴표를 두르므로 글 안의 쌍따옴표는 작은따옴표로 바꾼다 */
+const sayQ = t => `“${t.replace(/\s*\n\s*/g, ' ').replace(/“/g, '‘').replace(/”/g, '’').replace(/"([^"]*)"/g, '‘$1’')}”`;
 const slotN = f => Math.max(f.slots, f.equip.length);
 /* 처음 상태: 레벨 1(개조한 함선은 개조 레벨), 강화 0, 스킬 0, 기본 장비 */
 const fresh = f => ({lv:f.min_lv, up:Object.fromEntries(UPS.map(([k]) => [k, 0])), sk:{t:f.skills[0]?.t || 0, lv:f.skills[0]?.lo || 0}, eq:Array.from({length:slotN(f)}, (_, i) => f.equip[i]?.cid || 0), tac:tacOf(), vow:false, love:50});
