@@ -7,7 +7,7 @@
 <link rel="icon" type="image/png" sizes="32x32" href="img/ui/icon-32.png">
 <link rel="icon" type="image/png" sizes="192x192" href="img/ui/icon-192.png">
 <link rel="apple-touch-icon" href="img/ui/icon-180.png">
-<link rel="stylesheet" href="dogam.css?v=96ab1401">
+<link rel="stylesheet" href="dogam.css?v=8cb2ba70">
 </head>
 <body>
 <nav class="bar"><a href="sea.html">해역</a><a href="ship.html">함선</a><a href="equip.html">장비</a><a href="goods.html#dish">요리</a><a href="goods.html#desk">전시품</a><a href="school.html">학원</a><a href="#" class="on">퀴즈</a><a href="fleet.html">내 모항</a><span class="ver num" id="ver"></span><details class="lgm"><summary>한국어</summary><nav aria-label="Language"><a class="lg" href="en/quiz.html" lang="en" hreflang="en">English</a><a class="lg" href="ja/quiz.html" lang="ja" hreflang="ja">日本語（中国版）</a><a class="lg" href="ru/quiz.html" lang="ru" hreflang="ru">Русский</a></nav></details><a href="credits.html" class="cr" aria-label="크레딧" title="크레딧">ⓘ</a></nav>
@@ -19,35 +19,40 @@
     <button type="button" class="qr" id="qr" hidden>풀이 기록 지우기</button>
   </aside>
   <article id="play">
-    <div class="qh"><button type="button" class="num" id="no" aria-controls="qpick"></button><span class="num" id="no2"></span><label><input type="checkbox" id="show">정답 표시</label></div>
+    <div class="qh"><button type="button" class="num" id="no" aria-controls="qpick"></button><span class="num" id="no2"></span><select id="set" aria-label="퀴즈 묶음"></select><label id="showl"><input type="checkbox" id="show">정답 표시</label></div>
     <div class="qb" id="qb"></div>
     <div class="qn"><button type="button" id="prev">← 이전</button><button type="button" id="next">다음 →</button></div>
   </article>
 </main>
 <div id="toast" role="status" hidden></div>
-<script src="lang.js?v=96ab1401"></script>
-<script src="names.js?v=96ab1401"></script>
-<script src="dogam.js?v=96ab1401"></script>
+<script src="lang.js?v=8cb2ba70"></script>
+<script src="names.js?v=8cb2ba70"></script>
+<script src="dogam.js?v=8cb2ba70"></script>
 <script>
-/* 퀴즈. 자료 q = [[문제, 보기 4개, 정답 번호들, 해설], ...]. 주소 #<번호> = 그 문제
-   기록 REC[번호] = 누른 보기 차례('02' = A, C). 정답을 다 찾을 때까지 고르고, 한 번이라도 틀리면 '틀림'으로 남는다
+/* 퀴즈. 자료 q = [[문제, 보기 4개, 정답 번호들, 해설], ...], set = [[첫 번호, 판, 날짜], ...]. 주소 #<번호> = 그 문제
+   정답 번호가 null 인 문제는 서버만 정답을 아는 새 문제다. 고를 수 없고 기록에도 세지 않는다. 검색은 묶음을 가리지 않는다
+   게임처럼 보기를 여러 개 고르거나 하나도 안 고르고 '제출'한다. 정답과 똑같이 골라야 '맞힘'이다
+   기록 REC[번호] = 제출한 보기 + '.' ('02.' = A, C / '.' = 안 고름). 점이 없는 것은 누르는 즉시 채점하던 때의 기록이다(정답을 다 찾았으면 끝난 문제)
    '정답 표시'는 기록을 건드리지 않고, 화면을 새로 열면 꺼져 있다 */
 const KEY = 'wsgr.quiz', KIND = [['o', '맞힘'], ['x', '틀림'], ['', '남음']];
-let Q = [], REC = {}, cur = 1, kind = null, tm = 0;
+let Q = [], SET = [[1]], REC = {}, cur = 1, kind = null, tm = 0, pick = [];
 const read = () => { try { const j = JSON.parse(localStorage.getItem(KEY)); REC = j && typeof j === 'object' ? j : {}; } catch (e) { REC = {}; } };
 read();
 const save = () => { try { localStorage.setItem(KEY, JSON.stringify(REC)); } catch (e) {} };
-const got = n => [...(REC[n] || '')].map(Number);
-const done = n => Q[n - 1][2].every(a => got(n).includes(a));
-const mark = n => got(n).some(a => !Q[n - 1][2].includes(a)) ? 'x' : REC[n] && done(n) ? 'o' : '';
+const got = n => [...(REC[n] || '').replace('.', '')].map(Number);
+const has = n => !!Q[n - 1][2];
+const grp = n => SET.findLastIndex(s => n >= s[0]);
+const end_ = i => SET[i + 1] ? SET[i + 1][0] - 1 : Q.length;
+const done = n => has(n) && !!REC[n] && (REC[n].endsWith('.') || Q[n - 1][2].every(a => got(n).includes(a)));
+const mark = n => !has(n) ? '' : !REC[n] ? '' : got(n).some(a => !Q[n - 1][2].includes(a)) ? 'x' : !done(n) ? '' : Q[n - 1][2].every(a => got(n).includes(a)) ? 'o' : 'x';
 const text = () => $('q').value.trim();
-function hits(){ const f = finder(text()); return Q.map((_, i) => i + 1).filter(n => (kind === null || mark(n) === kind) && f(Q[n - 1].k)); }
+function hits(){ const f = finder(text()), g = grp(cur); return Q.map((_, i) => i + 1).filter(n => (text() || grp(n) === g) && (kind === null || has(n) && mark(n) === kind) && f(Q[n - 1].k)); }
 function toast(t, b, fn){ const e = $('toast'); e.innerHTML = `<span>${esc(t)}</span>${b ? `<button type="button">${b}</button>` : ''}`; e.hidden = false; if (b) e.lastChild.onclick = () => { e.hidden = true; fn(); }; clearTimeout(tm); tm = setTimeout(() => e.hidden = true, 5000); }
 
 function drawPick(){
-  const c = {o:0, x:0, '':0}; Q.forEach((_, i) => c[mark(i + 1)]++);
+  const c = {o:0, x:0, '':0}; Q.forEach((_, i) => { if (has(i + 1)) c[mark(i + 1)]++; });
   $('qf').innerHTML = KIND.map(([k, t]) => `<button type="button" data-k="${k}" class="k${k}" aria-pressed="${kind === k}">${t} ${c[k]}</button>`).join('');
-  $('qr').hidden = !Object.keys(REC).length;
+  $('qr').hidden = !has(cur) || !Object.keys(REC).length; $('qf').hidden = !has(cur);
   const a = hits(), tl = n => `문제 ${n}${mark(n) ? (mark(n) === 'o' ? ' 맞힘' : ' 틀림') : ''}`;
   $('qs').innerHTML = !a.length ? '<p class="empty">찾는 문제가 없습니다.</p>'
     : text() || kind !== null ? `<ul class="ql">${a.map(n => `<li><a href="#${n}" class="${mark(n)}"${n === cur ? ' aria-current="true"' : ''}><b class="num">${n}</b><span>${esc(Q[n - 1][0])}</span></a></li>`).join('')}</ul>`
@@ -55,27 +60,34 @@ function drawPick(){
 }
 function near(d){ const a = hits(); return d > 0 ? a.find(n => n > cur) : a.findLast(n => n < cur); }
 function draw(){
-  const [t, a, ok, ex] = Q[cur - 1], g = got(cur), fin = done(cur), see = $('show').checked, end = fin || see;
+  const [t, a, ok, ex] = Q[cur - 1], fin = done(cur), g = fin ? got(cur) : [], see = $('show').checked, no = !has(cur), end = !no && (fin || see), all_ = end_(grp(cur));
   document.title = `퀴즈 ${cur} · WSGirlobalR 도감`;
-  $('no').textContent = `${text() ? '검색 · ' : kind !== null ? KIND.find(x => x[0] === kind)[1] + ' · ' : ''}${cur} / ${Q.length} ▾`; $('no2').textContent = `${cur} / ${Q.length}`;
-  $('qb').innerHTML = `<h1>${esc(t)}</h1>${ok.length > 1 ? `<p class="cnt" role="status">정답 ${ok.length}개${end ? '' : ` 중 ${ok.filter(x => g.includes(x)).length}개 찾음`}</p>` : ''}
-    <div class="qa">${a.map((s, i) => { const o = ok.includes(i) && (see || g.includes(i)), x = !ok.includes(i) && g.includes(i);
-      return `<button type="button" data-i="${i}" class="${o ? 'o' : x ? 'x' : ''}"${end || o || x ? ' aria-disabled="true"' : ''}><u>${'ABCD'[i]}</u><span>${esc(s)}</span>${o ? '<em aria-label="정답">✓</em>' : x ? '<em aria-label="오답">✕</em>' : ''}</button>`; }).join('')}</div>
-    ${end ? `<div class="qe txt"><h2>해설</h2><p>${esc(ex).replace(/\n+/g, '</p><p>')}</p></div>` : ''}${g.length ? '<button type="button" class="again" id="again">다시 풀기</button>' : ''}`;
+  $('no').textContent = `${text() ? '검색 · ' : kind !== null ? KIND.find(x => x[0] === kind)[1] + ' · ' : ''}${cur} / ${all_} ▾`; $('no2').textContent = `${cur} / ${all_}`;
+  $('set').value = grp(cur); $('showl').hidden = no;
+  $('qb').innerHTML = `<h1>${esc(t)}</h1>${end && ok.length !== 1 ? `<p class="cnt" role="status">${ok.length ? `정답 ${ok.length}개` : '정답인 보기가 없습니다.'}</p>` : ''}
+    <div class="qa">${a.map((s, i) => { const o = end && ok.includes(i), x = end && !ok.includes(i) && g.includes(i), p = !end && !no && pick.includes(i);
+      return `<button type="button" data-i="${i}" class="${o ? 'o' : x ? 'x' : ''}"${no || end ? ' aria-disabled="true"' : ` aria-pressed="${p}"`}><u>${'ABCD'[i]}</u><span>${esc(s)}</span>${o ? '<em aria-label="정답">✓</em>' : x ? '<em aria-label="오답">✕</em>' : ''}</button>`; }).join('')}</div>
+    ${no || end ? '' : '<button type="button" class="send" id="send">제출</button>'}
+    ${!no && grp(cur) ? '<p class="cnt gs">이 묶음의 정답은 추측으로 찍은 것입니다. 틀려도 책임지지 못합니다.</p>' : ''}${no ? '<div class="qe na txt"><h2>정답과 해설은 어디로</h2><p>클라이언트가 바뀌면서 정답과 해설이 게임 파일에서 통째로 사라졌습니다. 이제 답은 서버만 압니다. 번역을 안 한 것이 아니라, 번역할 글이 없습니다.</p><p>문제와 보기는 한 줄도 빠짐없이 옮겼습니다. 그런데 정답을 적을 수가 없습니다. 340번까지는 다 있었는데 말입니다.</p><p>정답이 모이는 대로 추가하겠습니다.</p></div>' : ''}${end ? `<div class="qe txt"><h2>해설</h2><p>${esc(ex).replace(/\n+/g, '</p><p>')}</p></div>` : ''}${fin ? '<button type="button" class="again" id="again">다시 풀기</button>' : ''}`;
   $('prev').disabled = !near(-1); $('next').disabled = !near(1);
 }
 const all = () => { draw(); drawPick(); };
 function choose(i){
-  if ($('show').checked || done(cur) || got(cur).includes(i) || !(i in Q[cur - 1][1])) return;
-  REC[cur] = (REC[cur] || '') + i; save(); all();
+  if (!has(cur) || $('show').checked || done(cur) || !(i in Q[cur - 1][1])) return;
+  pick = pick.includes(i) ? pick.filter(x => x !== i) : [...pick, i]; draw();
   $('qb').querySelector(`[data-i="${i}"]`).focus({preventScroll:true});
+}
+function send(){
+  if (!has(cur) || $('show').checked || done(cur)) return;
+  REC[cur] = pick.sort().join('') + '.'; pick = []; save(); all(); $('again').focus({preventScroll:true});
 }
 function go(n){ if (n) { history.replaceState(history.state, '', '#' + n); route(); } }
 function open_(on){ document.body.classList.toggle("qopen", on); if (on) $('qs').querySelector('[aria-current]')?.scrollIntoView({block:'center'}); }
-function route(){ const n = +location.hash.slice(1); cur = Q[n - 1] ? n : Q.findIndex((_, i) => !mark(i + 1)) + 1 || 1; open_(false); all(); $('qb').scrollTop = 0; $('qs').querySelector('[aria-current]')?.scrollIntoView({block:'nearest'}); }
+function route(){ const n = +location.hash.slice(1), was = cur; cur = Q[n - 1] ? n : Q.findIndex((_, i) => has(i + 1) && !mark(i + 1)) + 1 || 1; if (!has(cur)) kind = null; if (cur !== was) pick = []; open_(false); all(); $('qb').scrollTop = 0; $('qs').querySelector('[aria-current]')?.scrollIntoView({block:'nearest'}); }
 
-$('qb').onclick = e => { const b = e.target.closest('button'); if (!b) return; if (b.id === 'again') { delete REC[cur]; save(); all(); $('qb').scrollTop = 0; } else choose(+b.dataset.i); };
+$('qb').onclick = e => { const b = e.target.closest('button'); if (!b) return; if (b.id === 'send') send(); else if (b.id === 'again') { delete REC[cur]; pick = []; save(); all(); $('qb').scrollTop = 0; } else choose(+b.dataset.i); };
 $('show').onchange = draw;
+$('set').onchange = e => { const i = +e.target.value; kind = null; $('q').value = ''; go(i ? SET[i][0] : Q.findIndex((_, k) => has(k + 1) && !mark(k + 1)) + 1 || 1); };
 $('prev').onclick = () => go(near(-1)); $('next').onclick = () => go(near(1));
 $('no').onclick = () => open_(true);
 $('q').oninput = all; $('qx').onclick = () => open_(false);
@@ -84,14 +96,14 @@ $('qs').onclick = e => { const a = e.target.closest('a'); if (a) { e.preventDefa
 $('qr').onclick = () => { const old = REC; REC = {}; save(); all(); toast('풀이 기록을 지웠습니다.', '되돌리기', () => { REC = old; save(); all(); }); };
 addEventListener('keydown', e => {
   if (e.target.matches('input[type=search]') || e.ctrlKey || e.metaKey || e.altKey) return;
-  if (e.key === 'Escape') open_(false); else if (e.key === 'ArrowLeft') go(near(-1)); else if (e.key === 'ArrowRight') go(near(1));
+  if (e.key === 'Escape') open_(false); else if (e.key === 'ArrowLeft') go(near(-1)); else if (e.key === 'ArrowRight') go(near(1)); else if (e.key === 'Enter' && !e.target.closest('a, button, select, input')) send();
   else { const i = '1234'.indexOf(e.key), j = 'abcd'.indexOf(e.key.toLowerCase()); if (e.key.length === 1 && (i >= 0 || j >= 0)) choose(Math.max(i, j)); }
 });
 addEventListener('hashchange', () => Q.length && route());
 /* 다른 탭에서 풀거나 내 모항에서 불러온 기록 반영 */
 addEventListener('storage', e => { if (e.key === KEY || e.key === null) { read(); if (Q.length) all(); } });
 addEventListener('pageshow', e => { if (e.persisted) { read(); if (Q.length) all(); } });
-Names.json('data/quiz.json').then(j => { Q = j.q; Q.forEach(q => q.k = [q[0], ...q[1]].map(norm)); route(); }).catch(() => $('qb').innerHTML = '<p class="empty">자료를 읽지 못했습니다.</p>');
+Names.json('data/quiz.json').then(j => { Q = j.q; SET = [[1], ...(j.set || [])]; $('set').innerHTML = SET.map((s, i) => `<option value="${i}">${i ? `${esc(s[1])} (${esc(s[2])})` : '이전 퀴즈'}</option>`).join(''); Q.forEach(q => q.k = [q[0], ...q[1]].map(norm)); route(); }).catch(() => $('qb').innerHTML = '<p class="empty">자료를 읽지 못했습니다.</p>');
 fetch('data/maps.json').then(r => r.json()).then(j => $('ver').textContent = j.version).catch(() => {});
 </script>
 </body>

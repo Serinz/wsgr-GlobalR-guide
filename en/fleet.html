@@ -7,7 +7,7 @@
 <link rel="icon" type="image/png" sizes="32x32" href="../img/ui/icon-32.png">
 <link rel="icon" type="image/png" sizes="192x192" href="../img/ui/icon-192.png">
 <link rel="apple-touch-icon" href="../img/ui/icon-180.png">
-<link rel="stylesheet" href="dogam.css?v=96ab1401">
+<link rel="stylesheet" href="dogam.css?v=8cb2ba70">
 </head>
 <body>
 <nav class="bar"><a href="sea.html">Maps</a><a href="ship.html">Ships</a><a href="equip.html">Gear</a><a href="goods.html#dish">Recipes</a><a href="goods.html#desk">Displays</a><a href="school.html">Academy</a><a href="quiz.html">Quiz</a><a href="#" class="on">Harbor</a><span class="ver num" id="ver"></span><details class="lgm"><summary>English</summary><nav aria-label="Language"><a class="lg" href="../fleet.html" lang="ko" hreflang="ko">한국어</a><a class="lg" href="../ja/fleet.html" lang="ja" hreflang="ja">日本語（中国版）</a><a class="lg" href="../ru/fleet.html" lang="ru" hreflang="ru">Русский</a></nav></details><a href="credits.html" class="cr" aria-label="Credits" title="Credits">ⓘ</a></nav>
@@ -28,10 +28,10 @@
   <article id="edit" hidden></article>
 </main>
 <dialog id="pick"></dialog>
-<script src="lang.js?v=96ab1401"></script>
-<script src="names.js?v=96ab1401"></script>
-<script src="calc.js?v=96ab1401"></script>
-<script src="dogam.js?v=96ab1401"></script>
+<script src="lang.js?v=8cb2ba70"></script>
+<script src="names.js?v=8cb2ba70"></script>
+<script src="calc.js?v=8cb2ba70"></script>
+<script src="dogam.js?v=8cb2ba70"></script>
 <script>
 let J = My.read(), EQ = new Map(), EQL = [], E = null;
 const DOC = {}, form = s => DOC[s.no]?.forms.find(f => f.cid === s.cid);
@@ -373,7 +373,7 @@ const list = (a, ok) => Array.isArray(a) ? [...new Set(a.filter(ok))] : null;
 const EXT = {
   sea:['wsgr.sea.done', j => obj(j, 200, /^[\w-]{1,12}$/, a => list(a, x => typeof x === 'string' && /^~?[A-Z]\d{0,2}$/.test(x))?.sort())],
   buff:['wsgr.sea.buff', j => obj(j, 100, /^\d{1,6}$/, a => list(a, x => Number.isInteger(x) && x > 0 && x < 1e6)?.slice(0, 500).sort((x, y) => x - y))],
-  quiz:['wsgr.quiz', j => obj(j, 2000, /^\d{1,4}$/, v => typeof v === 'string' && /^[0-3]{1,4}$/.test(v) ? [...new Set(v)].join('') : '')],
+  quiz:['wsgr.quiz', j => obj(j, 2000, /^\d{1,4}$/, v => typeof v === 'string' && /^(?=.)[0-3]{0,4}\.?$/.test(v) ? [...new Set(v)].join('') : '')],
   pick:['wsgr.sea.fleet', v => typeof v === 'string' ? v.slice(0, 40) : ''],
   rec:['wsgr.rec', v => ['bal', 'pow', 'eco'].includes(v) ? v : ''],
 };
