@@ -598,6 +598,11 @@
   @media (orientation: landscape) and (max-height: 500px) { .mfl { top:3px; right:3px; width:112px; height:30px; } .mfl.lf { top:52px; right:auto; left:calc(100% + 5px); width:98px; max-width:none; height:36px; } }
   .mk.pr { width:auto; aspect-ratio:auto; padding:0 5px; background:rgba(11,17,24,.88); border-radius:2px; color:var(--text); font-size:clamp(9.5px, 1.05vw, 13px); font-weight:700; line-height:1.5; font-variant-numeric:tabular-nums; white-space:nowrap; }
   .mk.pr.all { color:#9fd0b4; }
+  .card .wayp { display:flex; align-items:center; justify-content:space-between; gap:12px; }
+  .wayn { display:inline-flex; align-items:center; white-space:nowrap; }
+  .wayn button { width:32px; height:32px; padding:0; border:0; background:none; color:var(--text); cursor:pointer; display:grid; place-items:center; }
+  .wayn button svg { width:14px; height:14px; fill:none; stroke:currentColor; stroke-width:1.8; stroke-linecap:round; stroke-linejoin:round; }
+  .wayn button:focus-visible { outline:1px solid var(--accent); outline-offset:-2px; }
   #marks svg.way { position:absolute; inset:0; width:100%; height:100%; }
   #marks svg.way polyline { fill:none; stroke:#5fd6a0; stroke-width:15; stroke-linecap:round; stroke-linejoin:round; }
   /* 지점 상세 차례(12-25 사용자 지시): 출격 함대(지도에서 고른 함대, 없으면 생략) → 도달 편성 → 추천 조합 */
@@ -727,7 +732,7 @@
 
     <h3>계산의 가정과 한계</h3>
     <ul class="ab">
-      <li>이벤트 해역의 <span class="k">전황 상점</span>에서 고른 버프는 길 계산에 영향을 주지 않습니다. '천둥 작전'은 갈림 조건과 적 편성이 게임 파일에 없어 길만 보이고, '최강의 배'는 게임 클라이언트 0.0.650.2 기준입니다.</li>
+      <li>이벤트 해역의 <span class="k">전황 상점</span>에서 고른 버프는 길 계산에 영향을 주지 않습니다. '천둥 작전'은 갈림 조건과 적 편성을 준비 중이고, '최강의 배'는 게임 클라이언트 0.0.650.2 기준입니다.</li>
       <li>다음 지점이 여럿이면 <span class="k">알파벳 순</span>으로 조건을 따져 처음 채운 갈래로 가고, 채운 갈래가 없으면 가중치 비율로 무작위로 고릅니다(게임 코드로 확인).</li>
       <li>추천 조합은 프로그램이 분기 조건과 함선 능력치만으로 계산한 결과입니다. 적 편성과의 상성, 진형, 스킬 효과의 궁합은 따지지 않으므로 실제로 알맞은 조합은 다를 수 있습니다.</li>
       <li>대잠 가능한 함선은 주간 포격전에서 잠수함을 공격할 수 있는 함종(CVL·CAV·CL·DD·AADG·CLT)입니다. CVL은 폭격기·공격기·정찰기를 실어야 합니다. 길을 바꾸지 않고 넣을 자리가 없으면 '대잠 가능한 함선 없음'으로 나옵니다.</li>
@@ -785,10 +790,10 @@
   </div>
 </div>
 
-<script src="lang.js?v=a6b0bc04"></script>
-<script src="names.js?v=a6b0bc04"></script>
-<script src="calc.js?v=a6b0bc04"></script>
-<script src="rec.js?v=a6b0bc04"></script>
+<script src="lang.js?v=6b7cb325"></script>
+<script src="names.js?v=6b7cb325"></script>
+<script src="calc.js?v=6b7cb325"></script>
+<script src="rec.js?v=6b7cb325"></script>
 <script>
 const K_GUIDE = 'wsgr_map_guide_ok', K_OPEN = 'wsgr_map_open_all', K_ROT = 'wsgr_map_rotate_ok';
 // 가로로 눕힌 폰 = 정보 패널이 지도 위에 겹쳐 나오는 화면
@@ -917,7 +922,7 @@ let MODE = 'static';
 const overlay = () => MODE !== 'static';
 function caption(){
   if (V === 'D') return '지점을 누르면 옆에 요약이 뜹니다';
-  if (V === 'F' && cur && cur.sets) return '지점을 누르면 가는 길이 뜹니다. 돋보기 = 전체 정보';
+  if (V === 'F' && cur && cur.sets) return '지점을 누르면 가는 길이 뜹니다. 갈림 조건과 적 편성은 준비 중입니다.';
   if (V === 'F') return '지점을 누르면 갈라지는 길의 조건이 뜹니다. 돋보기 = 전체 정보';
   return '지점을 누르면 정보가 열립니다';
 }
@@ -1031,6 +1036,9 @@ function load(t){
 /* ---- 출발지(12-31): 이벤트 해역 자료의 sets = 출발지마다 갈 수 있는 길. 고르면 지점·길을 갈아 끼우고 다시 그린다 ----
    이 해역들은 갈림 조건이 게임 파일에 없어 도달 편성·확률을 내지 않고 길만 보인다 */
 const START_AT = {};
+/* 지금 칠하는 길: 카드에 적힌 것 하나. ‹ › 로 넘기고, 다른 지점·출발지를 고르면 첫째(전투가 가장 적은 길)로 돌아간다 */
+let WAY = {k:'', i:0};
+const wayAt = (l, n) => { const k = cur.title + cur.start + l; if (WAY.k !== k) WAY = {k, i:0}; return Math.min(WAY.i, n - 1); };
 function useStart(d, l){
   if (!d.sets) return;
   const s = d.sets.find(x => x.l === l) || d.sets[0]; d.start = s.l; d.nodes = s.nodes; d.lines = s.lines;
@@ -1044,7 +1052,7 @@ function setStart(l){
   if (was !== null) { ring(curNode); if ($('card').classList.contains('open')) showCard(curNode); else showNode(curNode); }
 }
 function drawStart(){
-  $('hint').textContent = caption();
+  $('hint').textContent = caption(); $('mfl').hidden = $('mfl').options.length < 2 || !!(cur && cur.sets);
   const el = $('stsel'), S = cur && cur.sets; el.hidden = !S || S.length < 2; if (el.hidden) { el.innerHTML = ''; return; }
   el.innerHTML = '<span>출발지</span>' + S.map(x => `<button type="button" data-s="${x.l}" aria-pressed="${x.l === cur.start}" title="${esc(x.open ? x.open.ko || x.open.zh : x.l)}">${x.l}</button>`).join('');
   const b = $('shopb'); el.style.left = b.offsetLeft + b.offsetWidth + 8 + 'px'; el.style.top = b.offsetTop + 'px'; el.style.height = b.offsetHeight + 'px';
@@ -1065,7 +1073,7 @@ function startMarks(){
   const name = (s, k) => s.l === cur.start ? k : k.replace(/^[^>]+/, a => s.nodes.find(n => n.start).letter === a ? s.l : a);
   const have = new Set([...mine].map(k => k)), dead = new Map();
   for (const s of cur.sets) for (const k in s.lines) { const q = name(s, k); if (!have.has(q) && !have.has(q.split('>').reverse().join('>'))) dead.set(q, s.lines[k]); }
-  const n = curNode != null ? cur.nodes[curNode] : null, on = new Set(n && !n.start ? waysTo(n.letter).flatMap(p => p.slice(1).map((l, i) => p[i] + '>' + l)) : []);
+  const n = curNode != null ? cur.nodes[curNode] : null, W = n && !n.start ? waysTo(n.letter) : [], on = new Set(W.length ? W[wayAt(n.letter, W.length)].slice(1).map((l, i, p) => (i ? p[i - 1] : W[0][0]) + '>' + l) : []);
   const gone = [...cur.nodes.filter(n => !ok.has(n.letter)), ...cur.sets.filter(s => s.l !== cur.start).map(s => s.nodes.find(n => n.start))];
   return (dead.size ? `<svg class="dim" viewBox="0 0 1280 ${ch}" preserveAspectRatio="none">${[...dead].map(([k, v]) => line(k, {[k]:v})).join('')}</svg>` : '') + gone.map(n => `<span class="off" style="left:${n.px}%;top:${n.py}%"></span>`).join('') +
     (on.size ? `<svg class="way" viewBox="0 0 1280 ${ch}" preserveAspectRatio="none" opacity=".55">${[...on].map(k => line(k, cur.lines)).join('')}</svg>` : '');
@@ -1074,15 +1082,22 @@ function startMarks(){
 function wayBlock(n){
   const L = waysTo(n.letter), kind = l => { const n = cur.nodes.find(n => n.letter === l); return n.start ? '출발' : n.type_ko; };
   const head = `<div class="sect">가는 길${cur.sets.length > 1 ? ` · 출발지 ${cur.start}` : ''}</div>`;
-  if (!L.length) return head + '<p class="faint">이 출발지에서는 갈 수 없음</p>';
+  const tail = '<p class="faint small">갈림 조건과 적 편성은 준비 중입니다.</p>';
+  if (!L.length) return head + '<p class="faint">이 출발지에서는 갈 수 없음</p>' + tail;
   const leg = p => `<div class="leg"><div class="small">전투 <span class="num">${FIGHTS(p)}</span>번</div>${routeHTML({steps:p.map(l => ({node:l, kind:kind(l)}))}, null)}</div>`;
-  return head + `<div class="bg ways">${L.slice(0, 5).map(leg).join('')}${L.length > 5 ? `<details class="why"><summary>다른 길 ${L.length - 5}가지</summary>${L.slice(5).map(leg).join('')}</details>` : ''}</div>`;
+  return head + `<div class="bg ways">${L.slice(0, 5).map(leg).join('')}${L.length > 5 ? `<details class="why"><summary>다른 길 ${L.length - 5}가지</summary>${L.slice(5).map(leg).join('')}</details>` : ''}</div>` + tail;
 }
-/* 말풍선: 전투가 가장 적은 길 하나 */
+/* 말풍선: 길 하나. 전투가 가장 적은 길부터 ‹ › 로 넘긴다 */
 function wayShort(n){
   const L = waysTo(n.letter); if (!L.length) return '<div class="end">이 출발지에서는 갈 수 없음</div>';
-  return `<div class="boss">${routeHTML({steps:L[0].map(l => ({node:l, kind:''}))}, null)}</div><div class="end">전투 <span class="num">${FIGHTS(L[0])}</span>번${L.length > 1 ? ` · 길 <span class="num">${L.length}</span>가지` : ''}</div>`;
+  const k = wayAt(n.letter, L.length), b = (d, t) => `<button type="button" data-way="${d}" aria-label="${t}" title="${t}"><svg viewBox="0 0 16 16" aria-hidden="true"><path d="${d < 0 ? 'M10 3 5 8l5 5' : 'M6 3l5 5-5 5'}"/></svg></button>`;
+  return `<div class="boss">${routeHTML({steps:L[k].map(l => ({node:l, kind:''}))}, null)}</div><div class="end wayp"><span>전투 <span class="num">${FIGHTS(L[k])}</span>번</span>${L.length > 1 ? `<span class="wayn">${b(-1, '이전 길')}<span>길 <span class="num">${k + 1}/${L.length}</span></span>${b(1, '다음 길')}</span>` : ''}</div>`;
 }
+$('card').addEventListener('click', e => {
+  const b = e.target.closest('[data-way]'); if (!b) return;
+  const n = cur.nodes[curNode], m = waysTo(n.letter).length, d = +b.dataset.way; WAY.i = (wayAt(n.letter, m) + d + m) % m;
+  showCard(curNode); renderMarks(); $('card').querySelector(`[data-way="${d}"]`).focus({preventScroll:true});
+});
 /* 보물 상자·지원 조건·보스 체력 */
 const extraRows = n => [
   n.hp ? row('BOSS 체력', `<span class="num">${n.hp}</span>`) : '',
@@ -1117,7 +1132,7 @@ function renderHead(d){
       (s.weak_nodes.length ? `<p class="sub">약화 조건 지점: ${s.weak_nodes.map(w => `${esc(w.node)}(${w.times}회)`).join(', ')}</p>` : '')));
   }
   if (d.rules.length) r.push(row('조건부 길', d.rules.map(x => `<p>${esc(x)}</p>`).join('')));
-  if (d.sets) r.push(row('메모', '<div class="note">갈림 조건과 적 편성은 게임 파일에 없어 길만 보입니다.</div>'));
+  if (d.sets) r.push(row('메모', '<div class="note">갈림 조건과 적 편성은 준비 중입니다.</div>'));
   if (d.notes.length) r.push(row('메모', d.notes.map(x => `<div class="note">${esc(x)}</div>`).join('')));
 
   const f = [];
@@ -1488,7 +1503,7 @@ const seats = i => MY.J.fleets[i].slots.map(id => MY.list.find(x => x.s.id === i
 function drawPicker(){
   const L = MY.list && MY.list.length ? MY.J.fleets.map((x, i) => [i, x.name || `제${i + 1}함대`]).filter(([i]) => seats(i).some(Boolean)) : [];
   if (!L.some(([i]) => i === MY.fleet)) { let w = null; try { w = localStorage.getItem(LAST); } catch {} MY.fleet = w === null || !MY.list ? -1 : L.find(([, n]) => flKey(n) === flKey(w))?.[0] ?? -1; }
-  $('mfl').hidden = !L.length;
+  $('mfl').hidden = !L.length || !!(cur && cur.sets);      // 갈림 조건이 없는 해역에서는 골라도 바뀌는 것이 없어 숨긴다
   $('mfl').innerHTML = `<option value="-1">내 함대</option>` + L.map(([i, n]) => `<option value="${i}"${i === MY.fleet ? ' selected' : ''}>${esc(n)}</option>`).join(''); placePicker();
 }
 $('mfl').onchange = e => { MY.fleet = +e.target.value; try { MY.fleet < 0 ? localStorage.removeItem(LAST) : localStorage.setItem(LAST, flKey(e.target.selectedOptions[0].textContent)); } catch {} refreshState(); };

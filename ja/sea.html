@@ -596,6 +596,11 @@
   @media (orientation: landscape) and (max-height: 500px) { .mfl { top:3px; right:3px; width:112px; height:30px; } .mfl.lf { top:52px; right:auto; left:calc(100% + 5px); width:98px; max-width:none; height:36px; } }
   .mk.pr { width:auto; aspect-ratio:auto; padding:0 5px; background:rgba(11,17,24,.88); border-radius:2px; color:var(--text); font-size:clamp(9.5px, 1.05vw, 13px); font-weight:700; line-height:1.5; font-variant-numeric:tabular-nums; white-space:nowrap; }
   .mk.pr.all { color:#9fd0b4; }
+  .card .wayp { display:flex; align-items:center; justify-content:space-between; gap:12px; }
+  .wayn { display:inline-flex; align-items:center; white-space:nowrap; }
+  .wayn button { width:32px; height:32px; padding:0; border:0; background:none; color:var(--text); cursor:pointer; display:grid; place-items:center; }
+  .wayn button svg { width:14px; height:14px; fill:none; stroke:currentColor; stroke-width:1.8; stroke-linecap:round; stroke-linejoin:round; }
+  .wayn button:focus-visible { outline:1px solid var(--accent); outline-offset:-2px; }
   #marks svg.way { position:absolute; inset:0; width:100%; height:100%; }
   #marks svg.way polyline { fill:none; stroke:#5fd6a0; stroke-width:15; stroke-linecap:round; stroke-linejoin:round; }
 
@@ -725,7 +730,7 @@
 
     <h3>計算の前提と限界</h3>
     <ul class="ab">
-      <li>イベント海域の<span class="k">戦況ショップ</span>で選んだバフは道の計算に影響しません。「惊雷行动」は分岐条件と敵編成がゲームファイルにないため道だけを表示し、「最强之舟」はゲームクライアント0.0.650.2に基づきます。</li>
+      <li>イベント海域の<span class="k">戦況ショップ</span>で選んだバフは道の計算に影響しません。「惊雷行动」の分岐条件と敵編成は準備中で、「最强之舟」はゲームクライアント0.0.650.2に基づきます。</li>
       <li>次のマスが複数ある場合、<span class="k">アルファベット順</span>に条件を判定し、最初に満たした分岐へ進みます。どれも満たさなければ重みの比率で無作為に選ばれます（ゲームのコードで確認）。</li>
       <li>おすすめ編成は、分岐条件と艦船の能力値だけでプログラムが計算した結果です。敵編成との相性、陣形、スキル効果のかみ合わせは考慮しないため、実際に適した編成は異なる場合があります。</li>
       <li>対潜可能な艦船は、昼の砲撃戦で潜水艦を攻撃できる艦種（軽母・航巡・軽巡・駆逐・防駆・雷巡）です。軽母は爆撃機・攻撃機・偵察機を積む必要があります。道を変えずに入れられる枠がなければ「対潜可能な艦船なし」と表示されます。</li>
@@ -783,10 +788,10 @@
   </div>
 </div>
 
-<script src="lang.js?v=a6b0bc04"></script>
-<script src="names.js?v=a6b0bc04"></script>
-<script src="calc.js?v=a6b0bc04"></script>
-<script src="rec.js?v=a6b0bc04"></script>
+<script src="lang.js?v=6b7cb325"></script>
+<script src="names.js?v=6b7cb325"></script>
+<script src="calc.js?v=6b7cb325"></script>
+<script src="rec.js?v=6b7cb325"></script>
 <script>
 const K_GUIDE = 'wsgr_map_guide_ok', K_OPEN = 'wsgr_map_open_all', K_ROT = 'wsgr_map_rotate_ok';
 
@@ -910,7 +915,7 @@ let MODE = 'static';
 const overlay = () => MODE !== 'static';
 function caption(){
   if (V === 'D') return 'マスを押すと横に概要が表示されます';
-  if (V === 'F' && cur && cur.sets) return 'マスを押すと行き方が表示されます。虫めがね = 全情報';
+  if (V === 'F' && cur && cur.sets) return 'マスを押すと行き方が表示されます。分岐条件と敵編成は準備中です。';
   if (V === 'F') return 'マスを押すと分岐条件が表示されます。虫めがね = 全情報';
   return 'マスを押すと情報が開きます';
 }
@@ -1021,6 +1026,9 @@ function load(t){
 
 
 const START_AT = {};
+
+let WAY = {k:'', i:0};
+const wayAt = (l, n) => { const k = cur.title + cur.start + l; if (WAY.k !== k) WAY = {k, i:0}; return Math.min(WAY.i, n - 1); };
 function useStart(d, l){
   if (!d.sets) return;
   const s = d.sets.find(x => x.l === l) || d.sets[0]; d.start = s.l; d.nodes = s.nodes; d.lines = s.lines;
@@ -1034,7 +1042,7 @@ function setStart(l){
   if (was !== null) { ring(curNode); if ($('card').classList.contains('open')) showCard(curNode); else showNode(curNode); }
 }
 function drawStart(){
-  $('hint').textContent = caption();
+  $('hint').textContent = caption(); $('mfl').hidden = $('mfl').options.length < 2 || !!(cur && cur.sets);
   const el = $('stsel'), S = cur && cur.sets; el.hidden = !S || S.length < 2; if (el.hidden) { el.innerHTML = ''; return; }
   el.innerHTML = '<span>出発地</span>' + S.map(x => `<button type="button" data-s="${x.l}" aria-pressed="${x.l === cur.start}" title="${esc(x.open ? x.open.ko || x.open.zh : x.l)}">${x.l}</button>`).join('');
   const b = $('shopb'); el.style.left = b.offsetLeft + b.offsetWidth + 8 + 'px'; el.style.top = b.offsetTop + 'px'; el.style.height = b.offsetHeight + 'px';
@@ -1055,7 +1063,7 @@ function startMarks(){
   const name = (s, k) => s.l === cur.start ? k : k.replace(/^[^>]+/, a => s.nodes.find(n => n.start).letter === a ? s.l : a);
   const have = new Set([...mine].map(k => k)), dead = new Map();
   for (const s of cur.sets) for (const k in s.lines) { const q = name(s, k); if (!have.has(q) && !have.has(q.split('>').reverse().join('>'))) dead.set(q, s.lines[k]); }
-  const n = curNode != null ? cur.nodes[curNode] : null, on = new Set(n && !n.start ? waysTo(n.letter).flatMap(p => p.slice(1).map((l, i) => p[i] + '>' + l)) : []);
+  const n = curNode != null ? cur.nodes[curNode] : null, W = n && !n.start ? waysTo(n.letter) : [], on = new Set(W.length ? W[wayAt(n.letter, W.length)].slice(1).map((l, i, p) => (i ? p[i - 1] : W[0][0]) + '>' + l) : []);
   const gone = [...cur.nodes.filter(n => !ok.has(n.letter)), ...cur.sets.filter(s => s.l !== cur.start).map(s => s.nodes.find(n => n.start))];
   return (dead.size ? `<svg class="dim" viewBox="0 0 1280 ${ch}" preserveAspectRatio="none">${[...dead].map(([k, v]) => line(k, {[k]:v})).join('')}</svg>` : '') + gone.map(n => `<span class="off" style="left:${n.px}%;top:${n.py}%"></span>`).join('') +
     (on.size ? `<svg class="way" viewBox="0 0 1280 ${ch}" preserveAspectRatio="none" opacity=".55">${[...on].map(k => line(k, cur.lines)).join('')}</svg>` : '');
@@ -1064,15 +1072,22 @@ function startMarks(){
 function wayBlock(n){
   const L = waysTo(n.letter), kind = l => { const n = cur.nodes.find(n => n.letter === l); return n.start ? '出発' : n.type_ko; };
   const head = `<div class="sect">行き方${cur.sets.length > 1 ? ` · 出発地 ${cur.start}` : ''}</div>`;
-  if (!L.length) return head + '<p class="faint">この出発地からは行けません</p>';
+  const tail = '<p class="faint small">分岐条件と敵編成は準備中です。</p>';
+  if (!L.length) return head + '<p class="faint">この出発地からは行けません</p>' + tail;
   const leg = p => `<div class="leg"><div class="small">戦闘<span class="num">${FIGHTS(p)}</span>回</div>${routeHTML({steps:p.map(l => ({node:l, kind:kind(l)}))}, null)}</div>`;
-  return head + `<div class="bg ways">${L.slice(0, 5).map(leg).join('')}${L.length > 5 ? `<details class="why"><summary>ほか${L.length - 5}通り</summary>${L.slice(5).map(leg).join('')}</details>` : ''}</div>`;
+  return head + `<div class="bg ways">${L.slice(0, 5).map(leg).join('')}${L.length > 5 ? `<details class="why"><summary>ほか${L.length - 5}通り</summary>${L.slice(5).map(leg).join('')}</details>` : ''}</div>` + tail;
 }
 
 function wayShort(n){
   const L = waysTo(n.letter); if (!L.length) return '<div class="end">この出発地からは行けません</div>';
-  return `<div class="boss">${routeHTML({steps:L[0].map(l => ({node:l, kind:''}))}, null)}</div><div class="end">戦闘<span class="num">${FIGHTS(L[0])}</span>回${L.length > 1 ? ` · 道<span class="num">${L.length}</span>通り` : ''}</div>`;
+  const k = wayAt(n.letter, L.length), b = (d, t) => `<button type="button" data-way="${d}" aria-label="${t}" title="${t}"><svg viewBox="0 0 16 16" aria-hidden="true"><path d="${d < 0 ? 'M10 3 5 8l5 5' : 'M6 3l5 5-5 5'}"/></svg></button>`;
+  return `<div class="boss">${routeHTML({steps:L[k].map(l => ({node:l, kind:''}))}, null)}</div><div class="end wayp"><span>戦闘<span class="num">${FIGHTS(L[k])}</span>回</span>${L.length > 1 ? `<span class="wayn">${b(-1, '前のルート')}<span>ルート <span class="num">${k + 1}/${L.length}</span></span>${b(1, '次のルート')}</span>` : ''}</div>`;
 }
+$('card').addEventListener('click', e => {
+  const b = e.target.closest('[data-way]'); if (!b) return;
+  const n = cur.nodes[curNode], m = waysTo(n.letter).length, d = +b.dataset.way; WAY.i = (wayAt(n.letter, m) + d + m) % m;
+  showCard(curNode); renderMarks(); $('card').querySelector(`[data-way="${d}"]`).focus({preventScroll:true});
+});
 
 const extraRows = n => [
   n.hp ? row('ボス耐久', `<span class="num">${n.hp}</span>`) : '',
@@ -1107,7 +1122,7 @@ function renderHead(d){
       (s.weak_nodes.length ? `<p class="sub">弱体化条件のマス: ${s.weak_nodes.map(w => `${esc(w.node)}（${w.times}回）`).join(', ')}</p>` : '')));
   }
   if (d.rules.length) r.push(row('条件付きの道', d.rules.map(x => `<p>${esc(x)}</p>`).join('')));
-  if (d.sets) r.push(row('メモ', '<div class="note">分岐条件と敵編成はゲームファイルにないため、道だけを表示します。</div>'));
+  if (d.sets) r.push(row('メモ', '<div class="note">分岐条件と敵編成は準備中です。</div>'));
   if (d.notes.length) r.push(row('メモ', d.notes.map(x => `<div class="note">${esc(x)}</div>`).join('')));
 
   const f = [];
@@ -1471,7 +1486,7 @@ const seats = i => MY.J.fleets[i].slots.map(id => MY.list.find(x => x.s.id === i
 function drawPicker(){
   const L = MY.list && MY.list.length ? MY.J.fleets.map((x, i) => [i, x.name || `第${i + 1}艦隊`]).filter(([i]) => seats(i).some(Boolean)) : [];
   if (!L.some(([i]) => i === MY.fleet)) { let w = null; try { w = localStorage.getItem(LAST); } catch {} MY.fleet = w === null || !MY.list ? -1 : L.find(([, n]) => flKey(n) === flKey(w))?.[0] ?? -1; }
-  $('mfl').hidden = !L.length;
+  $('mfl').hidden = !L.length || !!(cur && cur.sets);
   $('mfl').innerHTML = `<option value="-1">マイ艦隊</option>` + L.map(([i, n]) => `<option value="${i}"${i === MY.fleet ? ' selected' : ''}>${esc(n)}</option>`).join(''); placePicker();
 }
 $('mfl').onchange = e => { MY.fleet = +e.target.value; try { MY.fleet < 0 ? localStorage.removeItem(LAST) : localStorage.setItem(LAST, flKey(e.target.selectedOptions[0].textContent)); } catch {} refreshState(); };

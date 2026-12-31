@@ -596,6 +596,11 @@
   @media (orientation: landscape) and (max-height: 500px) { .mfl { top:3px; right:3px; width:112px; height:30px; } .mfl.lf { top:52px; right:auto; left:calc(100% + 5px); width:98px; max-width:none; height:36px; } }
   .mk.pr { width:auto; aspect-ratio:auto; padding:0 5px; background:rgba(11,17,24,.88); border-radius:2px; color:var(--text); font-size:clamp(9.5px, 1.05vw, 13px); font-weight:700; line-height:1.5; font-variant-numeric:tabular-nums; white-space:nowrap; }
   .mk.pr.all { color:#9fd0b4; }
+  .card .wayp { display:flex; align-items:center; justify-content:space-between; gap:12px; }
+  .wayn { display:inline-flex; align-items:center; white-space:nowrap; }
+  .wayn button { width:32px; height:32px; padding:0; border:0; background:none; color:var(--text); cursor:pointer; display:grid; place-items:center; }
+  .wayn button svg { width:14px; height:14px; fill:none; stroke:currentColor; stroke-width:1.8; stroke-linecap:round; stroke-linejoin:round; }
+  .wayn button:focus-visible { outline:1px solid var(--accent); outline-offset:-2px; }
   #marks svg.way { position:absolute; inset:0; width:100%; height:100%; }
   #marks svg.way polyline { fill:none; stroke:#5fd6a0; stroke-width:15; stroke-linecap:round; stroke-linejoin:round; }
 
@@ -725,7 +730,7 @@
 
     <h3>Допущения и ограничения</h3>
     <ul class="ab">
-      <li>Бонусы, выбранные в <span class="k">магазине обстановки</span> на картах событий, не влияют на расчёт маршрута. Для операции «Удар грома» показаны только пути: условий развилок и вражеских эскадр нет в файлах игры. «Сильнейший корабль» основан на клиенте игры 0.0.650.2.</li>
+      <li>Бонусы, выбранные в <span class="k">магазине обстановки</span> на картах событий, не влияют на расчёт маршрута. Условия развилок и вражеские эскадры операции «Удар грома» готовятся. «Сильнейший корабль» основан на клиенте игры 0.0.650.2.</li>
       <li>Если дальше несколько точек, условия проверяются в <span class="k">алфавитном порядке</span>, и флот идёт по первой ветви, условия которой выполнены. Если ни одно не выполнено, ветвь выбирается случайно по весу (проверено по коду игры).</li>
       <li>Рекомендуемый флот рассчитан только по условиям развилок и характеристикам кораблей. Соответствие вражескому флоту, построение и сочетание навыков не учитываются, поэтому на деле лучший состав может быть другим.</li>
       <li>Корабли, способные к ПЛО, это типы, которые могут атаковать подлодки в дневной перестрелке (CVL, CAV, CL, DD, AADG, CLT). CVL должен нести бомбардировщики, торпедоносцы или разведчики. Если такой корабль нельзя добавить, не меняя маршрут, выводится «Нет кораблей ПЛО».</li>
@@ -783,10 +788,10 @@
   </div>
 </div>
 
-<script src="lang.js?v=a6b0bc04"></script>
-<script src="names.js?v=a6b0bc04"></script>
-<script src="calc.js?v=a6b0bc04"></script>
-<script src="rec.js?v=a6b0bc04"></script>
+<script src="lang.js?v=6b7cb325"></script>
+<script src="names.js?v=6b7cb325"></script>
+<script src="calc.js?v=6b7cb325"></script>
+<script src="rec.js?v=6b7cb325"></script>
 <script>
 const K_GUIDE = 'wsgr_map_guide_ok', K_OPEN = 'wsgr_map_open_all', K_ROT = 'wsgr_map_rotate_ok';
 
@@ -910,7 +915,7 @@ let MODE = 'static';
 const overlay = () => MODE !== 'static';
 function caption(){
   if (V === 'D') return 'Нажмите точку, чтобы увидеть сводку';
-  if (V === 'F' && cur && cur.sets) return 'Нажмите точку, чтобы увидеть пути к ней. Лупа = все сведения';
+  if (V === 'F' && cur && cur.sets) return 'Нажмите точку, чтобы увидеть пути к ней. Условия развилок и вражеские эскадры готовятся.';
   if (V === 'F') return 'Нажмите точку, чтобы увидеть условия развилки. Лупа = все сведения';
   return 'Нажмите точку, чтобы открыть сведения';
 }
@@ -1021,6 +1026,9 @@ function load(t){
 
 
 const START_AT = {};
+
+let WAY = {k:'', i:0};
+const wayAt = (l, n) => { const k = cur.title + cur.start + l; if (WAY.k !== k) WAY = {k, i:0}; return Math.min(WAY.i, n - 1); };
 function useStart(d, l){
   if (!d.sets) return;
   const s = d.sets.find(x => x.l === l) || d.sets[0]; d.start = s.l; d.nodes = s.nodes; d.lines = s.lines;
@@ -1034,7 +1042,7 @@ function setStart(l){
   if (was !== null) { ring(curNode); if ($('card').classList.contains('open')) showCard(curNode); else showNode(curNode); }
 }
 function drawStart(){
-  $('hint').textContent = caption();
+  $('hint').textContent = caption(); $('mfl').hidden = $('mfl').options.length < 2 || !!(cur && cur.sets);
   const el = $('stsel'), S = cur && cur.sets; el.hidden = !S || S.length < 2; if (el.hidden) { el.innerHTML = ''; return; }
   el.innerHTML = '<span>Старт</span>' + S.map(x => `<button type="button" data-s="${x.l}" aria-pressed="${x.l === cur.start}" title="${esc(x.open ? x.open.ko || x.open.zh : x.l)}">${x.l}</button>`).join('');
   const b = $('shopb'); el.style.left = b.offsetLeft + b.offsetWidth + 8 + 'px'; el.style.top = b.offsetTop + 'px'; el.style.height = b.offsetHeight + 'px';
@@ -1055,7 +1063,7 @@ function startMarks(){
   const name = (s, k) => s.l === cur.start ? k : k.replace(/^[^>]+/, a => s.nodes.find(n => n.start).letter === a ? s.l : a);
   const have = new Set([...mine].map(k => k)), dead = new Map();
   for (const s of cur.sets) for (const k in s.lines) { const q = name(s, k); if (!have.has(q) && !have.has(q.split('>').reverse().join('>'))) dead.set(q, s.lines[k]); }
-  const n = curNode != null ? cur.nodes[curNode] : null, on = new Set(n && !n.start ? waysTo(n.letter).flatMap(p => p.slice(1).map((l, i) => p[i] + '>' + l)) : []);
+  const n = curNode != null ? cur.nodes[curNode] : null, W = n && !n.start ? waysTo(n.letter) : [], on = new Set(W.length ? W[wayAt(n.letter, W.length)].slice(1).map((l, i, p) => (i ? p[i - 1] : W[0][0]) + '>' + l) : []);
   const gone = [...cur.nodes.filter(n => !ok.has(n.letter)), ...cur.sets.filter(s => s.l !== cur.start).map(s => s.nodes.find(n => n.start))];
   return (dead.size ? `<svg class="dim" viewBox="0 0 1280 ${ch}" preserveAspectRatio="none">${[...dead].map(([k, v]) => line(k, {[k]:v})).join('')}</svg>` : '') + gone.map(n => `<span class="off" style="left:${n.px}%;top:${n.py}%"></span>`).join('') +
     (on.size ? `<svg class="way" viewBox="0 0 1280 ${ch}" preserveAspectRatio="none" opacity=".55">${[...on].map(k => line(k, cur.lines)).join('')}</svg>` : '');
@@ -1064,15 +1072,22 @@ function startMarks(){
 function wayBlock(n){
   const L = waysTo(n.letter), kind = l => { const n = cur.nodes.find(n => n.letter === l); return n.start ? 'Старт' : n.type_ko; };
   const head = `<div class="sect">Пути${cur.sets.length > 1 ? ` · Старт ${cur.start}` : ''}</div>`;
-  if (!L.length) return head + '<p class="faint">Недоступно с этого старта</p>';
+  const tail = '<p class="faint small">Условия развилок и вражеские эскадры готовятся.</p>';
+  if (!L.length) return head + '<p class="faint">Недоступно с этого старта</p>' + tail;
   const leg = p => `<div class="leg"><div class="small">Боёв: <span class="num">${FIGHTS(p)}</span></div>${routeHTML({steps:p.map(l => ({node:l, kind:kind(l)}))}, null)}</div>`;
-  return head + `<div class="bg ways">${L.slice(0, 5).map(leg).join('')}${L.length > 5 ? `<details class="why"><summary>Ещё ${L.length - 5}</summary>${L.slice(5).map(leg).join('')}</details>` : ''}</div>`;
+  return head + `<div class="bg ways">${L.slice(0, 5).map(leg).join('')}${L.length > 5 ? `<details class="why"><summary>Ещё ${L.length - 5}</summary>${L.slice(5).map(leg).join('')}</details>` : ''}</div>` + tail;
 }
 
 function wayShort(n){
   const L = waysTo(n.letter); if (!L.length) return '<div class="end">Недоступно с этого старта</div>';
-  return `<div class="boss">${routeHTML({steps:L[0].map(l => ({node:l, kind:''}))}, null)}</div><div class="end">Боёв: <span class="num">${FIGHTS(L[0])}</span>${L.length > 1 ? ` · Путей: <span class="num">${L.length}</span>` : ''}</div>`;
+  const k = wayAt(n.letter, L.length), b = (d, t) => `<button type="button" data-way="${d}" aria-label="${t}" title="${t}"><svg viewBox="0 0 16 16" aria-hidden="true"><path d="${d < 0 ? 'M10 3 5 8l5 5' : 'M6 3l5 5-5 5'}"/></svg></button>`;
+  return `<div class="boss">${routeHTML({steps:L[k].map(l => ({node:l, kind:''}))}, null)}</div><div class="end wayp"><span>Боёв: <span class="num">${FIGHTS(L[k])}</span></span>${L.length > 1 ? `<span class="wayn">${b(-1, 'Предыдущий путь')}<span>Путь <span class="num">${k + 1}/${L.length}</span></span>${b(1, 'Следующий путь')}</span>` : ''}</div>`;
 }
+$('card').addEventListener('click', e => {
+  const b = e.target.closest('[data-way]'); if (!b) return;
+  const n = cur.nodes[curNode], m = waysTo(n.letter).length, d = +b.dataset.way; WAY.i = (wayAt(n.letter, m) + d + m) % m;
+  showCard(curNode); renderMarks(); $('card').querySelector(`[data-way="${d}"]`).focus({preventScroll:true});
+});
 
 const extraRows = n => [
   n.hp ? row('Прочность босса', `<span class="num">${n.hp}</span>`) : '',
@@ -1107,7 +1122,7 @@ function renderHead(d){
       (s.weak_nodes.length ? `<p class="sub">Точки ослабления: ${s.weak_nodes.map(w => `${esc(w.node)}(×${w.times})`).join(', ')}</p>` : '')));
   }
   if (d.rules.length) r.push(row('Условные пути', d.rules.map(x => `<p>${esc(x)}</p>`).join('')));
-  if (d.sets) r.push(row('Примечания', '<div class="note">Условий развилок и вражеских эскадр нет в файлах игры, поэтому показаны только пути.</div>'));
+  if (d.sets) r.push(row('Примечания', '<div class="note">Условия развилок и вражеские эскадры готовятся.</div>'));
   if (d.notes.length) r.push(row('Примечания', d.notes.map(x => `<div class="note">${esc(x)}</div>`).join('')));
 
   const f = [];
@@ -1471,7 +1486,7 @@ const seats = i => MY.J.fleets[i].slots.map(id => MY.list.find(x => x.s.id === i
 function drawPicker(){
   const L = MY.list && MY.list.length ? MY.J.fleets.map((x, i) => [i, x.name || `Флот ${i + 1}`]).filter(([i]) => seats(i).some(Boolean)) : [];
   if (!L.some(([i]) => i === MY.fleet)) { let w = null; try { w = localStorage.getItem(LAST); } catch {} MY.fleet = w === null || !MY.list ? -1 : L.find(([, n]) => flKey(n) === flKey(w))?.[0] ?? -1; }
-  $('mfl').hidden = !L.length;
+  $('mfl').hidden = !L.length || !!(cur && cur.sets);
   $('mfl').innerHTML = `<option value="-1">Мой флот</option>` + L.map(([i, n]) => `<option value="${i}"${i === MY.fleet ? ' selected' : ''}>${esc(n)}</option>`).join(''); placePicker();
 }
 $('mfl').onchange = e => { MY.fleet = +e.target.value; try { MY.fleet < 0 ? localStorage.removeItem(LAST) : localStorage.setItem(LAST, flKey(e.target.selectedOptions[0].textContent)); } catch {} refreshState(); };
