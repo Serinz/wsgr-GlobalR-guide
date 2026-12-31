@@ -7,7 +7,7 @@
 <link rel="icon" type="image/png" sizes="32x32" href="img/ui/icon-32.png">
 <link rel="icon" type="image/png" sizes="192x192" href="img/ui/icon-192.png">
 <link rel="apple-touch-icon" href="img/ui/icon-180.png">
-<link rel="stylesheet" href="dogam.css?v=8cb2ba70">
+<link rel="stylesheet" href="dogam.css?v=a6b0bc04">
 </head>
 <body>
 <nav class="bar"><a href="sea.html">해역</a><a href="ship.html">함선</a><a href="equip.html">장비</a><a href="goods.html#dish">요리</a><a href="goods.html#desk">전시품</a><a href="school.html">학원</a><a href="quiz.html">퀴즈</a><a href="fleet.html">내 모항</a><span class="ver num" id="ver"></span><details class="lgm"><summary>한국어</summary><nav aria-label="Language"><a class="lg" href="en/credits.html" lang="en" hreflang="en">English</a><a class="lg" href="ja/credits.html" lang="ja" hreflang="ja">日本語（中国版）</a><a class="lg" href="ru/credits.html" lang="ru" hreflang="ru">Русский</a></nav></details><a href="#" class="cr on" aria-label="크레딧" title="크레딧">ⓘ</a></nav>
@@ -46,7 +46,7 @@
     </dl>
   </section>
 </main>
-<script src="lang.js?v=8cb2ba70"></script>
+<script src="lang.js?v=a6b0bc04"></script>
 <script>
 fetch('data/maps.json').then(r => r.json()).then(j => { document.getElementById('cv').textContent = document.getElementById('ver').textContent = j.version; }).catch(() => {});
 </script>

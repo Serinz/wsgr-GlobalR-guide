@@ -186,6 +186,16 @@
   .shopb { position:absolute; left:calc(1.2% + max(34px, 3.6%) + 8px); top:2%; z-index:4; height:32px; padding:0 10px; background:var(--bg2); border:1px solid var(--line2); border-radius:2px; color:var(--text); font:inherit; font-size:12.5px; cursor:pointer; }
   .shopb[hidden] { display:none; }
   .shopb.on { border-color:#8fb3a0; }
+
+  .stsel { position:absolute; left:calc(1.2% + 130px); top:2%; z-index:4; display:flex; align-items:center; height:32px; padding-left:10px; background:var(--bg2); border:1px solid var(--line2); border-radius:2px; color:var(--sub); font-size:12.5px; cursor:default; }
+  .stsel[hidden] { display:none; }
+  .stsel span { margin-right:8px; white-space:nowrap; }
+  .stsel button { align-self:stretch; min-width:36px; padding:0 8px; border:0; border-left:1px solid var(--line2); background:none; color:var(--text); font:inherit; font-size:15px; cursor:pointer; }
+  .stsel button[aria-pressed="true"] { background:var(--text); color:var(--bg); font-weight:700; }
+  .stsel button:focus-visible { outline:1px solid var(--accent); outline-offset:1px; }
+  #marks .off { position:absolute; width:6.2%; aspect-ratio:1; transform:translate(-50%,-50%); border-radius:50%; background:radial-gradient(circle, rgba(18,28,38,.78) 55%, rgba(18,28,38,0) 72%); }
+  .ways .leg + .leg { margin-top:6px; }
+  .box { margin:0; padding:0; list-style:none; }
   .shopb .num { margin-left:5px; color:#8fb3a0; font-weight:700; }
   .shopb:focus-visible, .bf:focus-visible { outline:1px solid var(--text); outline-offset:1px; }
   .ars .evh { grid-column:1/-1; margin:2px 0 0; font-size:13.5px; font-weight:700; }
@@ -651,7 +661,7 @@
 </div>
 
 <main class="stage" id="stage">
-  <div class="map" id="map"><img id="mapimg" alt="" draggable="false"><div id="hots"></div><div id="marks" aria-hidden="true"></div><select class="mfl" id="mfl" aria-label="マイ艦隊" title="マイ艦隊" hidden></select><button type="button" class="shopb" id="shopb" aria-haspopup="dialog" aria-expanded="false" aria-controls="shop" hidden></button><button type="button" class="blk" id="blk" aria-haspopup="dialog" aria-expanded="false" aria-controls="blkp" hidden></button><div class="blkp" id="blkp" role="dialog" aria-label="封鎖戦況" hidden></div><div class="card" id="card" role="dialog" aria-label="マスの概要"></div><div class="hint" id="hint" aria-hidden="true"></div></div>
+  <div class="map" id="map"><img id="mapimg" alt="" draggable="false"><div id="hots"></div><div id="marks" aria-hidden="true"></div><select class="mfl" id="mfl" aria-label="マイ艦隊" title="マイ艦隊" hidden></select><button type="button" class="shopb" id="shopb" aria-haspopup="dialog" aria-expanded="false" aria-controls="shop" hidden></button><div class="stsel" id="stsel" role="group" aria-label="出発地" hidden></div><button type="button" class="blk" id="blk" aria-haspopup="dialog" aria-expanded="false" aria-controls="blkp" hidden></button><div class="blkp" id="blkp" role="dialog" aria-label="封鎖戦況" hidden></div><div class="card" id="card" role="dialog" aria-label="マスの概要"></div><div class="hint" id="hint" aria-hidden="true"></div></div>
   <button type="button" class="wideb" id="wideb" aria-pressed="false" aria-label="マップの幅に合わせる" title="マップの幅に合わせる" hidden></button>
   <button type="button" class="infob" id="infob" aria-haspopup="dialog" aria-expanded="false" aria-controls="info"><svg class="chev" viewBox="0 0 12 12" aria-hidden="true"><path d="M2.5 7.5 6 4l3.5 3.5"/></svg><span>海域情報</span><span class="dot" aria-hidden="true"></span></button>
 </main>
@@ -715,7 +725,7 @@
 
     <h3>計算の前提と限界</h3>
     <ul class="ab">
-      <li>イベント海域の<span class="k">戦況ショップ</span>で選んだバフは道の計算に影響しません。イベント海域の資料は中国版クライアント 0.0.650.2 基準です。</li>
+      <li>イベント海域の<span class="k">戦況ショップ</span>で選んだバフは道の計算に影響しません。「惊雷行动」は分岐条件と敵編成がゲームファイルにないため道だけを表示し、「最强之舟」はゲームクライアント0.0.650.2に基づきます。</li>
       <li>次のマスが複数ある場合、<span class="k">アルファベット順</span>に条件を判定し、最初に満たした分岐へ進みます。どれも満たさなければ重みの比率で無作為に選ばれます（ゲームのコードで確認）。</li>
       <li>おすすめ編成は、分岐条件と艦船の能力値だけでプログラムが計算した結果です。敵編成との相性、陣形、スキル効果のかみ合わせは考慮しないため、実際に適した編成は異なる場合があります。</li>
       <li>対潜可能な艦船は、昼の砲撃戦で潜水艦を攻撃できる艦種（軽母・航巡・軽巡・駆逐・防駆・雷巡）です。軽母は爆撃機・攻撃機・偵察機を積む必要があります。道を変えずに入れられる枠がなければ「対潜可能な艦船なし」と表示されます。</li>
@@ -773,10 +783,10 @@
   </div>
 </div>
 
-<script src="lang.js?v=8cb2ba70"></script>
-<script src="names.js?v=8cb2ba70"></script>
-<script src="calc.js?v=8cb2ba70"></script>
-<script src="rec.js?v=8cb2ba70"></script>
+<script src="lang.js?v=a6b0bc04"></script>
+<script src="names.js?v=a6b0bc04"></script>
+<script src="calc.js?v=a6b0bc04"></script>
+<script src="rec.js?v=a6b0bc04"></script>
 <script>
 const K_GUIDE = 'wsgr_map_guide_ok', K_OPEN = 'wsgr_map_open_all', K_ROT = 'wsgr_map_rotate_ok';
 
@@ -900,6 +910,7 @@ let MODE = 'static';
 const overlay = () => MODE !== 'static';
 function caption(){
   if (V === 'D') return 'マスを押すと横に概要が表示されます';
+  if (V === 'F' && cur && cur.sets) return 'マスを押すと行き方が表示されます。虫めがね = 全情報';
   if (V === 'F') return 'マスを押すと分岐条件が表示されます。虫めがね = 全情報';
   return 'マスを押すと情報が開きます';
 }
@@ -1005,8 +1016,68 @@ function load(t){
   want = t;
   $('pickt').textContent = LB(IDX.maps.find(m => m.title === t));
   loadRoute(t);
-  Names.json(`data/${dirOf(t)}${t}.json`).then(d => { if (want !== t) return; if (!d) throw 0; cur = d; closeAll(false); renderHead(d); renderMap(d); $('blkp').hidden = true; refreshState(); panFX = panFY = .5; fit(); showHint(); }).catch(() => { if (want === t) toast('データを読み込めませんでした。接続を確認してください。', 'もう一度', () => load(t)); });
+  Names.json(`data/${dirOf(t)}${t}.json`).then(d => { if (want !== t) return; if (!d) throw 0; cur = d; useStart(d, START_AT[t]); closeAll(false); renderHead(d); renderMap(d); $('blkp').hidden = true; refreshState(); panFX = panFY = .5; fit(); showHint(); }).catch(() => { if (want === t) toast('データを読み込めませんでした。接続を確認してください。', 'もう一度', () => load(t)); });
 }
+
+
+const START_AT = {};
+function useStart(d, l){
+  if (!d.sets) return;
+  const s = d.sets.find(x => x.l === l) || d.sets[0]; d.start = s.l; d.nodes = s.nodes; d.lines = s.lines;
+}
+function setStart(l){
+  if (!cur || !cur.sets || cur.start === l) return;
+  const was = curNode != null ? cur.nodes[curNode].letter : null;
+  START_AT[cur.title] = l; useStart(cur, l); renderMap(cur);
+  if (was !== null) curNode = cur.nodes.findIndex(n => n.letter === was);
+  refreshState(); drawStart();
+  if (was !== null) { ring(curNode); if ($('card').classList.contains('open')) showCard(curNode); else showNode(curNode); }
+}
+function drawStart(){
+  $('hint').textContent = caption();
+  const el = $('stsel'), S = cur && cur.sets; el.hidden = !S || S.length < 2; if (el.hidden) { el.innerHTML = ''; return; }
+  el.innerHTML = '<span>出発地</span>' + S.map(x => `<button type="button" data-s="${x.l}" aria-pressed="${x.l === cur.start}" title="${esc(x.open ? x.open.ko || x.open.zh : x.l)}">${x.l}</button>`).join('');
+  const b = $('shopb'); el.style.left = b.offsetLeft + b.offsetWidth + 8 + 'px'; el.style.top = b.offsetTop + 'px'; el.style.height = b.offsetHeight + 'px';
+}
+$('stsel').addEventListener('click', e => { e.stopPropagation(); const b = e.target.closest('button'); if (!b) return; const l = b.dataset.s; setStart(l); $('stsel').querySelector(`[data-s="${l}"]`).focus({preventScroll:true}); });
+addEventListener('resize', () => { if (cur && cur.sets) drawStart(); });
+
+const FIGHTS = p => p.filter(l => { const n = cur.nodes.find(n => n.letter === l); return !n.start && n.type !== 4; }).length;
+function waysTo(to){
+  const by = new Map(cur.nodes.map(n => [n.letter, n])), out = [], seen = new Set();
+  const go = (l, p) => { seen.add(l); if (l === to) { out.push(p); return; } for (const b of by.get(l).branches) if (!p.includes(b.to)) go(b.to, [...p, b.to]); };
+  const s = cur.nodes.find(n => n.start).letter; go(s, [s]);
+  return to ? out.sort((a, b) => FIGHTS(a) - FIGHTS(b)) : seen;
+}
+function startMarks(){
+  const ch = cur.crop ? cur.crop.h : 720, line = (k, W) => W[k] ? `<polyline points="${W[k].map(([x, y]) => `${(x * 12.8).toFixed(1)},${(y * ch / 100).toFixed(1)}`).join(' ')}"/>` : '';
+  const ok = waysTo(), mine = new Set(cur.nodes.filter(n => ok.has(n.letter)).flatMap(n => n.branches.map(b => n.letter + '>' + b.to)));
+  const name = (s, k) => s.l === cur.start ? k : k.replace(/^[^>]+/, a => s.nodes.find(n => n.start).letter === a ? s.l : a);
+  const have = new Set([...mine].map(k => k)), dead = new Map();
+  for (const s of cur.sets) for (const k in s.lines) { const q = name(s, k); if (!have.has(q) && !have.has(q.split('>').reverse().join('>'))) dead.set(q, s.lines[k]); }
+  const n = curNode != null ? cur.nodes[curNode] : null, on = new Set(n && !n.start ? waysTo(n.letter).flatMap(p => p.slice(1).map((l, i) => p[i] + '>' + l)) : []);
+  const gone = [...cur.nodes.filter(n => !ok.has(n.letter)), ...cur.sets.filter(s => s.l !== cur.start).map(s => s.nodes.find(n => n.start))];
+  return (dead.size ? `<svg class="dim" viewBox="0 0 1280 ${ch}" preserveAspectRatio="none">${[...dead].map(([k, v]) => line(k, {[k]:v})).join('')}</svg>` : '') + gone.map(n => `<span class="off" style="left:${n.px}%;top:${n.py}%"></span>`).join('') +
+    (on.size ? `<svg class="way" viewBox="0 0 1280 ${ch}" preserveAspectRatio="none" opacity=".55">${[...on].map(k => line(k, cur.lines)).join('')}</svg>` : '');
+}
+
+function wayBlock(n){
+  const L = waysTo(n.letter), kind = l => { const n = cur.nodes.find(n => n.letter === l); return n.start ? '出発' : n.type_ko; };
+  const head = `<div class="sect">行き方${cur.sets.length > 1 ? ` · 出発地 ${cur.start}` : ''}</div>`;
+  if (!L.length) return head + '<p class="faint">この出発地からは行けません</p>';
+  const leg = p => `<div class="leg"><div class="small">戦闘<span class="num">${FIGHTS(p)}</span>回</div>${routeHTML({steps:p.map(l => ({node:l, kind:kind(l)}))}, null)}</div>`;
+  return head + `<div class="bg ways">${L.slice(0, 5).map(leg).join('')}${L.length > 5 ? `<details class="why"><summary>ほか${L.length - 5}通り</summary>${L.slice(5).map(leg).join('')}</details>` : ''}</div>`;
+}
+
+function wayShort(n){
+  const L = waysTo(n.letter); if (!L.length) return '<div class="end">この出発地からは行けません</div>';
+  return `<div class="boss">${routeHTML({steps:L[0].map(l => ({node:l, kind:''}))}, null)}</div><div class="end">戦闘<span class="num">${FIGHTS(L[0])}</span>回${L.length > 1 ? ` · 道<span class="num">${L.length}</span>通り` : ''}</div>`;
+}
+
+const extraRows = n => [
+  n.hp ? row('ボス耐久', `<span class="num">${n.hp}</span>`) : '',
+  n.box ? row('宝箱', `<ul class="box">${n.box.map(b => `<li>${nm(b, false)} <span class="num">×${b.n}</span></li>`).join('')}</ul><div class="sub">S勝利以上、1回のみ</div>`) : '',
+  n.sup ? row('支援攻撃', nm(cur.support, false)) : ''].filter(Boolean);
 
 
 function renderHead(d){
@@ -1020,8 +1091,10 @@ function renderHead(d){
   $('infob').title = lim ? '海域の全情報を見る · 戦利品イベントのマスあり' : '海域の全情報を見る';
 
   const r = [];
-  r.push(row('開放条件', (d.open.map ? `<span class="num">${esc(d.open.map)}</span> 海域クリア` : 'なし') + (d.open.user_level > 1 ? ` · 提督 Lv <span class="num">${d.open.user_level}</span> 以上` : '')));
-  r.push(row('経験値', `<span class="kvs"><span><b>通常</b>艦船 ${d.exp.ship} · 提督 ${d.exp.user}</span><span><b>ボス</b>艦船 ${d.exp.boss_ship} · 提督 ${d.exp.boss_user}</span></span>`));
+  if (d.sets) r.push(row('開放条件', d.sets.map(s => `<p>${d.sets.length > 1 ? `<b>${s.l}</b> ` : ''}${s.open ? nm(s.open, false) : 'なし'}</p>`).join('')));
+  else r.push(row('開放条件', (d.open.map ? `<span class="num">${esc(d.open.map)}</span> 海域クリア` : 'なし') + (d.open.user_level > 1 ? ` · 提督 Lv <span class="num">${d.open.user_level}</span> 以上` : '')));
+  r.push(row('経験値', `<span class="kvs"><span><b>通常</b>艦船 ${d.exp.ship} · 提督 ${d.exp.user}</span>${d.exp.boss_ship == null ? '' : `<span><b>ボス</b>艦船 ${d.exp.boss_ship} · 提督 ${d.exp.boss_user}</span>`}</span>`));
+  if (d.support) r.push(row('支援攻撃', nm(d.support, false)));
   const ev = evOf(d);
   if (ev) {
     r.unshift(row('イベント', `${nm(ev.name)}<div class="sub num">${ev.start} ~ ${ev.end}</div>`));
@@ -1034,11 +1107,12 @@ function renderHead(d){
       (s.weak_nodes.length ? `<p class="sub">弱体化条件のマス: ${s.weak_nodes.map(w => `${esc(w.node)}（${w.times}回）`).join(', ')}</p>` : '')));
   }
   if (d.rules.length) r.push(row('条件付きの道', d.rules.map(x => `<p>${esc(x)}</p>`).join('')));
+  if (d.sets) r.push(row('メモ', '<div class="note">分岐条件と敵編成はゲームファイルにないため、道だけを表示します。</div>'));
   if (d.notes.length) r.push(row('メモ', d.notes.map(x => `<div class="note">${esc(x)}</div>`).join('')));
 
   const f = [];
   f.push(fold('ボスマス', `${d.boss_nodes.length}か所`, `<span class="num">${d.boss_nodes.map(esc).join(', ')}</span>`));
-  f.push(fold('マスごとの戦利品の重み', d.spoils.length ? `${d.spoils.length}か所` : '', d.spoils.length
+  if (!d.sets) f.push(fold('マスごとの戦利品の重み', d.spoils.length ? `${d.spoils.length}か所` : '', d.spoils.length
     ? `<ul class="pairs">${d.spoils.map(s => `<li><span>${esc(s.node)}</span><span class="num">${s.rate}</span></li>`).join('')}</ul>`
     : '<span class="faint">なし</span>'));
 
@@ -1057,7 +1131,7 @@ function renderHead(d){
 
 const ROUTE = {};
 function loadRoute(t){
-  if (t in ROUTE) return;
+  if (t in ROUTE || IDX.maps.find(m => m.title === t)?.free) return;
   ROUTE[t] = null;
   fetch(`data/${dirOf(t)}route/${encodeURIComponent(t)}.json`).then(r => r.ok ? r.json() : null).then(j => {
     ROUTE[t] = j; pruneDone(t);
@@ -1137,6 +1211,7 @@ function renderBlk(){
 function setBlk(open){ $('blkp').hidden = !open; $('blk').setAttribute('aria-expanded', String(open)); renderBlk(); }
 function renderMarks(){
   const m = cur && ROUTE[cur.title], box = $('marks');
+  if (cur && cur.sets) { box.innerHTML = startMarks(); placePicker(); return; }
   if (!m) { box.innerHTML = ''; return; }
   const at = l => cur.nodes.find(n => n.letter === l), d = doneOf(cur.title);
   let h = '', dim = '';
@@ -1182,7 +1257,7 @@ function formsHTML(n){
         </table></div>`).join(''));
 }
 function refreshState(){
-  renderBlk(); renderShopBtn(); renderMarks();
+  renderBlk(); renderShopBtn(); drawStart(); renderMarks();
   if (curNode != null && $('nroute')) {
     const n = cur.nodes[curNode];
     $('nroute').innerHTML = routeBlock(n); drawRec();
@@ -1232,7 +1307,9 @@ function nodeTags(l){
   else if (n.type === 4 && !n.start) t.push('回避マス');
   else if (n.type === 5) t.push('損失');
   else if (n.type === 7) t.push('小ボス');
-  else if (n.type === 2) t.push('ボス');
+  else if (n.type === 14) t.push('特殊敵');
+  if (n.box) t.push('宝箱');
+  if (n.type === 2) t.push('ボス');
   if (n.night) t.push('夜戦固定');
   if (n.roundabout) t.push('迂回可能');
   return t;
@@ -1254,7 +1331,7 @@ function routeHTML(p, forkMap){
   const st = p.steps || [];
   return `<div class="route">${st.map((x, k) => {
     const l = x.node, nf = NONFIGHT.test(x.kind);
-    let h = l === '出発' ? '<span class="nb nf">出発</span>' : nodeBtn(l, (nf ? ' nf' : '') + (k === st.length - 1 ? ' end' : ''));
+    let h = l === '出発' ? `<span class="nb nf">出発${cur.sets && cur.sets.length > 1 ? ' ' + cur.start : ''}</span>` : nodeBtn(l, (nf ? ' nf' : '') + (k === st.length - 1 ? ' end' : ''));
     const tg = l === '出発' ? [] : nodeTags(l);
     if (tg.length) h += tg.map(tagHTML).join('');
     const f = forkMap && forkMap.get(l), nx = st[k + 1], o = f && nx && f.options.find(o => o.to === nx.node);
@@ -1273,6 +1350,7 @@ function fleetHTML(f){
 }
 const whyHTML = w => w && w.length ? `<details class="why"><summary>分岐の理由</summary><ul>${w.map(x => `<li>${esc(x.node)} → ${esc(x.to)}${x.prob < 1 ? ` <span class="num">${pc(x.prob)}%</span>` : ''}: ${esc(x.why)}</li>`).join('')}</ul></details>` : '';
 function routeBlock(n){
+  if (cur.sets) return wayBlock(n);
   const head = '<div class="sect">到達編成</div>';
   const e = routeOf(n);
   if (e === undefined) return head + '<p class="faint">計算中</p>';
@@ -1333,18 +1411,18 @@ function renderShop(){
   const S = buffOn(e), T = myTeam(), L = e.buffs.filter(b => (!shopCat || b.cat === shopCat) && (!shopOnly || S.has(b.id))), G = new Map();
 
   for (const b of [...L].sort((a, b) => !!a.at - !!b.at || (b.at?.[0] === cur.title) - (a.at?.[0] === cur.title))) {
-    const k = b.at ? `支援攻撃 · ${LB(IDX.maps.find(m => m.title === b.at[0]))}` : b.lock ? `全サーバー累計${b.lock[1]}人が${b.lock[0]}をクリア` : '最初から';
+    const k = b.at ? `${b.wk ? '特殊敵の弱体化' : '支援攻撃'} · ${LB(IDX.maps.find(m => m.title === b.at[0]))}` : b.lock ? `全サーバー累計${b.lock[1]}人が${b.lock[0]}をクリア` : e.free ? '増幅' : '最初から';
     G.set(k, [...G.get(k) || [], b]);
   }
   const tab = (c, t) => `<button type="button" data-cat="${c}" aria-pressed="${c === shopCat}">${t}</button>`;
-  $('shopl').innerHTML = `<div class="shs"><span>選んだ戦況 <b>${S.size}</b>個</span><span>海域ポイント <b>${e.buffs.reduce((t, b) => t + (S.has(b.id) ? b.cost : 0), 0)}</b></span>${T.length ? `<span>${esc(MY.J.fleets[MY.fleet].name)}で対象になる隻数を表示</span>` : ''}${S.size ? '<button type="button" class="btn" id="shopclr">すべて外す</button>' : ''}<label class="only"><input type="checkbox" id="shopo"${shopOnly ? ' checked' : ''}>選んだものだけ</label></div>` +
+  $('shopl').innerHTML = `<div class="shs"><span>選んだ戦況 <b>${S.size}</b>個</span><span>${e.free ? 'ポイント' : '海域ポイント'} <b>${e.buffs.reduce((t, b) => t + (S.has(b.id) ? b.cost : 0), 0)}</b></span>${T.length ? `<span>${esc(MY.J.fleets[MY.fleet].name)}で対象になる隻数を表示</span>` : ''}${S.size ? '<button type="button" class="btn" id="shopclr">すべて外す</button>' : ''}<label class="only"><input type="checkbox" id="shopo"${shopOnly ? ' checked' : ''}>選んだものだけ</label></div>` +
     `<div class="seg" role="group" aria-label="戦況の種類">${tab(0, '全部')}${e.cats.map(([c, t]) => tab(c, esc(t))).join('')}</div>` +
     ([...G].map(([k, B]) => `<div class="grp">${esc(k)}</div><div class="bfs">${B.map(b => buffBtn(b, S.has(b.id), T)).join('')}</div>`).join('') || '<p class="faint">選んだ戦況なし</p>');
 }
 
 function supHTML(n){
   const e = evOf(cur), b = e && e.buffs.find(b => b.at && b.at[0] === cur.title && b.at[1] === n.letter);
-  return b ? `<section id="nsup"><div class="sect">支援攻撃</div><div class="bfs">${buffBtn(b, buffOn(e).has(b.id), [])}</div></section>` : '';
+  return b ? `<section id="nsup"><div class="sect">${b.wk ? '特殊敵の弱体化' : '支援攻撃'}</div><div class="bfs">${buffBtn(b, buffOn(e).has(b.id), [])}</div></section>` : '';
 }
 
 function teamBuffs(T){
@@ -1444,8 +1522,9 @@ function missHTML(e, F){
 }
 function drawMine(n, e){
   const el = $('nmine'); if (!el) return;
-  const T = MY.fleet >= 0 && MY.list && e && !e.never ? seats(MY.fleet).filter(Boolean) : [];
+  const T = MY.fleet >= 0 && MY.list && (cur.sets || e && !e.never) ? seats(MY.fleet).filter(Boolean) : [];
   if (!T.length) { el.innerHTML = ''; return; }
+  if (cur.sets) { el.innerHTML = `<div class="sect">出撃艦隊</div><p class="bh">${esc(MY.J.fleets[MY.fleet].name)}</p>${rowHTML(T)}${teamBuffs(T.map(x => x.f.rule))}`; return; }
   const F = Rec.measure(seats(MY.fleet), eqOf, MY.J.port), L = Rec.paths(graphNow(), n.letter, c => Rec.test(c, F)), p = L.reduce((t, x) => t + x.prob, 0), M = p > .9999 ? {html:''} : missHTML(e, F);
   el.innerHTML = `<div class="sect">出撃艦隊</div><p class="bh">${esc(MY.J.fleets[MY.fleet].name)} · ${bigP(p)}</p>${rowHTML(T, M.mark)}${M.html}${legs(L)}${teamBuffs(T.map(x => x.f.rule))}`;
 }
@@ -1522,9 +1601,11 @@ function nearest(x, y){
   cur.nodes.forEach((n, i) => { const d = Math.hypot(x - (r.left + n.px / 100 * r.width), y - (r.top + n.py / 100 * r.height)); if (d < bd) { bd = d; best = i; } });
   return bd <= rad ? best : null;
 }
+const onStart = (s, x, y) => { const n = s.nodes.find(n => n.start), r = $('map').getBoundingClientRect(); return Math.hypot(x - (r.left + n.px / 100 * r.width), y - (r.top + n.py / 100 * r.height)) <= 22; };
 $('map').addEventListener('click', e => {
   const b = e.target.closest('.hot');
   if (b && e.detail === 0) { pickNode(+b.dataset.i); return; }
+  const o = cur && cur.sets && cur.sets.find(s => s.l !== cur.start && onStart(s, e.clientX, e.clientY)); if (o) { setStart(o.l); return; }
   const i = nearest(e.clientX, e.clientY);
   if (i != null) pickNode(i); else closeAll(true);
 });
@@ -1571,7 +1652,7 @@ $('map').addEventListener('pointerleave', () => { $('map').classList.remove('pt'
 
 const depth = () => (history.state && history.state.wsgr) || 0;
 const pushLevel = () => history.pushState({wsgr: depth() + 1}, '');
-const ring = i => $('hots').querySelectorAll('.hot').forEach(b => b.classList.toggle('on', +b.dataset.i === i));
+const ring = i => { $('hots').querySelectorAll('.hot').forEach(b => b.classList.toggle('on', +b.dataset.i === i)); if (cur && cur.sets) renderMarks(); };
 function openPanel(){
   if (!overlay()) return;
   $('side').classList.remove('full');
@@ -1666,6 +1747,7 @@ function metaOf(n){
 }
 
 function condText(b){
+  if (cur.sets) return '';
   if (b.default) return '<span class="muted">その他（基本）</span>';
   return (b.conds.length > 1 ? `次の${b.conds.length}つのうち${b.need}つを満たす： ` : '') + b.conds.map(c => c.ko ? esc(c.ko) : esc(c.zh) + '<span class="nok">未翻訳</span>').join(', ');
 }
@@ -1676,7 +1758,8 @@ function showCard(i){
   let h = `<div class="chd"><b>${titleOf(n)}</b>${kind ? `<span class="k">· ${esc(kind)}</span>` : ''}<span class="sp"></span>`;
   if (V === 'F') {
     h += `<button class="lens" id="cardm" aria-label="${n.start ? '出発マス' : `${esc(n.letter)}マス`}の詳細を見る" title="詳しく見る">${LENS}</button></div>`;
-    if (n.branches.length) {
+    if (cur.sets && !n.start) h += wayShort(n);
+    else if (n.branches.length) {
       const single = n.branches.length === 1 && n.branches[0].default && !n.branches[0].rules.length;
       h += single ? `<ul class="br"><li><span></span><span class="to">→ ${esc(n.branches[0].to)}</span></li></ul>`
         : `<ul class="br">${n.branches.map(b => `<li><span>${condText(b)}${b.weight ? `<span class="w">重み ${b.weight}</span>` : ''}${b.rules.length ? `<span class="w">${b.rules.map(esc).join('<br>')}</span>` : ''}</span><span class="to">→ ${esc(b.to)}</span></li>`).join('')}</ul>`;
@@ -1686,7 +1769,7 @@ function showCard(i){
     if (meta.length) h += `<div class="meta">${meta.join(' · ')}</div>`;
     const rows = [];
     if (n.ship_exp || n.user_exp) rows.push(row('経験値', `艦船 ${n.ship_exp} · 提督 ${n.user_exp}`));
-    rows.push(row('敵編成', n.formations.length ? `${n.formations.length}種` : '<span class="faint">なし</span>'));
+    if (!cur.sets) rows.push(row('敵編成', n.formations.length ? `${n.formations.length}種` : '<span class="faint">なし</span>'));
     rows.push(row('固有ドロップ', n.drops.length ? `${n.drops.length}隻` : '<span class="faint">なし</span>'));
     h += `<dl class="cdl">${rows.join('')}</dl><button class="btn more" id="cardm">詳しく見る</button>`;
   }
@@ -1731,6 +1814,7 @@ function showNode(i){
   const kv = [];
   if (n.ship_exp || n.user_exp) kv.push(row('経験値', `<span class="num">艦船 ${n.ship_exp} · 提督 ${n.user_exp}</span>`));
   if (n.spoils) kv.push(row('戦利品の重み', `<span class="num">${n.spoils}</span>`));
+  kv.push(...extraRows(n));
   if (kv.length) h += `<dl class="dl">${kv.join('')}</dl>`;
 
   if (n.formations.length) h += `<div id="nforms">${formsHTML(n)}</div>`;
@@ -1738,7 +1822,8 @@ function showNode(i){
     const single = n.branches.length === 1 && n.branches[0].default && !n.branches[0].rules.length;
     const li = n.branches.map(b => {
       let s = '';
-      if (b.default) s += '<span class="muted">その他（基本）</span>';
+      if (cur.sets) s = '';
+      else if (b.default) s += '<span class="muted">その他（基本）</span>';
       else s += (b.conds.length > 1 ? `次の${b.conds.length}つのうち${b.need}つを満たす： ` : '') + b.conds.map(c => c.ko ? esc(c.ko) : esc(c.zh) + '<span class="nok">未翻訳</span>').join(', ');
       if (b.weight) s += ` <span class="w">· 重み ${b.weight}</span>`;
       if (b.rules.length) s += `<div class="small" style="margin-top:2px">${b.rules.map(esc).join('<br>')}</div>`;
