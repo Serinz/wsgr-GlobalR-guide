@@ -788,10 +788,10 @@
   </div>
 </div>
 
-<script src="lang.js?v=cb773601"></script>
-<script src="names.js?v=cb773601"></script>
-<script src="calc.js?v=cb773601"></script>
-<script src="rec.js?v=cb773601"></script>
+<script src="lang.js?v=d1b57c4a"></script>
+<script src="names.js?v=d1b57c4a"></script>
+<script src="calc.js?v=d1b57c4a"></script>
+<script src="rec.js?v=d1b57c4a"></script>
 <script>
 const K_GUIDE = 'wsgr_map_guide_ok', K_OPEN = 'wsgr_map_open_all', K_ROT = 'wsgr_map_rotate_ok';
 
@@ -1082,8 +1082,9 @@ function startMarks(){
   for (const s of cur.sets) for (const k in s.lines) { const q = name(s, k); if (!have.has(q) && !have.has(q.split('>').reverse().join('>'))) dead.set(q, s.lines[k]); }
   const n = curNode != null ? cur.nodes[curNode] : null, W = n && !n.start ? waysTo(n.letter) : [], on = new Set(W.length ? W[wayAt(n.letter, W.length)].slice(1).map((l, i, p) => (i ? p[i - 1] : W[0][0]) + '>' + l) : []);
   const gone = [...cur.nodes.filter(n => !ok.has(n.letter)), ...cur.sets.filter(s => s.l !== cur.start).map(s => s.nodes.find(n => n.start))];
+  const fl = fleetOK() ? fleetMarks() : '', road = fl.includes('class="way"');
   return (dead.size ? `<svg class="dim" viewBox="0 0 1280 ${ch}" preserveAspectRatio="none">${[...dead].map(([k, v]) => line(k, {[k]:v})).join('')}</svg>` : '') + gone.map(n => `<span class="off" style="left:${n.px}%;top:${n.py}%"></span>`).join('') +
-    (on.size ? `<svg class="way" viewBox="0 0 1280 ${ch}" preserveAspectRatio="none" opacity=".55">${[...on].map(k => line(k, cur.lines)).join('')}</svg>` : '') + (fleetOK() ? fleetMarks(!on.size) : '');
+    (on.size && !road ? `<svg class="way" viewBox="0 0 1280 ${ch}" preserveAspectRatio="none" opacity=".55">${[...on].map(k => line(k, cur.lines)).join('')}</svg>` : '') + fl;
 }
 const SHUT = () => `Недоступно при текущих ${stateKey().includes('~') ? 'гарнизонах' : 'зачистках'}`;
 const noWay = n => waysTo().has(n.letter) ? SHUT() : 'Недоступно с этого старта';
@@ -1229,7 +1230,7 @@ function blkIcon(){
 }
 function renderBlk(){
   const m = cur && ROUTE[cur.title], b = $('blk'), p = $('blkp'), s = sitOf();
-  const g = m && m.g || [], gr = m && m.gr || [];
+  const g = (m && m.g || []).filter(l => !cur.sets || m.e.some(e => e[3].includes(l))), gr = m && m.gr || [];
   if (!s && !g.length && !gr.length) { b.hidden = true; p.hidden = true; b.setAttribute('aria-expanded', 'false'); return; }
   const d = doneOf(cur.title), ic = blkIcon();
   b.innerHTML = (ic ? `<img src="${ic}" alt="">` : BLK_SVG) + '<span class="bd"></span>';
@@ -1520,13 +1521,13 @@ $('mfl').addEventListener('click', e => e.stopPropagation());
 function placePicker(){
   $('mfl').classList.toggle('lf', OV.matches && $('stage').getBoundingClientRect().right - $('map').getBoundingClientRect().right > 104);
 }
-function fleetMarks(road = true){
+function fleetMarks(){
   placePicker();
   if (MY.fleet < 0 || !MY.list || !cur.sets && !ROUTE[cur.title]) return '';
   if (!MY.lines) { MY.lines = {}; Names.json('data/lines.json').then(d => { MY.lines = d || {}; renderMarks(); }).catch(() => {}); }
   const F = Rec.measure(seats(MY.fleet), eqOf, MY.J.port), G = graphNow(), T = c => Rec.test(c, F), P = F ? Rec.reachAll(G, T) : {}, ch = cur.crop ? cur.crop.h : 720, k = 1280 / ch, W = cur.lines || MY.lines[cur.title] || {};
   const more = cur.sets ? beyond(P) : new Set();
-  const way = Object.entries(F && road ? Rec.flow(G, T) : {}).map(([e, p]) => W[e] ? `<polyline opacity="${(.22 + .43 * p).toFixed(2)}" points="${W[e].map(([x, y]) => `${(x * 12.8).toFixed(1)},${(y * ch / 100).toFixed(1)}`).join(' ')}"/>` : '').join('');
+  const way = Object.entries(F ? Rec.flow(G, T) : {}).map(([e, p]) => W[e] ? `<polyline opacity="${(.22 + .43 * p).toFixed(2)}" points="${W[e].map(([x, y]) => `${(x * 12.8).toFixed(1)},${(y * ch / 100).toFixed(1)}`).join(' ')}"/>` : '').join('');
   return (way ? `<svg class="way" viewBox="0 0 1280 ${ch}" preserveAspectRatio="none">${way}</svg>` : '') + cur.nodes.filter(n => !n.start && P[n.letter]).map(n => { const p = P[n.letter]; return `<span class="mk pr${p > .9999 ? ' all' : ''}" style="left:${n.px}%;top:${n.py + 3.1 * k}%${n.px > 92 ? ';transform:translate(-80%,-50%)' : n.px < 8 ? ';transform:translate(-20%,-50%)' : ''}">${pc(p)}%${more.has(n.letter) ? '+' : ''}</span>`; }).join('');
 }
 
@@ -1950,7 +1951,7 @@ $('scrim').onclick = closeLayer;
 
 
 const REPORT_URL = 'https://script.google.com/macros/s/AKfycbw8Cs7SevLoHokhxTA_SeG_HWf3u8lZtfBdMRVijZXzU1EHS_qK4_LsywpC9nRGTyns/exec';
-const REPORT_TAG = 'wsgrMapGuide-report-v1', SITE_UPDATED = '2027-01-01', K_DEV = 'wsgr_map_devid', REPORT_MAX = 1000;
+const REPORT_TAG = 'wsgrMapGuide-report-v1', SITE_UPDATED = '2027-01-02', K_DEV = 'wsgr_map_devid', REPORT_MAX = 1000;
 $('upd').textContent = SITE_UPDATED;
 const REPORT_ERR = {
   cooldown: 'Вы только что отправили сообщение. Повторите через 2 минуты.',
