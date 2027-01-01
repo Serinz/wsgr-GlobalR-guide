@@ -7,7 +7,7 @@
 <link rel="icon" type="image/png" sizes="32x32" href="../img/ui/icon-32.png">
 <link rel="icon" type="image/png" sizes="192x192" href="../img/ui/icon-192.png">
 <link rel="apple-touch-icon" href="../img/ui/icon-180.png">
-<link rel="stylesheet" href="dogam.css?v=6b7cb325">
+<link rel="stylesheet" href="dogam.css?v=cb773601">
 </head>
 <body>
 <nav class="bar"><a href="sea.html">Maps</a><a href="ship.html">Ships</a><a href="#" class="on">Gear</a><a href="goods.html#dish">Recipes</a><a href="goods.html#desk">Displays</a><a href="school.html">Academy</a><a href="quiz.html">Quiz</a><a href="fleet.html">Harbor</a><span class="ver num" id="ver"></span><details class="lgm"><summary>English</summary><nav aria-label="Language"><a class="lg" href="../equip.html" lang="ko" hreflang="ko">한국어</a><a class="lg" href="../ja/equip.html" lang="ja" hreflang="ja">日本語（中国版）</a><a class="lg" href="../ru/equip.html" lang="ru" hreflang="ru">Русский</a></nav></details><a href="credits.html" class="cr" aria-label="Credits" title="Credits">ⓘ</a></nav>
@@ -23,10 +23,10 @@
   </div>
   <article id="doc" hidden></article>
 </main>
-<script src="lang.js?v=6b7cb325"></script>
-<script src="names.js?v=6b7cb325"></script>
-<script src="calc.js?v=6b7cb325"></script>
-<script src="dogam.js?v=6b7cb325"></script>
+<script src="lang.js?v=cb773601"></script>
+<script src="names.js?v=cb773601"></script>
+<script src="calc.js?v=cb773601"></script>
+<script src="dogam.js?v=cb773601"></script>
 <script>
 
 let EQ = [], INFO = {}, USE = {}, keep = 0;
@@ -50,7 +50,7 @@ function draw(){
 function drawDoc(e){
   const d = INFO[e.cid] || {range:e.range}, nm = kz(e.name), sect = (t, b) => b ? `<section><h2>${t}</h2>${b}</section>` : '';
   const ship = a => a?.length ? `<ul class="tys">${a.map(s => `<li><a href="ship.html#${s.no}/${s.cid}">${esc(kz(s))}${s.evo ? '<small>Retrofit</small>' : ''}<small>${esc(s.ty)}</small></a></li>`).join('')}</ul>` : '';
-  const foe = a => a ? `<ul class="tys">${a.map(s => `<li><a href="ship.html#${s.no}/${s.cid}">${esc(kz(s))}${s.label ? `<small>${esc(s.label)}</small>` : ''}<small>${esc(s.ty)}</small></a></li>`).join('')}</ul>` : '';
+  const foe = a => a ? `<ul class="tys">${a.map(s => `<li><a href="ship.html#${s.no}/${s.cid}">${esc(kz(s))}${s.label ? `<small>${esc([s.ev && kz(s.ev), s.label].filter(Boolean).join(' '))}</small>` : ''}<small>${esc(s.ty)}</small></a></li>`).join('')}</ul>` : '';
   const st = ESTAT.filter(([k]) => e.st[k]).map(([k, n]) => [n, sg(e.st[k])]); if (d.range) st.push(['Range', d.range]);
   document.title = nm + ' · WSGirlobalR Guide';
   $('doc').innerHTML = `<div class="ed"><div class="eh">${e.abyss ? '' : `<img src="../img/equip/${e.pic}.webp" alt="" width="96" height="96">`}<header class="hd"><h1>${esc(nm)}</h1>${e.name.zh && e.name.zh !== nm ? `<div><span class="zh" lang="zh">${esc(e.name.zh)}</span></div>` : ''}

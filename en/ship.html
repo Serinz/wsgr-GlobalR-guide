@@ -7,7 +7,7 @@
 <link rel="icon" type="image/png" sizes="32x32" href="../img/ui/icon-32.png">
 <link rel="icon" type="image/png" sizes="192x192" href="../img/ui/icon-192.png">
 <link rel="apple-touch-icon" href="../img/ui/icon-180.png">
-<link rel="stylesheet" href="dogam.css?v=6b7cb325">
+<link rel="stylesheet" href="dogam.css?v=cb773601">
 </head>
 <body>
 <nav class="bar"><a href="sea.html" id="toMap">Maps</a><a href="#" class="on">Ships</a><a href="equip.html">Gear</a><a href="goods.html#dish">Recipes</a><a href="goods.html#desk">Displays</a><a href="school.html">Academy</a><a href="quiz.html">Quiz</a><a href="fleet.html">Harbor</a><span class="ver num" id="ver"></span><details class="lgm"><summary>English</summary><nav aria-label="Language"><a class="lg" href="../ship.html" lang="ko" hreflang="ko">한국어</a><a class="lg" href="../ja/ship.html" lang="ja" hreflang="ja">日本語（中国版）</a><a class="lg" href="../ru/ship.html" lang="ru" hreflang="ru">Русский</a></nav></details><a href="credits.html" class="cr" aria-label="Credits" title="Credits">ⓘ</a></nav>
@@ -25,10 +25,10 @@
   </div>
   <article id="doc" hidden></article>
 </main>
-<script src="lang.js?v=6b7cb325"></script>
-<script src="names.js?v=6b7cb325"></script>
-<script src="calc.js?v=6b7cb325"></script>
-<script src="dogam.js?v=6b7cb325"></script>
+<script src="lang.js?v=cb773601"></script>
+<script src="names.js?v=cb773601"></script>
+<script src="calc.js?v=cb773601"></script>
+<script src="dogam.js?v=cb773601"></script>
 <script>
 const MAP = 'sea.html';
 const GROUP = {4:'Boss node only', 3:'Rare', 2:'Advanced', 1:'Normal'};
@@ -67,7 +67,7 @@ function dropHtml(f){
   if (ac.length) h += `<p class="acc${f.drops.length ? ' lbl' : ''}">${ac.map(esc).join(' · ')}</p>`;
   return h;
 }
-const mapLinks = a => `<div class="maps">${a.map(d => `<a href="${MAP}#${d.map}"><b>${d.map}</b><span>${esc(kz(d.name))}${d.node ? ` · Node ${esc(d.node)}` : ''}</span></a>`).join('')}</div>`;
+const mapLinks = a => `<div class="maps">${a.map(d => `<a href="${MAP}#${d.map}"><b>${d.label || d.map}</b><span>${esc(kz(d.name))}${d.node ? ` · Node ${esc(d.node)}` : ''}</span></a>`).join('')}</div>`;
 
 function drawDoc(){
   const fs = cur.forms, f = fs.find(x => x.cid === fcid) || fs[0];
@@ -117,9 +117,9 @@ function drawAbyss(){
     <div class="art"><img src="../img/shipm/${esc(cur.pic)}.webp" alt="${esc(nm)}" width="218" height="585"></div>
     <header class="hd"><h1>${esc(nm)}</h1><div>${f.name.zh && f.name.zh !== nm ? `<span class="zh" lang="zh">${esc(f.name.zh)}</span>` : ''}</div>
       <div class="meta"><b>${esc(f.type_full)}</b><span>Abyssal Fleet</span><span aria-label="${f.star} stars">${'★'.repeat(f.star)}</span><span>Lv ${sp(f.lv)}</span><span class="num">No. ${cur.no}</span></div>
-      ${fs.length > 1 ? `<div class="forms fw">${fs.map(x => `<button type="button" data-v="${x.cid}" aria-pressed="${x === f}">${esc(x.label || kz(x.name))}</button>`).join('')}</div>` : ''}</header>
+      ${fs.length > 1 ? `<div class="forms fw">${fs.map(x => `<button type="button" data-v="${x.cid}" aria-pressed="${x === f}">${esc(x.ev && !x.own ? `${kz(x.ev)} ${x.label}${x.by ? ' weakened' : ''}` : x.label && !x.ev ? x.label : kz(x.name))}</button>`).join('')}</div>` : ''}</header>
     <div class="body">
-      ${sect('Stats', `<div class="st ab">${STAT.map(([k, n]) => li(n, sp(f.stat[k]))).join('')}${li('Speed', sp(f.speed) + ' kt')}${f.range ? li('Range', f.range) : ''}</div>`, f.many ? '<span class="key">Varies by battle</span>' : '')}
+      ${sect('Stats', `<div class="st ab">${STAT.map(([k, n]) => li(n, sp(f.stat[k]))).join('')}${li('Speed', sp(f.speed) + ' kt')}${f.range ? li('Range', f.range) : ''}</div>`, f.many ? '<span class="key">Varies by battle</span>' : f.by ? `<span class="key">with node ${esc(f.by)} garrisoned</span>` : '')}
       ${sect('Appears in', f.maps.length ? mapLinks(f.maps) : '')}
       ${sect('Equipment', slots ? `<ul class="eq">${slots}</ul>` : '')}
     </div></div>`;

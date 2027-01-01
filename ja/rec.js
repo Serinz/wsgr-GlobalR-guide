@@ -13,14 +13,14 @@ const Rec = (() => {
     const id = Object.fromEntries(d.nodes.map(n => [n.letter, n.id])), G = {};
     d.nodes.forEach(n => {
       const b = [...n.branches].sort((x, y) => id[x.to] - id[y.to]);
-      G[n.letter] = {n, one:b.length <= 1, out:b.filter(x => !closed(n.letter, x.to)).map(x => ({to:x.to, need:x.need, w:x.weight || 0, conds:x.conds}))};
+      G[n.letter] = {n, unk:n.unk, one:b.length <= 1, out:b.filter(x => !closed(n.letter, x.to)).map(x => ({to:x.to, need:x.need, w:x.weight || 0, conds:x.conds}))};
     });
     return G;
   }
   const ck = c => `${c.type}:${c.num}:${c.shipType || 0}`;
   function step(g, T){
     const o = g.out;
-    if (!o.length) return [];
+    if (!o.length || g.unk) return [];
     if (g.one) return [{to:o[0].to, p:1}];
     const x = o.find(c => c.need > 0 && c.conds.filter(T).length >= c.need);
     if (x) return [{to:x.to, p:1, by:x.conds.filter(T)}];
@@ -111,7 +111,7 @@ const Rec = (() => {
   const CRIT = [['bal','バランス'],['pow','最高戦力'],['eco','最小消費']];
 
   const ASW = [2, 8, 9, 10, 12, 24, 25, 28], canSub = (x, eqOf) => ASW.includes(x.f.rule.ty) && (x.f.rule.ty !== 2 || eqOf(x.s).some(e => e.st.aircraft_atk || e.st.antisub));
-  const SUB = ['SSG', 'SS', 'SC'], ASM = ['e10025221', 'e10032921'];
+  const SUB = ['ミ潜', '潜水', '砲潜'], ASM = ['e10025221', 'e10032921'];
 
   function foes(n, skip = () => false){
     const L = n.formations.filter(f => f.ships && f.group !== '戦利品イベント' && !skip(f)), t = L.reduce((a, f) => a + (f.weight || 0), 0);
@@ -341,7 +341,7 @@ const Rec = (() => {
     const noFlag = flag ? [] : tys.filter((t, i) => { const c = [...cnt]; if (!c[i]) { if (!c[last] || ban.some(([b, k]) => b === t && !k)) return false; c[i]++; c[last]--; } return !look(c, i).some(x => same(x, r) && inn(x, r.box)); });
     return {noFlag, p:r.p, b:r.b, need:tys.map((t, i) => [t, cnt[i]]).filter(x => x[1]), free:cnt[last], flag, box:r.box, ban};
   }
-  const TYN = {1:'空母', 2:'軽母', 3:'装母', 4:'戦艦', 6:'巡戦', 7:'重巡', 10:'軽巡', 11:'砲艦', 12:'駆逐', 14:'潜水', 23:'ミ駆', 24:'防駆', 25:'雷巡', 27:'ミ戦'};      // boss_route.py SHIPTYPE
+  const TYN = {1:'空母', 2:'軽母', 3:'装母', 4:'戦艦', 5:'航戦', 6:'巡戦', 7:'重巡', 8:'航巡', 9:'雷巡', 10:'軽巡', 11:'砲艦', 12:'駆逐', 13:'ミ潜', 14:'潜水', 15:'砲潜', 23:'ミ駆', 24:'防駆', 25:'雷巡', 26:'大巡', 27:'ミ戦', 29:'防巡', 30:'ミ巡', 31:'防戦'};      // boss_route.py SHIPTYPE
   const QN = {level:'レベル合計', flag_level:'旗艦レベル', radar:'索敵合計', luck:'運合計', flag_speed:'旗艦航速', min_speed:'最低航速', max_speed:'最高航速', avg_speed:'平均航速'};
   const r1 = x => Math.round(x * 10) / 10;
 

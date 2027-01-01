@@ -730,7 +730,7 @@
 
     <h3>Assumptions and limits</h3>
     <ul class="ab">
-      <li>Buffs chosen in the <span class="k">Situation Shop</span> of event maps do not affect route calculation. Branching conditions and enemy fleets for Operation Thunderbolt are in preparation. The Strongest Ship is based on game client 0.0.650.2.</li>
+      <li>Buffs chosen in the <span class="k">Situation Shop</span> of event maps do not affect route calculation. Some branching conditions and enemy fleets for Operation Thunderbolt are in preparation. The Strongest Ship is based on game client 0.0.650.2.</li>
       <li>When several nodes are next, conditions are checked in <span class="k">alphabetical order</span> and the fleet takes the first branch it meets. If it meets none, a branch is picked at random by weight (confirmed in the game code).</li>
       <li>Suggested Fleet is calculated only from branching conditions and ship stats. It does not consider matchups, formations or skill synergy, so the best fleet in practice may differ.</li>
       <li>ASW-capable ships are the types that can attack submarines in day shelling (CVL, CAV, CL, DD, AADG, CLT). A CVL must carry dive bombers, torpedo bombers or scout planes. If none fits without changing the route, it shows “No ASW-capable ship”.</li>
@@ -788,10 +788,10 @@
   </div>
 </div>
 
-<script src="lang.js?v=6b7cb325"></script>
-<script src="names.js?v=6b7cb325"></script>
-<script src="calc.js?v=6b7cb325"></script>
-<script src="rec.js?v=6b7cb325"></script>
+<script src="lang.js?v=cb773601"></script>
+<script src="names.js?v=cb773601"></script>
+<script src="calc.js?v=cb773601"></script>
+<script src="rec.js?v=cb773601"></script>
 <script>
 const K_GUIDE = 'wsgr_map_guide_ok', K_OPEN = 'wsgr_map_open_all', K_ROT = 'wsgr_map_rotate_ok';
 
@@ -915,7 +915,7 @@ let MODE = 'static';
 const overlay = () => MODE !== 'static';
 function caption(){
   if (V === 'D') return 'Tap a node for a summary';
-  if (V === 'F' && cur && cur.sets) return 'Tap a node to see the ways there. Branching conditions and enemy fleets are in preparation.';
+  if (V === 'F' && cur && cur.sets) return ['Tap a node to see the ways there. Branching conditions and enemy fleets are in preparation.', 'Tap a node to see the ways there. Some branching conditions and enemy fleets are in preparation.', 'Tap a node to see the ways there. Enemy fleets are in preparation.', 'Tap a node to see the ways there. Some enemy fleets are in preparation.', 'Tap a node to see the ways there.'][stageOf([cur])];
   if (V === 'F') return 'Tap a node for branching conditions. Magnifier = full details';
   return 'Tap a node to open its details';
 }
@@ -1031,8 +1031,25 @@ let WAY = {k:'', i:0};
 const wayAt = (l, n) => { const k = cur.title + cur.start + l; if (WAY.k !== k) WAY = {k, i:0}; return Math.min(WAY.i, n - 1); };
 function useStart(d, l){
   if (!d.sets) return;
+  for (const s of d.sets) for (const n of s.nodes) n.unk = !n.known && n.branches.length > 1 && n.branches.every(b => b.default);
   const s = d.sets.find(x => x.l === l) || d.sets[0]; d.start = s.l; d.nodes = s.nodes; d.lines = s.lines;
+  ROUTE[d.title] = {g:[...new Set(d.sets.flatMap(x => (x.e || []).flatMap(e => e[3])))].sort(), e:s.e || [], s:{}}; pruneDone(d.title);
 }
+
+function knownOf(S){ const F = S.flatMap(s => s.nodes).filter(n => n.branches.length > 1), u = F.filter(n => n.unk).length; return !u ? 2 : u < F.length ? 1 : 0; }
+
+function stageOf(S){
+  const k = knownOf(S); if (k < 2) return k;
+  const F = S.flatMap(s => { const by = new Map(s.nodes.map(n => [n.letter, n])), r = new Set(), go = l => { for (const b of by.get(l).branches) if (!r.has(b.to)) { r.add(b.to); go(b.to); } }; go(s.nodes.find(n => n.start).letter); return [...r].map(l => by.get(l)); }).filter(n => n.type !== 4), h = F.filter(n => n.formations.length).length;
+  return h === F.length ? 4 : h ? 3 : 2;
+}
+const memoOf = S => ['Branching conditions and enemy fleets are in preparation.', 'Some branching conditions and enemy fleets are in preparation.', 'Enemy fleets are in preparation.', 'Some enemy fleets are in preparation.', ''][stageOf(S)];
+const WAIT = '<span class="faint">Branching conditions in preparation</span>';
+
+const GUESS = '<span class="faint">Assumed: same conditions as normal difficulty</span>';
+const guessOf = S => S.some(s => s.nodes.some(n => n.known === 2 && n.branches.length > 1)) ? 'Some branching conditions are assumed to be the same as on normal difficulty.' : '';
+
+const fleetOK = () => !cur || !cur.sets || !cur.nodes.find(n => n.start).unk;
 function setStart(l){
   if (!cur || !cur.sets || cur.start === l) return;
   const was = curNode != null ? cur.nodes[curNode].letter : null;
@@ -1042,7 +1059,7 @@ function setStart(l){
   if (was !== null) { ring(curNode); if ($('card').classList.contains('open')) showCard(curNode); else showNode(curNode); }
 }
 function drawStart(){
-  $('hint').textContent = caption(); $('mfl').hidden = $('mfl').options.length < 2 || !!(cur && cur.sets);
+  $('hint').textContent = caption(); $('mfl').hidden = $('mfl').options.length < 2 || !fleetOK();
   const el = $('stsel'), S = cur && cur.sets; el.hidden = !S || S.length < 2; if (el.hidden) { el.innerHTML = ''; return; }
   el.innerHTML = '<span>Start</span>' + S.map(x => `<button type="button" data-s="${x.l}" aria-pressed="${x.l === cur.start}" title="${esc(x.open ? x.open.ko || x.open.zh : x.l)}">${x.l}</button>`).join('');
   const b = $('shopb'); el.style.left = b.offsetLeft + b.offsetWidth + 8 + 'px'; el.style.top = b.offsetTop + 'px'; el.style.height = b.offsetHeight + 'px';
@@ -1052,8 +1069,8 @@ addEventListener('resize', () => { if (cur && cur.sets) drawStart(); });
 
 const FIGHTS = p => p.filter(l => { const n = cur.nodes.find(n => n.letter === l); return !n.start && n.type !== 4; }).length;
 function waysTo(to){
-  const by = new Map(cur.nodes.map(n => [n.letter, n])), out = [], seen = new Set();
-  const go = (l, p) => { seen.add(l); if (l === to) { out.push(p); return; } for (const b of by.get(l).branches) if (!p.includes(b.to)) go(b.to, [...p, b.to]); };
+  const by = new Map(cur.nodes.map(n => [n.letter, n])), out = [], seen = new Set(), shut = to ? new Set(ROUTE[cur.title].e.filter(edgeClosed).map(e => e[0] + '>' + e[1])) : new Set();
+  const go = (l, p) => { seen.add(l); if (l === to) { out.push(p); return; } for (const b of by.get(l).branches) if (!p.includes(b.to) && !shut.has(l + '>' + b.to)) go(b.to, [...p, b.to]); };
   const s = cur.nodes.find(n => n.start).letter; go(s, [s]);
   return to ? out.sort((a, b) => FIGHTS(a) - FIGHTS(b)) : seen;
 }
@@ -1066,20 +1083,22 @@ function startMarks(){
   const n = curNode != null ? cur.nodes[curNode] : null, W = n && !n.start ? waysTo(n.letter) : [], on = new Set(W.length ? W[wayAt(n.letter, W.length)].slice(1).map((l, i, p) => (i ? p[i - 1] : W[0][0]) + '>' + l) : []);
   const gone = [...cur.nodes.filter(n => !ok.has(n.letter)), ...cur.sets.filter(s => s.l !== cur.start).map(s => s.nodes.find(n => n.start))];
   return (dead.size ? `<svg class="dim" viewBox="0 0 1280 ${ch}" preserveAspectRatio="none">${[...dead].map(([k, v]) => line(k, {[k]:v})).join('')}</svg>` : '') + gone.map(n => `<span class="off" style="left:${n.px}%;top:${n.py}%"></span>`).join('') +
-    (on.size ? `<svg class="way" viewBox="0 0 1280 ${ch}" preserveAspectRatio="none" opacity=".55">${[...on].map(k => line(k, cur.lines)).join('')}</svg>` : '');
+    (on.size ? `<svg class="way" viewBox="0 0 1280 ${ch}" preserveAspectRatio="none" opacity=".55">${[...on].map(k => line(k, cur.lines)).join('')}</svg>` : '') + (fleetOK() ? fleetMarks(!on.size) : '');
 }
+const SHUT = () => `Cannot be reached with the current ${stateKey().includes('~') ? 'garrisons' : 'clears'}`;
+const noWay = n => waysTo().has(n.letter) ? SHUT() : 'Not reachable from this start';
 
 function wayBlock(n){
   const L = waysTo(n.letter), kind = l => { const n = cur.nodes.find(n => n.letter === l); return n.start ? 'Start' : n.type_ko; };
   const head = `<div class="sect">Ways there${cur.sets.length > 1 ? ` · Start ${cur.start}` : ''}</div>`;
-  const tail = '<p class="faint small">Branching conditions and enemy fleets are in preparation.</p>';
-  if (!L.length) return head + '<p class="faint">Not reachable from this start</p>' + tail;
+  const memo = [guessOf([cur]), memoOf([cur])].filter(Boolean).join('<br>'), tail = memo && `<p class="faint small">${memo}</p>`;
+  if (!L.length) return head + `<p class="faint">${noWay(n)}</p>` + tail;
   const leg = p => `<div class="leg"><div class="small">Battles: <span class="num">${FIGHTS(p)}</span></div>${routeHTML({steps:p.map(l => ({node:l, kind:kind(l)}))}, null)}</div>`;
   return head + `<div class="bg ways">${L.slice(0, 5).map(leg).join('')}${L.length > 5 ? `<details class="why"><summary>${L.length - 5} more</summary>${L.slice(5).map(leg).join('')}</details>` : ''}</div>` + tail;
 }
 
 function wayShort(n){
-  const L = waysTo(n.letter); if (!L.length) return '<div class="end">Not reachable from this start</div>';
+  const L = waysTo(n.letter); if (!L.length) return `<div class="end">${noWay(n)}</div>`;
   const k = wayAt(n.letter, L.length), b = (d, t) => `<button type="button" data-way="${d}" aria-label="${t}" title="${t}"><svg viewBox="0 0 16 16" aria-hidden="true"><path d="${d < 0 ? 'M10 3 5 8l5 5' : 'M6 3l5 5-5 5'}"/></svg></button>`;
   return `<div class="boss">${routeHTML({steps:L[k].map(l => ({node:l, kind:''}))}, null)}</div><div class="end wayp"><span>Battles: <span class="num">${FIGHTS(L[k])}</span></span>${L.length > 1 ? `<span class="wayn">${b(-1, 'Previous way')}<span>Way <span class="num">${k + 1}/${L.length}</span></span>${b(1, 'Next way')}</span>` : ''}</div>`;
 }
@@ -1122,7 +1141,7 @@ function renderHead(d){
       (s.weak_nodes.length ? `<p class="sub">Weakening nodes: ${s.weak_nodes.map(w => `${esc(w.node)}(×${w.times})`).join(', ')}</p>` : '')));
   }
   if (d.rules.length) r.push(row('Conditional paths', d.rules.map(x => `<p>${esc(x)}</p>`).join('')));
-  if (d.sets) r.push(row('Notes', '<div class="note">Branching conditions and enemy fleets are in preparation.</div>'));
+  if (d.sets) { const m = [guessOf(d.sets), memoOf(d.sets)].filter(Boolean).join('<br>'); if (m) r.push(row('Notes', `<div class="note">${m}</div>`)); }
   if (d.notes.length) r.push(row('Notes', d.notes.map(x => `<div class="note">${esc(x)}</div>`).join('')));
 
   const f = [];
@@ -1226,11 +1245,10 @@ function renderBlk(){
 function setBlk(open){ $('blkp').hidden = !open; $('blk').setAttribute('aria-expanded', String(open)); renderBlk(); }
 function renderMarks(){
   const m = cur && ROUTE[cur.title], box = $('marks');
-  if (cur && cur.sets) { box.innerHTML = startMarks(); placePicker(); return; }
   if (!m) { box.innerHTML = ''; return; }
   const at = l => cur.nodes.find(n => n.letter === l), d = doneOf(cur.title);
   let h = '', dim = '';
-  const ch = cur.crop ? cur.crop.h : 720;
+  const ch = cur.crop ? cur.crop.h : 720, S = !!cur.sets;
   for (const e of m.e || []) {
     if (!edgeClosed(e)) continue;
 
@@ -1244,7 +1262,7 @@ function renderMarks(){
     const g = l[0] === '~', n = at(g ? l.slice(1) : l);
     if (n) h += `<span class="mk ${g ? 'gr' : 'ok'}" style="${off(n)}">${g ? MK.gr : MK.ok}</span>`;
   }
-  h += fleetMarks();
+  h = S ? startMarks() + h : h + fleetMarks(); if (S) placePicker();
   if (isWeak()) for (const n of cur.nodes.filter(n => n.boss)) h += `<span class="mk wk" style="${off(n)}">${MK.wk}</span>`;
   box.innerHTML = (dim ? `<svg class="dim" viewBox="0 0 1280 ${ch}" preserveAspectRatio="none">${dim}</svg>` : '') + h;
 }
@@ -1253,6 +1271,7 @@ function renderMarks(){
 
 
 function formsHTML(n){
+  if (cur.sets) return foldForm(n);
   const gone = !!(cur && doneOf(cur.title).has(n.letter));
   const nEv = n.formations.filter(f => f.group === 'Spoils Event').length, nSp = n.formations.filter(f => f.group === 'Special').length;
   const off = f => nSp > 0 && (f.group === 'Special' ? gone : f.group === 'Default' ? !gone : false);
@@ -1267,10 +1286,16 @@ function formsHTML(n){
         <div class="fh"><b>${nm(f.title)}</b></div>
         <div class="fm">${[nm(f.lineup, false), off(f) ? `<b>Not now</b>` : pctOf(f) != null ? `Share <span class="num">${pctOf(f)}%</span>` : '', f.group === 'Special' ? (gone ? `Special · only before ${L} is cleared` : `<span class="hl">Special · before an S-rank clear of ${L}</span>`) : nSp && f.group === 'Default' ? `Usual · after ${L} is cleared` : f.group !== 'Default' ? `<span class="hl">${esc(f.group)}</span>` : ''].filter(Boolean).join(' · ')}</div>
         <div class="stats"><span>Fleet <b>${esc(f.summary)}</b></span><span>Total Recon <b>${f.radar_total}</b> (without equipment ${f.radar})</span><span>Total AA <b>${f.aa}</b></span><span>Aircraft <b>${f.planes}</b></span><span>Lowest speed <b>${f.min_speed}</b></span></div>
-        <table><tr><th>Ship</th><th>Type</th><th class="n">Lv</th><th class="n">Speed</th><th class="n">Recon</th><th class="n">AA</th></tr>
-        ${f.ships.map((s, k) => `<tr><td class="sh">${foeA(s, thumb(fpic(f.id, k), s.type), ' tabindex="-1" aria-hidden="true"')}<div>${foeA(s, nm(s.name))}<div class="eq">${s.equip.map(e => `<a href="equip.html#${e.r.slice(1)}">${nm(e, false)}</a>`).join(' · ')}${s.slots.some(x => x) ? ` · Aircraft ${s.slots.join('/')}` : ''}</div></div></td><td class="t">${esc(s.type)}</td><td class="n">${s.lv}</td><td class="n">${s.speed}</td><td class="n">${s.radar}${s.radar_eq ? `+${s.radar_eq}` : ''}</td><td class="n">${s.aa}</td></tr>`).join('')}
-        </table></div>`).join(''));
+        ${foeTable(f)}</div>`).join(''));
 }
+
+function foeTable(f){
+  const z = f.ships.every(s => !s.lv);
+  return z ? `<table><tr><th>Ship</th><th>Type</th></tr>${f.ships.map((s, k) => `<tr><td class="sh">${foeA(s, thumb(fpic(f.id, k), s.type), ' tabindex="-1" aria-hidden="true"')}<div>${foeA(s, nm(s.name))}</div></td><td class="t">${esc(s.type)}</td></tr>`).join('')}</table>` :
+    `<table><tr><th>Ship</th><th>Type</th><th class="n">Lv</th><th class="n">Speed</th><th class="n">Recon</th><th class="n">AA</th></tr>
+        ${f.ships.map((s, k) => `<tr><td class="sh">${foeA(s, thumb(fpic(f.id, k), s.type), ' tabindex="-1" aria-hidden="true"')}<div>${foeA(s, nm(s.name))}<div class="eq">${s.equip.map(e => `<a href="equip.html#${e.r.slice(1)}">${nm(e, false)}</a>`).join(' · ')}${s.slots.some(x => x) ? ` · Aircraft ${s.slots.join('/')}` : ''}</div></div></td><td class="t">${esc(s.type)}</td><td class="n">${s.lv}</td><td class="n">${s.speed}</td><td class="n">${s.radar}${s.radar_eq ? `+${s.radar_eq}` : ''}</td><td class="n">${s.aa}</td></tr>`).join('')}</table>`;
+}
+const foldForm = n => fold('Enemy fleets', n.formations.length > 1 ? `${n.formations.length}` : esc(n.formations[0].summary), n.formations.map(f => `<div class="form">${n.formations.length > 1 ? `<div class="fh"><b>${esc(f.summary)}</b></div>` : ''}${f.ships.every(s => !s.lv) ? '' : `<div class="stats"><span>Total Recon <b>${f.radar_total}</b> (without equipment ${f.radar})</span><span>Total AA <b>${f.aa}</b></span><span>Aircraft <b>${f.planes}</b></span><span>Lowest speed <b>${f.min_speed}</b></span></div>`}${foeTable(f)}${f.weak ? `<div class="fm">Flagship with node ${esc(f.weak.at)} garrisoned: ${foeA({name:{r:f.weak.x}}, `Lv ${f.weak.lv} · HP ${f.weak.hp}`)}</div>` : ''}</div>`).join(''));
 function refreshState(){
   renderBlk(); renderShopBtn(); drawStart(); renderMarks();
   if (curNode != null && $('nroute')) {
@@ -1370,7 +1395,7 @@ function routeBlock(n){
   const e = routeOf(n);
   if (e === undefined) return head + '<p class="faint">Calculating…</p>';
   if (!e) return head + '<p class="faint">No result</p>';
-  if (e.never) return head + `<p class="faint">Cannot be reached with the current ${stateKey().includes('~') ? 'garrisons' : 'clears'}</p>`;
+  if (e.never) return head + `<p class="faint">${SHUT()}</p>`;
   const sure = e.guaranteed || [], B = e.best;
   let h = head;
   if (e.always) return h + `<div class="bg"><p class="bh">No conditions</p>${routeHTML(sure[0].paths[0], null)}</div>`;
@@ -1463,7 +1488,7 @@ addEventListener('storage', e => { if (cur && (e.key === K_BUFF || e.key === nul
 const MY = {raw:null, J:null, list:null, eq:null, doc:{}, p:null, memo:{}, fleet:-1, lines:null};
 const LAST = 'wsgr.sea.fleet';
 
-const flKey = n => String(n).replace(/^(?:\uC81C(\d+)\uD568\uB300|Fleet (\d+)|Флот (\d+))$/, (_, a, b, c) => '#' + (a || b || c));
+const flKey = n => String(n).replace(/^(?:\uC81C(\d+)\uD568\uB300|Fleet (\d+)|Флот (\d+)|\u7B2C(\d+)\u8266\u968A)$/, (_, a, b, c, d) => '#' + (a || b || c || d));
 let crit = localStorage.getItem('wsgr.rec') || 'bal';
 const myRaw = () => { try { return localStorage.getItem(KEY); } catch { return null; } };
 const eqOf = s => s.eq.map(c => MY.eq.get(c)).filter(Boolean);
@@ -1486,7 +1511,7 @@ const seats = i => MY.J.fleets[i].slots.map(id => MY.list.find(x => x.s.id === i
 function drawPicker(){
   const L = MY.list && MY.list.length ? MY.J.fleets.map((x, i) => [i, x.name || `Fleet ${i + 1}`]).filter(([i]) => seats(i).some(Boolean)) : [];
   if (!L.some(([i]) => i === MY.fleet)) { let w = null; try { w = localStorage.getItem(LAST); } catch {} MY.fleet = w === null || !MY.list ? -1 : L.find(([, n]) => flKey(n) === flKey(w))?.[0] ?? -1; }
-  $('mfl').hidden = !L.length || !!(cur && cur.sets);
+  $('mfl').hidden = !L.length || !fleetOK();
   $('mfl').innerHTML = `<option value="-1">My fleet</option>` + L.map(([i, n]) => `<option value="${i}"${i === MY.fleet ? ' selected' : ''}>${esc(n)}</option>`).join(''); placePicker();
 }
 $('mfl').onchange = e => { MY.fleet = +e.target.value; try { MY.fleet < 0 ? localStorage.removeItem(LAST) : localStorage.setItem(LAST, flKey(e.target.selectedOptions[0].textContent)); } catch {} refreshState(); };
@@ -1495,13 +1520,20 @@ $('mfl').addEventListener('click', e => e.stopPropagation());
 function placePicker(){
   $('mfl').classList.toggle('lf', OV.matches && $('stage').getBoundingClientRect().right - $('map').getBoundingClientRect().right > 104);
 }
-function fleetMarks(){
+function fleetMarks(road = true){
   placePicker();
-  if (MY.fleet < 0 || !MY.list || !ROUTE[cur.title]) return '';
+  if (MY.fleet < 0 || !MY.list || !cur.sets && !ROUTE[cur.title]) return '';
   if (!MY.lines) { MY.lines = {}; Names.json('data/lines.json').then(d => { MY.lines = d || {}; renderMarks(); }).catch(() => {}); }
   const F = Rec.measure(seats(MY.fleet), eqOf, MY.J.port), G = graphNow(), T = c => Rec.test(c, F), P = F ? Rec.reachAll(G, T) : {}, ch = cur.crop ? cur.crop.h : 720, k = 1280 / ch, W = cur.lines || MY.lines[cur.title] || {};
-  const way = Object.entries(F ? Rec.flow(G, T) : {}).map(([e, p]) => W[e] ? `<polyline opacity="${(.22 + .43 * p).toFixed(2)}" points="${W[e].map(([x, y]) => `${(x * 12.8).toFixed(1)},${(y * ch / 100).toFixed(1)}`).join(' ')}"/>` : '').join('');
-  return (way ? `<svg class="way" viewBox="0 0 1280 ${ch}" preserveAspectRatio="none">${way}</svg>` : '') + cur.nodes.filter(n => !n.start && P[n.letter]).map(n => { const p = P[n.letter]; return `<span class="mk pr${p > .9999 ? ' all' : ''}" style="left:${n.px}%;top:${n.py + 3.1 * k}%${n.px > 92 ? ';transform:translate(-80%,-50%)' : n.px < 8 ? ';transform:translate(-20%,-50%)' : ''}">${pc(p)}%</span>`; }).join('');
+  const more = cur.sets ? beyond(P) : new Set();
+  const way = Object.entries(F && road ? Rec.flow(G, T) : {}).map(([e, p]) => W[e] ? `<polyline opacity="${(.22 + .43 * p).toFixed(2)}" points="${W[e].map(([x, y]) => `${(x * 12.8).toFixed(1)},${(y * ch / 100).toFixed(1)}`).join(' ')}"/>` : '').join('');
+  return (way ? `<svg class="way" viewBox="0 0 1280 ${ch}" preserveAspectRatio="none">${way}</svg>` : '') + cur.nodes.filter(n => !n.start && P[n.letter]).map(n => { const p = P[n.letter]; return `<span class="mk pr${p > .9999 ? ' all' : ''}" style="left:${n.px}%;top:${n.py + 3.1 * k}%${n.px > 92 ? ';transform:translate(-80%,-50%)' : n.px < 8 ? ';transform:translate(-20%,-50%)' : ''}">${pc(p)}%${more.has(n.letter) ? '+' : ''}</span>`; }).join('');
+}
+
+function beyond(P){
+  const by = new Map(cur.nodes.map(n => [n.letter, n])), r = new Set(), go = l => { for (const b of by.get(l).branches) if (!r.has(b.to)) { r.add(b.to); go(b.to); } };
+  for (const n of cur.nodes) if (n.unk && P[n.letter]) go(n.letter);
+  return r;
 }
 
 const legs = L => L.slice(0, 4).map(p => { const f = new Map(p.steps.map((x, i) => [x.node, {options:[{to:p.steps[i + 1]?.node, prob:x.p ?? 1}]}])); return `<div class="leg">${L.length > 1 ? `<div class="small">This route <span class="num">${pc(p.prob)}</span>%</div>` : ''}${routeHTML(p, f)}</div>`; }).join('') + (L.length > 4 ? `<div class="small">${L.length - 4} more routes</div>` : '');
@@ -1510,10 +1542,10 @@ const bigP = p => `Arrival <span class="big${p > .9999 ? ' all' : ''}">${pc(p)}%
 const foeOf = n => { const gone = doneOf(cur.title).has(n.letter), sp = n.formations.some(f => f.group === 'Special'); return Rec.foes(n, f => sp && (f.group === 'Special' ? gone : f.group === 'Default' && !gone)); };
 
 function foeHTML(L, asw){
-  const at = [...new Set(L.flatMap(p => p.steps.map(x => x.node)))].map(l => cur.nodes.find(n => n.letter === l)).filter(n => n && !n.start).map(n => [n.letter, foeOf(n)]);
+  const at0 = [...new Set(L.flatMap(p => p.steps.map(x => x.node)))].map(l => cur.nodes.find(n => n.letter === l)).filter(n => n && !n.start), dark = at0.some(n => cur.sets && n.type !== 4 && !n.formations.length), at = at0.map(n => [n.letter, foeOf(n)]);
   const line = (k, t, x = '') => { const a = at.filter(([, f]) => f[k]); return a.length ? `<p class="fo"><b>${t}</b>${a.map(([l, f]) => `${esc(l)}${f[k] < .9999 ? ` <span class="num small">${Math.round(100 * f[k])}%</span>` : ''}`).join(' · ')}${x}</p>` : ''; };
   const s = line('sub', 'Enemy subs', asw === null ? '<i>needs an ASW-capable ship</i>' : asw ? `<i>ASW-capable: ${asw}</i>` : '<i class="no">No ASW-capable ship</i>'), m = line('asm', 'Enemy anti-ship missiles');
-  return s + m || '<p class="fo small">No enemy subs or anti-ship missiles</p>';
+  return s + m || (dark ? '' : '<p class="fo small">No enemy subs or anti-ship missiles</p>');
 }
 const WARN = '<p class="warn">Calculated by a program. The best fleet in practice may differ.</p>';
 
@@ -1539,18 +1571,18 @@ function drawMine(n, e){
   const el = $('nmine'); if (!el) return;
   const T = MY.fleet >= 0 && MY.list && (cur.sets || e && !e.never) ? seats(MY.fleet).filter(Boolean) : [];
   if (!T.length) { el.innerHTML = ''; return; }
-  if (cur.sets) { el.innerHTML = `<div class="sect">My Sortie Fleet</div><p class="bh">${esc(MY.J.fleets[MY.fleet].name)}</p>${rowHTML(T)}${teamBuffs(T.map(x => x.f.rule))}`; return; }
-  const F = Rec.measure(seats(MY.fleet), eqOf, MY.J.port), L = Rec.paths(graphNow(), n.letter, c => Rec.test(c, F)), p = L.reduce((t, x) => t + x.prob, 0), M = p > .9999 ? {html:''} : missHTML(e, F);
-  el.innerHTML = `<div class="sect">My Sortie Fleet</div><p class="bh">${esc(MY.J.fleets[MY.fleet].name)} · ${bigP(p)}</p>${rowHTML(T, M.mark)}${M.html}${legs(L)}${teamBuffs(T.map(x => x.f.rule))}`;
+  if (cur.sets && !fleetOK()) { el.innerHTML = `<div class="sect">My Sortie Fleet</div><p class="bh">${esc(MY.J.fleets[MY.fleet].name)}</p>${rowHTML(T)}${teamBuffs(T.map(x => x.f.rule))}`; return; }
+  const F = Rec.measure(seats(MY.fleet), eqOf, MY.J.port), L = Rec.paths(graphNow(), n.letter, c => Rec.test(c, F)), p = L.reduce((t, x) => t + x.prob, 0), M = p > .9999 || cur.sets ? {html:''} : missHTML(e, F), R = cur.sets ? Rec.reachAll(graphNow(), c => Rec.test(c, F)) : {}, U = cur.sets && beyond(R).has(n.letter) ? cur.nodes.filter(x => x.unk && R[x.letter]) : [];
+  el.innerHTML = `<div class="sect">My Sortie Fleet</div><p class="bh">${esc(MY.J.fleets[MY.fleet].name)} · ${U.length && !p ? '' : bigP(p)}</p>${rowHTML(T, M.mark)}${M.html}${legs(L)}${U.length ? `<div class="cl">${U.map(x => `<span class="cd"><span class="at">${esc(x.letter)}</span>${WAIT}</span>`).join('')}</div>` : ''}${teamBuffs(T.map(x => x.f.rule))}`;
 }
 function drawRec(){
   const el = $('nrec'), n = cur && cur.nodes[curNode]; if (!el || !n || n.start) return;
-  const e = routeOf(n); drawMine(n, e);
+  const e = cur.sets ? knownOf([cur]) === 2 && waysTo(n.letter).length ? {} : null : routeOf(n); drawMine(n, e);
   if (!e || e.never) { el.innerHTML = ''; return; }
   const none = MY.list && !MY.list.length;
   const head = `<div class="sect">Suggested Fleet</div>${none ? '' : `<div class="seg" role="group" aria-label="Choose by">${Rec.CRIT.map(([k, t]) => `<button type="button" data-crit="${k}" aria-pressed="${k === crit}">${t}</button>`).join('')}</div>`}`;
   if (!MY.list) { el.innerHTML = head + (MY.p ? '<p class="faint">Calculating…</p>' : '<p class="faint">Could not load My Harbor data.</p>'); return; }
-  const key = [cur.title, stateKey(), n.letter, none ? '' : crit].join('|'), G = graphNow();
+  const key = [cur.title, cur.start || '', stateKey(), n.letter, none ? '' : crit].join('|'), G = graphNow();
   if (!(key in MY.memo)) {
     el.innerHTML = head + '<p class="faint">Calculating…</p>';
     const raw = MY.raw; setTimeout(() => { if (MY.raw !== raw || key in MY.memo) return; MY.memo[key] = none ? Rec.shape(G, n.letter) : Rec.solve(G, n.letter, MY.list, eqOf, MY.J.port, crit, cur.nodes.filter(x => foeOf(x).sub).map(x => x.letter)); drawRec(); }, 20);
@@ -1564,7 +1596,7 @@ function drawRec(){
     const L = Rec.paths(G, n.letter, c => Rec.test(c, r.F));
     h += rowHTML(r.T);
     const use = k => r.T.reduce((t, x) => t + x.f[k], 0);
-    h += `<p class="bh">${bigP(r.p)}</p>${metHTML(L)}${legs(L)}${foeHTML(L, r.asw)}<p class="sup">Max resupply: Fuel ${use('oil')} · Ammo ${use('ammo')}</p>`;
+    h += `<p class="bh">${bigP(r.p)}</p>${metHTML(L)}${legs(L)}${cur.sets ? '' : foeHTML(L, r.asw)}<p class="sup">Max resupply: Fuel ${use('oil')} · Ammo ${use('ammo')}</p>`;
   }
   if (r.lack && r.lack.length) {
     const t = r.lack.map(x => x.ty !== undefined ? `${x.ty ? Rec.TYN[x.ty] || '' : 'Any ship'} ×${x.n}` : Rec.boxText({[x.q]:[x.lo, x.hi]})[0]).join(', ');
@@ -1587,7 +1619,7 @@ $('side').addEventListener('click', e => {
   if (c) { crit = c.dataset.crit; try { localStorage.setItem('wsgr.rec', crit); } catch {} drawRec(); $('nrec').querySelector(`[data-crit="${crit}"]`)?.focus({preventScroll:true}); e.stopPropagation(); return; }
   if (!e.target.closest('#recsave')) return;
   e.stopPropagation(); syncMine();
-  const n = cur.nodes[curNode], r = MY.memo[[cur.title, stateKey(), n.letter, crit].join('|')]; if (!r || !r.p) return;
+  const n = cur.nodes[curNode], r = MY.memo[[cur.title, cur.start || '', stateKey(), n.letter, crit].join('|')]; if (!r || !r.p) return;
   const J = My.read(), ids = r.T.map(x => x.s.id), slots = [...ids, 0, 0, 0, 0, 0, 0].slice(0, 6), spare = J.fleets.findIndex(x => !x.slots.some(Boolean));
   if (spare < 0 && J.fleets.length >= 12) { toast('You can save up to 12 fleets.', 'My Harbor', 'fleet.html'); return; }
   const it = {name:`${LB(cur)} ${n.letter}`, slots};
@@ -1762,7 +1794,7 @@ function metaOf(n){
 }
 
 function condText(b){
-  if (cur.sets) return '';
+  if (cur.sets && b.default) return '';
   if (b.default) return '<span class="muted">Otherwise (default)</span>';
   return (b.conds.length > 1 ? `Meet ${b.need} of these ${b.conds.length}: ` : '') + b.conds.map(c => c.ko ? esc(c.ko) : esc(c.zh) + '<span class="nok">untranslated</span>').join(', ');
 }
@@ -1774,17 +1806,19 @@ function showCard(i){
   if (V === 'F') {
     h += `<button class="lens" id="cardm" aria-label="Details of ${n.start ? 'Start' : `node ${esc(n.letter)}`}" title="Details">${LENS}</button></div>`;
     if (cur.sets && !n.start) h += wayShort(n);
-    else if (n.branches.length) {
+    if (cur.sets && n.unk) h += `<div class="end">${WAIT}</div>`;
+    else if (n.branches.length && !(cur.sets && !n.start && n.branches.length === 1)) {
       const single = n.branches.length === 1 && n.branches[0].default && !n.branches[0].rules.length;
       h += single ? `<ul class="br"><li><span></span><span class="to">→ ${esc(n.branches[0].to)}</span></li></ul>`
-        : `<ul class="br">${n.branches.map(b => `<li><span>${condText(b)}${b.weight ? `<span class="w">Weight ${b.weight}</span>` : ''}${b.rules.length ? `<span class="w">${b.rules.map(esc).join('<br>')}</span>` : ''}</span><span class="to">→ ${esc(b.to)}</span></li>`).join('')}</ul>`;
-    } else h += `<div class="end">${n.start ? 'No branch data' : (n.boss ? 'Boss node' : 'End point (not a boss)')}</div>`;
+        : `${n.known === 2 ? `<div class="end">${GUESS}</div>` : ''}<ul class="br">${n.branches.map(b => `<li><span>${condText(b)}${b.weight ? `<span class="w">Weight ${b.weight}</span>` : ''}${b.rules.length ? `<span class="w">${b.rules.map(esc).join('<br>')}</span>` : ''}</span><span class="to">→ ${esc(b.to)}</span></li>`).join('')}</ul>`;
+    } else if (!cur.sets) h += `<div class="end">${n.start ? 'No branch data' : (n.boss ? 'Boss node' : 'End point (not a boss)')}</div>`;
   } else {
     h += `<button class="x" id="cardx" aria-label="Close summary" title="Close"></button></div>`;
     if (meta.length) h += `<div class="meta">${meta.join(' · ')}</div>`;
     const rows = [];
     if (n.ship_exp || n.user_exp) rows.push(row('EXP', `Ship ${n.ship_exp} · Admiral ${n.user_exp}`));
     if (!cur.sets) rows.push(row('Enemy fleets', n.formations.length ? `${n.formations.length}` : '<span class="faint">None</span>'));
+    else if (n.formations.length) rows.push(row('Enemy fleets', n.formations.length > 1 ? `${n.formations.length}` : esc(n.formations[0].summary)));
     rows.push(row('Exclusive drops', n.drops.length ? `${n.drops.length}` : '<span class="faint">None</span>'));
     h += `<dl class="cdl">${rows.join('')}</dl><button class="btn more" id="cardm">Details</button>`;
   }
@@ -1837,14 +1871,14 @@ function showNode(i){
     const single = n.branches.length === 1 && n.branches[0].default && !n.branches[0].rules.length;
     const li = n.branches.map(b => {
       let s = '';
-      if (cur.sets) s = '';
+      if (cur.sets && b.default) s = '';
       else if (b.default) s += '<span class="muted">Otherwise (default)</span>';
       else s += (b.conds.length > 1 ? `Meet ${b.need} of these ${b.conds.length}: ` : '') + b.conds.map(c => c.ko ? esc(c.ko) : esc(c.zh) + '<span class="nok">untranslated</span>').join(', ');
       if (b.weight) s += ` <span class="w">· Weight ${b.weight}</span>`;
       if (b.rules.length) s += `<div class="small" style="margin-top:2px">${b.rules.map(esc).join('<br>')}</div>`;
       return `<li><span class="to">→ ${esc(b.to)}</span><span>${s}</span></li>`;
     }).join('');
-    h += fold(single ? 'Next node' : 'Branches', single ? '' : `${n.branches.length}`, `<ul class="br">${li}</ul>`);
+    h += fold(single ? 'Next node' : 'Branches', single ? '' : `${n.branches.length}`, (n.unk || n.known === 2 && !single ? `<p class="faint small">${n.unk ? WAIT : GUESS}</p>` : '') + `<ul class="br">${li}</ul>`);
   } else if (!n.start) {
     h += `<div class="empty" style="margin-top:12px">${n.boss ? 'Boss node' : 'End point (not a boss)'}</div>`;
   }
@@ -1916,7 +1950,7 @@ $('scrim').onclick = closeLayer;
 
 
 const REPORT_URL = 'https://script.google.com/macros/s/AKfycbw8Cs7SevLoHokhxTA_SeG_HWf3u8lZtfBdMRVijZXzU1EHS_qK4_LsywpC9nRGTyns/exec';
-const REPORT_TAG = 'wsgrMapGuide-report-v1', SITE_UPDATED = '2026-12-31', K_DEV = 'wsgr_map_devid', REPORT_MAX = 1000;
+const REPORT_TAG = 'wsgrMapGuide-report-v1', SITE_UPDATED = '2027-01-01', K_DEV = 'wsgr_map_devid', REPORT_MAX = 1000;
 $('upd').textContent = SITE_UPDATED;
 const REPORT_ERR = {
   cooldown: 'You just sent one. Please try again in 2 minutes.',

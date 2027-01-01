@@ -148,7 +148,7 @@ const loveFix = x => { const vow = x?.vow === true, n = Math.round(+x?.love); re
 const lovePct = s => (s.love - 50) / 10;
 const loveIcon = s => s.vow ? 'ring' : s.love < 50 ? 'heart_0' : s.love < 100 ? 'heart_1' : 'heart_2';     // 게임의 get_love_path 와 같은 갈림
 /* 처음 함대 이름은 언어마다 달라, 다른 언어 화면에서 만든 것도 지금 언어로 읽는다 */
-const flName = n => String(n ?? '').replace(/^(?:\uC81C(\d+)\uD568\uB300|Fleet (\d+)|Флот (\d+))$/, (_, a, b, c) => `제${a || b || c}함대`);
+const flName = n => String(n ?? '').replace(/^(?:\uC81C(\d+)\uD568\uB300|Fleet (\d+)|Флот (\d+)|\u7B2C(\d+)\u8266\u968A)$/, (_, a, b, c, d) => (c ||= d, `제${a || b || c}함대`));
 const My = {
   read(){ try { const j = JSON.parse(localStorage.getItem(KEY)); if (j && Array.isArray(j.ships) && Array.isArray(j.fleets) && j.fleets.length) { j.port = {...port0(), ...j.port}; j.ships.forEach(s => { s.tac ||= tacOf(); Object.assign(s, loveFix(s)); }); j.fleets.forEach(x => x.name = flName(x.name)); return j; } } catch {} return {next:1, port:port0(), cur:0, ships:[], fleets:[{name:'제1함대', slots:[0,0,0,0,0,0]}]}; },
   write(j){ try { localStorage.setItem(KEY, JSON.stringify(j)); return true; } catch { toast('저장하지 못했습니다. 브라우저의 사이트 저장 공간을 확인해 주세요.'); return false; } },

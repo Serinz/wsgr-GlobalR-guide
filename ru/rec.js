@@ -13,14 +13,14 @@ const Rec = (() => {
     const id = Object.fromEntries(d.nodes.map(n => [n.letter, n.id])), G = {};
     d.nodes.forEach(n => {
       const b = [...n.branches].sort((x, y) => id[x.to] - id[y.to]);
-      G[n.letter] = {n, one:b.length <= 1, out:b.filter(x => !closed(n.letter, x.to)).map(x => ({to:x.to, need:x.need, w:x.weight || 0, conds:x.conds}))};
+      G[n.letter] = {n, unk:n.unk, one:b.length <= 1, out:b.filter(x => !closed(n.letter, x.to)).map(x => ({to:x.to, need:x.need, w:x.weight || 0, conds:x.conds}))};
     });
     return G;
   }
   const ck = c => `${c.type}:${c.num}:${c.shipType || 0}`;
   function step(g, T){
     const o = g.out;
-    if (!o.length) return [];
+    if (!o.length || g.unk) return [];
     if (g.one) return [{to:o[0].to, p:1}];
     const x = o.find(c => c.need > 0 && c.conds.filter(T).length >= c.need);
     if (x) return [{to:x.to, p:1, by:x.conds.filter(T)}];
@@ -341,7 +341,7 @@ const Rec = (() => {
     const noFlag = flag ? [] : tys.filter((t, i) => { const c = [...cnt]; if (!c[i]) { if (!c[last] || ban.some(([b, k]) => b === t && !k)) return false; c[i]++; c[last]--; } return !look(c, i).some(x => same(x, r) && inn(x, r.box)); });
     return {noFlag, p:r.p, b:r.b, need:tys.map((t, i) => [t, cnt[i]]).filter(x => x[1]), free:cnt[last], flag, box:r.box, ban};
   }
-  const TYN = {1:'CV', 2:'CVL', 3:'AV', 4:'BB', 6:'BC', 7:'CA', 10:'CL', 11:'BM', 12:'DD', 14:'SS', 23:'ASDG', 24:'AADG', 25:'CLT', 27:'BBG'};      // boss_route.py SHIPTYPE
+  const TYN = {1:'CV', 2:'CVL', 3:'AV', 4:'BB', 5:'BBV', 6:'BC', 7:'CA', 8:'CAV', 9:'CLT', 10:'CL', 11:'BM', 12:'DD', 13:'SSG', 14:'SS', 15:'SC', 23:'ASDG', 24:'AADG', 25:'CLT', 26:'CBG', 27:'BBG', 29:'CG', 30:'KP', 31:'BG'};      // boss_route.py SHIPTYPE
   const QN = {level:'Сумма уровней', flag_level:'Уровень флагмана', radar:'Сумма разведки', luck:'Сумма удачи', flag_speed:'Скорость флагмана', min_speed:'Мин. скорость', max_speed:'Макс. скорость', avg_speed:'Средняя скорость'};
   const r1 = x => Math.round(x * 10) / 10;
 

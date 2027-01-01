@@ -730,7 +730,7 @@
 
     <h3>計算の前提と限界</h3>
     <ul class="ab">
-      <li>イベント海域の<span class="k">戦況ショップ</span>で選んだバフは道の計算に影響しません。「惊雷行动」の分岐条件と敵編成は準備中で、「最强之舟」はゲームクライアント0.0.650.2に基づきます。</li>
+      <li>イベント海域の<span class="k">戦況ショップ</span>で選んだバフは道の計算に影響しません。「惊雷行动」の分岐条件と敵編成の一部は準備中で、「最强之舟」はゲームクライアント0.0.650.2に基づきます。</li>
       <li>次のマスが複数ある場合、<span class="k">アルファベット順</span>に条件を判定し、最初に満たした分岐へ進みます。どれも満たさなければ重みの比率で無作為に選ばれます（ゲームのコードで確認）。</li>
       <li>おすすめ編成は、分岐条件と艦船の能力値だけでプログラムが計算した結果です。敵編成との相性、陣形、スキル効果のかみ合わせは考慮しないため、実際に適した編成は異なる場合があります。</li>
       <li>対潜可能な艦船は、昼の砲撃戦で潜水艦を攻撃できる艦種（軽母・航巡・軽巡・駆逐・防駆・雷巡）です。軽母は爆撃機・攻撃機・偵察機を積む必要があります。道を変えずに入れられる枠がなければ「対潜可能な艦船なし」と表示されます。</li>
@@ -788,10 +788,10 @@
   </div>
 </div>
 
-<script src="lang.js?v=6b7cb325"></script>
-<script src="names.js?v=6b7cb325"></script>
-<script src="calc.js?v=6b7cb325"></script>
-<script src="rec.js?v=6b7cb325"></script>
+<script src="lang.js?v=cb773601"></script>
+<script src="names.js?v=cb773601"></script>
+<script src="calc.js?v=cb773601"></script>
+<script src="rec.js?v=cb773601"></script>
 <script>
 const K_GUIDE = 'wsgr_map_guide_ok', K_OPEN = 'wsgr_map_open_all', K_ROT = 'wsgr_map_rotate_ok';
 
@@ -915,7 +915,7 @@ let MODE = 'static';
 const overlay = () => MODE !== 'static';
 function caption(){
   if (V === 'D') return 'マスを押すと横に概要が表示されます';
-  if (V === 'F' && cur && cur.sets) return 'マスを押すと行き方が表示されます。分岐条件と敵編成は準備中です。';
+  if (V === 'F' && cur && cur.sets) return ['マスを押すと行き方が表示されます。分岐条件と敵編成は準備中です。', 'マスを押すと行き方が表示されます。一部の分岐条件と敵編成は準備中です。', 'マスを押すと行き方が表示されます。敵編成は準備中です。', 'マスを押すと行き方が表示されます。一部の敵編成は準備中です。', 'マスを押すと行き方が表示されます。'][stageOf([cur])];
   if (V === 'F') return 'マスを押すと分岐条件が表示されます。虫めがね = 全情報';
   return 'マスを押すと情報が開きます';
 }
@@ -1031,8 +1031,25 @@ let WAY = {k:'', i:0};
 const wayAt = (l, n) => { const k = cur.title + cur.start + l; if (WAY.k !== k) WAY = {k, i:0}; return Math.min(WAY.i, n - 1); };
 function useStart(d, l){
   if (!d.sets) return;
+  for (const s of d.sets) for (const n of s.nodes) n.unk = !n.known && n.branches.length > 1 && n.branches.every(b => b.default);
   const s = d.sets.find(x => x.l === l) || d.sets[0]; d.start = s.l; d.nodes = s.nodes; d.lines = s.lines;
+  ROUTE[d.title] = {g:[...new Set(d.sets.flatMap(x => (x.e || []).flatMap(e => e[3])))].sort(), e:s.e || [], s:{}}; pruneDone(d.title);
 }
+
+function knownOf(S){ const F = S.flatMap(s => s.nodes).filter(n => n.branches.length > 1), u = F.filter(n => n.unk).length; return !u ? 2 : u < F.length ? 1 : 0; }
+
+function stageOf(S){
+  const k = knownOf(S); if (k < 2) return k;
+  const F = S.flatMap(s => { const by = new Map(s.nodes.map(n => [n.letter, n])), r = new Set(), go = l => { for (const b of by.get(l).branches) if (!r.has(b.to)) { r.add(b.to); go(b.to); } }; go(s.nodes.find(n => n.start).letter); return [...r].map(l => by.get(l)); }).filter(n => n.type !== 4), h = F.filter(n => n.formations.length).length;
+  return h === F.length ? 4 : h ? 3 : 2;
+}
+const memoOf = S => ['分岐条件と敵編成は準備中です。', '一部の分岐条件と敵編成は準備中です。', '敵編成は準備中です。', '一部の敵編成は準備中です。', ''][stageOf(S)];
+const WAIT = '<span class="faint">分岐条件は準備中</span>';
+
+const GUESS = '<span class="faint">推定：通常難易度と同じ条件</span>';
+const guessOf = S => S.some(s => s.nodes.some(n => n.known === 2 && n.branches.length > 1)) ? '分岐条件の一部は通常難易度と同じと見た推定です。' : '';
+
+const fleetOK = () => !cur || !cur.sets || !cur.nodes.find(n => n.start).unk;
 function setStart(l){
   if (!cur || !cur.sets || cur.start === l) return;
   const was = curNode != null ? cur.nodes[curNode].letter : null;
@@ -1042,7 +1059,7 @@ function setStart(l){
   if (was !== null) { ring(curNode); if ($('card').classList.contains('open')) showCard(curNode); else showNode(curNode); }
 }
 function drawStart(){
-  $('hint').textContent = caption(); $('mfl').hidden = $('mfl').options.length < 2 || !!(cur && cur.sets);
+  $('hint').textContent = caption(); $('mfl').hidden = $('mfl').options.length < 2 || !fleetOK();
   const el = $('stsel'), S = cur && cur.sets; el.hidden = !S || S.length < 2; if (el.hidden) { el.innerHTML = ''; return; }
   el.innerHTML = '<span>出発地</span>' + S.map(x => `<button type="button" data-s="${x.l}" aria-pressed="${x.l === cur.start}" title="${esc(x.open ? x.open.ko || x.open.zh : x.l)}">${x.l}</button>`).join('');
   const b = $('shopb'); el.style.left = b.offsetLeft + b.offsetWidth + 8 + 'px'; el.style.top = b.offsetTop + 'px'; el.style.height = b.offsetHeight + 'px';
@@ -1052,8 +1069,8 @@ addEventListener('resize', () => { if (cur && cur.sets) drawStart(); });
 
 const FIGHTS = p => p.filter(l => { const n = cur.nodes.find(n => n.letter === l); return !n.start && n.type !== 4; }).length;
 function waysTo(to){
-  const by = new Map(cur.nodes.map(n => [n.letter, n])), out = [], seen = new Set();
-  const go = (l, p) => { seen.add(l); if (l === to) { out.push(p); return; } for (const b of by.get(l).branches) if (!p.includes(b.to)) go(b.to, [...p, b.to]); };
+  const by = new Map(cur.nodes.map(n => [n.letter, n])), out = [], seen = new Set(), shut = to ? new Set(ROUTE[cur.title].e.filter(edgeClosed).map(e => e[0] + '>' + e[1])) : new Set();
+  const go = (l, p) => { seen.add(l); if (l === to) { out.push(p); return; } for (const b of by.get(l).branches) if (!p.includes(b.to) && !shut.has(l + '>' + b.to)) go(b.to, [...p, b.to]); };
   const s = cur.nodes.find(n => n.start).letter; go(s, [s]);
   return to ? out.sort((a, b) => FIGHTS(a) - FIGHTS(b)) : seen;
 }
@@ -1066,20 +1083,22 @@ function startMarks(){
   const n = curNode != null ? cur.nodes[curNode] : null, W = n && !n.start ? waysTo(n.letter) : [], on = new Set(W.length ? W[wayAt(n.letter, W.length)].slice(1).map((l, i, p) => (i ? p[i - 1] : W[0][0]) + '>' + l) : []);
   const gone = [...cur.nodes.filter(n => !ok.has(n.letter)), ...cur.sets.filter(s => s.l !== cur.start).map(s => s.nodes.find(n => n.start))];
   return (dead.size ? `<svg class="dim" viewBox="0 0 1280 ${ch}" preserveAspectRatio="none">${[...dead].map(([k, v]) => line(k, {[k]:v})).join('')}</svg>` : '') + gone.map(n => `<span class="off" style="left:${n.px}%;top:${n.py}%"></span>`).join('') +
-    (on.size ? `<svg class="way" viewBox="0 0 1280 ${ch}" preserveAspectRatio="none" opacity=".55">${[...on].map(k => line(k, cur.lines)).join('')}</svg>` : '');
+    (on.size ? `<svg class="way" viewBox="0 0 1280 ${ch}" preserveAspectRatio="none" opacity=".55">${[...on].map(k => line(k, cur.lines)).join('')}</svg>` : '') + (fleetOK() ? fleetMarks(!on.size) : '');
 }
+const SHUT = () => `今の${stateKey().includes('~') ? '駐屯' : '撃破'}状態では行けません`;
+const noWay = n => waysTo().has(n.letter) ? SHUT() : 'この出発地からは行けません';
 
 function wayBlock(n){
   const L = waysTo(n.letter), kind = l => { const n = cur.nodes.find(n => n.letter === l); return n.start ? '出発' : n.type_ko; };
   const head = `<div class="sect">行き方${cur.sets.length > 1 ? ` · 出発地 ${cur.start}` : ''}</div>`;
-  const tail = '<p class="faint small">分岐条件と敵編成は準備中です。</p>';
-  if (!L.length) return head + '<p class="faint">この出発地からは行けません</p>' + tail;
+  const memo = [guessOf([cur]), memoOf([cur])].filter(Boolean).join('<br>'), tail = memo && `<p class="faint small">${memo}</p>`;
+  if (!L.length) return head + `<p class="faint">${noWay(n)}</p>` + tail;
   const leg = p => `<div class="leg"><div class="small">戦闘<span class="num">${FIGHTS(p)}</span>回</div>${routeHTML({steps:p.map(l => ({node:l, kind:kind(l)}))}, null)}</div>`;
   return head + `<div class="bg ways">${L.slice(0, 5).map(leg).join('')}${L.length > 5 ? `<details class="why"><summary>ほか${L.length - 5}通り</summary>${L.slice(5).map(leg).join('')}</details>` : ''}</div>` + tail;
 }
 
 function wayShort(n){
-  const L = waysTo(n.letter); if (!L.length) return '<div class="end">この出発地からは行けません</div>';
+  const L = waysTo(n.letter); if (!L.length) return `<div class="end">${noWay(n)}</div>`;
   const k = wayAt(n.letter, L.length), b = (d, t) => `<button type="button" data-way="${d}" aria-label="${t}" title="${t}"><svg viewBox="0 0 16 16" aria-hidden="true"><path d="${d < 0 ? 'M10 3 5 8l5 5' : 'M6 3l5 5-5 5'}"/></svg></button>`;
   return `<div class="boss">${routeHTML({steps:L[k].map(l => ({node:l, kind:''}))}, null)}</div><div class="end wayp"><span>戦闘<span class="num">${FIGHTS(L[k])}</span>回</span>${L.length > 1 ? `<span class="wayn">${b(-1, '前のルート')}<span>ルート <span class="num">${k + 1}/${L.length}</span></span>${b(1, '次のルート')}</span>` : ''}</div>`;
 }
@@ -1122,7 +1141,7 @@ function renderHead(d){
       (s.weak_nodes.length ? `<p class="sub">弱体化条件のマス: ${s.weak_nodes.map(w => `${esc(w.node)}（${w.times}回）`).join(', ')}</p>` : '')));
   }
   if (d.rules.length) r.push(row('条件付きの道', d.rules.map(x => `<p>${esc(x)}</p>`).join('')));
-  if (d.sets) r.push(row('メモ', '<div class="note">分岐条件と敵編成は準備中です。</div>'));
+  if (d.sets) { const m = [guessOf(d.sets), memoOf(d.sets)].filter(Boolean).join('<br>'); if (m) r.push(row('メモ', `<div class="note">${m}</div>`)); }
   if (d.notes.length) r.push(row('メモ', d.notes.map(x => `<div class="note">${esc(x)}</div>`).join('')));
 
   const f = [];
@@ -1226,11 +1245,10 @@ function renderBlk(){
 function setBlk(open){ $('blkp').hidden = !open; $('blk').setAttribute('aria-expanded', String(open)); renderBlk(); }
 function renderMarks(){
   const m = cur && ROUTE[cur.title], box = $('marks');
-  if (cur && cur.sets) { box.innerHTML = startMarks(); placePicker(); return; }
   if (!m) { box.innerHTML = ''; return; }
   const at = l => cur.nodes.find(n => n.letter === l), d = doneOf(cur.title);
   let h = '', dim = '';
-  const ch = cur.crop ? cur.crop.h : 720;
+  const ch = cur.crop ? cur.crop.h : 720, S = !!cur.sets;
   for (const e of m.e || []) {
     if (!edgeClosed(e)) continue;
 
@@ -1244,7 +1262,7 @@ function renderMarks(){
     const g = l[0] === '~', n = at(g ? l.slice(1) : l);
     if (n) h += `<span class="mk ${g ? 'gr' : 'ok'}" style="${off(n)}">${g ? MK.gr : MK.ok}</span>`;
   }
-  h += fleetMarks();
+  h = S ? startMarks() + h : h + fleetMarks(); if (S) placePicker();
   if (isWeak()) for (const n of cur.nodes.filter(n => n.boss)) h += `<span class="mk wk" style="${off(n)}">${MK.wk}</span>`;
   box.innerHTML = (dim ? `<svg class="dim" viewBox="0 0 1280 ${ch}" preserveAspectRatio="none">${dim}</svg>` : '') + h;
 }
@@ -1253,6 +1271,7 @@ function renderMarks(){
 
 
 function formsHTML(n){
+  if (cur.sets) return foldForm(n);
   const gone = !!(cur && doneOf(cur.title).has(n.letter));
   const nEv = n.formations.filter(f => f.group === '戦利品イベント').length, nSp = n.formations.filter(f => f.group === '特殊').length;
   const off = f => nSp > 0 && (f.group === '特殊' ? gone : f.group === '基本' ? !gone : false);
@@ -1267,10 +1286,16 @@ function formsHTML(n){
         <div class="fh"><b>${nm(f.title)}</b></div>
         <div class="fm">${[nm(f.lineup, false), off(f) ? `<b>出ない</b>` : pctOf(f) != null ? `出現割合 <span class="num">${pctOf(f)}%</span>` : '', f.group === '特殊' ? (gone ? `特殊 · ${L}撃破前のみ` : `<span class="hl">特殊 · ${L} S勝利撃破前</span>`) : nSp && f.group === '基本' ? `通常 · ${L}撃破後` : f.group !== '基本' ? `<span class="hl">${esc(f.group)}</span>` : ''].filter(Boolean).join(' · ')}</div>
         <div class="stats"><span>構成 <b>${esc(f.summary)}</b></span><span>索敵合計 <b>${f.radar_total}</b> (装備を除く ${f.radar})</span><span>対空合計 <b>${f.aa}</b></span><span>搭載合計 <b>${f.planes}</b></span><span>最低航速 <b>${f.min_speed}</b></span></div>
-        <table><tr><th>艦船</th><th>艦種</th><th class="n">Lv</th><th class="n">航速</th><th class="n">索敵</th><th class="n">対空</th></tr>
-        ${f.ships.map((s, k) => `<tr><td class="sh">${foeA(s, thumb(fpic(f.id, k), s.type), ' tabindex="-1" aria-hidden="true"')}<div>${foeA(s, nm(s.name))}<div class="eq">${s.equip.map(e => `<a href="equip.html#${e.r.slice(1)}">${nm(e, false)}</a>`).join(' · ')}${s.slots.some(x => x) ? ` · 搭載 ${s.slots.join('/')}` : ''}</div></div></td><td class="t">${esc(s.type)}</td><td class="n">${s.lv}</td><td class="n">${s.speed}</td><td class="n">${s.radar}${s.radar_eq ? `+${s.radar_eq}` : ''}</td><td class="n">${s.aa}</td></tr>`).join('')}
-        </table></div>`).join(''));
+        ${foeTable(f)}</div>`).join(''));
 }
+
+function foeTable(f){
+  const z = f.ships.every(s => !s.lv);
+  return z ? `<table><tr><th>艦船</th><th>艦種</th></tr>${f.ships.map((s, k) => `<tr><td class="sh">${foeA(s, thumb(fpic(f.id, k), s.type), ' tabindex="-1" aria-hidden="true"')}<div>${foeA(s, nm(s.name))}</div></td><td class="t">${esc(s.type)}</td></tr>`).join('')}</table>` :
+    `<table><tr><th>艦船</th><th>艦種</th><th class="n">Lv</th><th class="n">航速</th><th class="n">索敵</th><th class="n">対空</th></tr>
+        ${f.ships.map((s, k) => `<tr><td class="sh">${foeA(s, thumb(fpic(f.id, k), s.type), ' tabindex="-1" aria-hidden="true"')}<div>${foeA(s, nm(s.name))}<div class="eq">${s.equip.map(e => `<a href="equip.html#${e.r.slice(1)}">${nm(e, false)}</a>`).join(' · ')}${s.slots.some(x => x) ? ` · 搭載 ${s.slots.join('/')}` : ''}</div></div></td><td class="t">${esc(s.type)}</td><td class="n">${s.lv}</td><td class="n">${s.speed}</td><td class="n">${s.radar}${s.radar_eq ? `+${s.radar_eq}` : ''}</td><td class="n">${s.aa}</td></tr>`).join('')}</table>`;
+}
+const foldForm = n => fold('敵編成', n.formations.length > 1 ? `${n.formations.length}種` : esc(n.formations[0].summary), n.formations.map(f => `<div class="form">${n.formations.length > 1 ? `<div class="fh"><b>${esc(f.summary)}</b></div>` : ''}${f.ships.every(s => !s.lv) ? '' : `<div class="stats"><span>索敵合計 <b>${f.radar_total}</b> (装備を除く ${f.radar})</span><span>対空合計 <b>${f.aa}</b></span><span>搭載合計 <b>${f.planes}</b></span><span>最低航速 <b>${f.min_speed}</b></span></div>`}${foeTable(f)}${f.weak ? `<div class="fm">${esc(f.weak.at)}マス駐屯時の旗艦：${foeA({name:{r:f.weak.x}}, `Lv ${f.weak.lv} · 耐久 ${f.weak.hp}`)}</div>` : ''}</div>`).join(''));
 function refreshState(){
   renderBlk(); renderShopBtn(); drawStart(); renderMarks();
   if (curNode != null && $('nroute')) {
@@ -1370,7 +1395,7 @@ function routeBlock(n){
   const e = routeOf(n);
   if (e === undefined) return head + '<p class="faint">計算中</p>';
   if (!e) return head + '<p class="faint">計算結果なし</p>';
-  if (e.never) return head + `<p class="faint">今の${stateKey().includes('~') ? '駐屯' : '撃破'}状態では行けません</p>`;
+  if (e.never) return head + `<p class="faint">${SHUT()}</p>`;
   const sure = e.guaranteed || [], B = e.best;
   let h = head;
   if (e.always) return h + `<div class="bg"><p class="bh">条件なし</p>${routeHTML(sure[0].paths[0], null)}</div>`;
@@ -1463,7 +1488,7 @@ addEventListener('storage', e => { if (cur && (e.key === K_BUFF || e.key === nul
 const MY = {raw:null, J:null, list:null, eq:null, doc:{}, p:null, memo:{}, fleet:-1, lines:null};
 const LAST = 'wsgr.sea.fleet';
 
-const flKey = n => String(n).replace(/^(?:\uC81C(\d+)\uD568\uB300|Fleet (\d+)|Флот (\d+))$/, (_, a, b, c) => '#' + (a || b || c));
+const flKey = n => String(n).replace(/^(?:\uC81C(\d+)\uD568\uB300|Fleet (\d+)|Флот (\d+)|\u7B2C(\d+)\u8266\u968A)$/, (_, a, b, c, d) => '#' + (a || b || c || d));
 let crit = localStorage.getItem('wsgr.rec') || 'bal';
 const myRaw = () => { try { return localStorage.getItem(KEY); } catch { return null; } };
 const eqOf = s => s.eq.map(c => MY.eq.get(c)).filter(Boolean);
@@ -1486,7 +1511,7 @@ const seats = i => MY.J.fleets[i].slots.map(id => MY.list.find(x => x.s.id === i
 function drawPicker(){
   const L = MY.list && MY.list.length ? MY.J.fleets.map((x, i) => [i, x.name || `第${i + 1}艦隊`]).filter(([i]) => seats(i).some(Boolean)) : [];
   if (!L.some(([i]) => i === MY.fleet)) { let w = null; try { w = localStorage.getItem(LAST); } catch {} MY.fleet = w === null || !MY.list ? -1 : L.find(([, n]) => flKey(n) === flKey(w))?.[0] ?? -1; }
-  $('mfl').hidden = !L.length || !!(cur && cur.sets);
+  $('mfl').hidden = !L.length || !fleetOK();
   $('mfl').innerHTML = `<option value="-1">マイ艦隊</option>` + L.map(([i, n]) => `<option value="${i}"${i === MY.fleet ? ' selected' : ''}>${esc(n)}</option>`).join(''); placePicker();
 }
 $('mfl').onchange = e => { MY.fleet = +e.target.value; try { MY.fleet < 0 ? localStorage.removeItem(LAST) : localStorage.setItem(LAST, flKey(e.target.selectedOptions[0].textContent)); } catch {} refreshState(); };
@@ -1495,13 +1520,20 @@ $('mfl').addEventListener('click', e => e.stopPropagation());
 function placePicker(){
   $('mfl').classList.toggle('lf', OV.matches && $('stage').getBoundingClientRect().right - $('map').getBoundingClientRect().right > 104);
 }
-function fleetMarks(){
+function fleetMarks(road = true){
   placePicker();
-  if (MY.fleet < 0 || !MY.list || !ROUTE[cur.title]) return '';
+  if (MY.fleet < 0 || !MY.list || !cur.sets && !ROUTE[cur.title]) return '';
   if (!MY.lines) { MY.lines = {}; Names.json('data/lines.json').then(d => { MY.lines = d || {}; renderMarks(); }).catch(() => {}); }
   const F = Rec.measure(seats(MY.fleet), eqOf, MY.J.port), G = graphNow(), T = c => Rec.test(c, F), P = F ? Rec.reachAll(G, T) : {}, ch = cur.crop ? cur.crop.h : 720, k = 1280 / ch, W = cur.lines || MY.lines[cur.title] || {};
-  const way = Object.entries(F ? Rec.flow(G, T) : {}).map(([e, p]) => W[e] ? `<polyline opacity="${(.22 + .43 * p).toFixed(2)}" points="${W[e].map(([x, y]) => `${(x * 12.8).toFixed(1)},${(y * ch / 100).toFixed(1)}`).join(' ')}"/>` : '').join('');
-  return (way ? `<svg class="way" viewBox="0 0 1280 ${ch}" preserveAspectRatio="none">${way}</svg>` : '') + cur.nodes.filter(n => !n.start && P[n.letter]).map(n => { const p = P[n.letter]; return `<span class="mk pr${p > .9999 ? ' all' : ''}" style="left:${n.px}%;top:${n.py + 3.1 * k}%${n.px > 92 ? ';transform:translate(-80%,-50%)' : n.px < 8 ? ';transform:translate(-20%,-50%)' : ''}">${pc(p)}%</span>`; }).join('');
+  const more = cur.sets ? beyond(P) : new Set();
+  const way = Object.entries(F && road ? Rec.flow(G, T) : {}).map(([e, p]) => W[e] ? `<polyline opacity="${(.22 + .43 * p).toFixed(2)}" points="${W[e].map(([x, y]) => `${(x * 12.8).toFixed(1)},${(y * ch / 100).toFixed(1)}`).join(' ')}"/>` : '').join('');
+  return (way ? `<svg class="way" viewBox="0 0 1280 ${ch}" preserveAspectRatio="none">${way}</svg>` : '') + cur.nodes.filter(n => !n.start && P[n.letter]).map(n => { const p = P[n.letter]; return `<span class="mk pr${p > .9999 ? ' all' : ''}" style="left:${n.px}%;top:${n.py + 3.1 * k}%${n.px > 92 ? ';transform:translate(-80%,-50%)' : n.px < 8 ? ';transform:translate(-20%,-50%)' : ''}">${pc(p)}%${more.has(n.letter) ? '+' : ''}</span>`; }).join('');
+}
+
+function beyond(P){
+  const by = new Map(cur.nodes.map(n => [n.letter, n])), r = new Set(), go = l => { for (const b of by.get(l).branches) if (!r.has(b.to)) { r.add(b.to); go(b.to); } };
+  for (const n of cur.nodes) if (n.unk && P[n.letter]) go(n.letter);
+  return r;
 }
 
 const legs = L => L.slice(0, 4).map(p => { const f = new Map(p.steps.map((x, i) => [x.node, {options:[{to:p.steps[i + 1]?.node, prob:x.p ?? 1}]}])); return `<div class="leg">${L.length > 1 ? `<div class="small">この道 <span class="num">${pc(p.prob)}</span>%</div>` : ''}${routeHTML(p, f)}</div>`; }).join('') + (L.length > 4 ? `<div class="small">ほかの道${L.length - 4}本</div>` : '');
@@ -1510,10 +1542,10 @@ const bigP = p => `到達 <span class="big${p > .9999 ? ' all' : ''}">${pc(p)}%<
 const foeOf = n => { const gone = doneOf(cur.title).has(n.letter), sp = n.formations.some(f => f.group === '特殊'); return Rec.foes(n, f => sp && (f.group === '特殊' ? gone : f.group === '基本' && !gone)); };
 
 function foeHTML(L, asw){
-  const at = [...new Set(L.flatMap(p => p.steps.map(x => x.node)))].map(l => cur.nodes.find(n => n.letter === l)).filter(n => n && !n.start).map(n => [n.letter, foeOf(n)]);
+  const at0 = [...new Set(L.flatMap(p => p.steps.map(x => x.node)))].map(l => cur.nodes.find(n => n.letter === l)).filter(n => n && !n.start), dark = at0.some(n => cur.sets && n.type !== 4 && !n.formations.length), at = at0.map(n => [n.letter, foeOf(n)]);
   const line = (k, t, x = '') => { const a = at.filter(([, f]) => f[k]); return a.length ? `<p class="fo"><b>${t}</b>${a.map(([l, f]) => `${esc(l)}${f[k] < .9999 ? ` <span class="num small">${Math.round(100 * f[k])}%</span>` : ''}`).join(' · ')}${x}</p>` : ''; };
   const s = line('sub', '敵潜水艦', asw === null ? '<i>対潜可能な艦船が必要</i>' : asw ? `<i>対潜可能 ${asw}隻</i>` : '<i class="no">対潜可能な艦船なし</i>'), m = line('asm', '敵対艦ミサイル');
-  return s + m || '<p class="fo small">敵潜水艦・対艦ミサイルなし</p>';
+  return s + m || (dark ? '' : '<p class="fo small">敵潜水艦・対艦ミサイルなし</p>');
 }
 const WARN = '<p class="warn">プログラムが計算した結果です。実際に適した編成は異なる場合があります。</p>';
 
@@ -1539,18 +1571,18 @@ function drawMine(n, e){
   const el = $('nmine'); if (!el) return;
   const T = MY.fleet >= 0 && MY.list && (cur.sets || e && !e.never) ? seats(MY.fleet).filter(Boolean) : [];
   if (!T.length) { el.innerHTML = ''; return; }
-  if (cur.sets) { el.innerHTML = `<div class="sect">出撃艦隊</div><p class="bh">${esc(MY.J.fleets[MY.fleet].name)}</p>${rowHTML(T)}${teamBuffs(T.map(x => x.f.rule))}`; return; }
-  const F = Rec.measure(seats(MY.fleet), eqOf, MY.J.port), L = Rec.paths(graphNow(), n.letter, c => Rec.test(c, F)), p = L.reduce((t, x) => t + x.prob, 0), M = p > .9999 ? {html:''} : missHTML(e, F);
-  el.innerHTML = `<div class="sect">出撃艦隊</div><p class="bh">${esc(MY.J.fleets[MY.fleet].name)} · ${bigP(p)}</p>${rowHTML(T, M.mark)}${M.html}${legs(L)}${teamBuffs(T.map(x => x.f.rule))}`;
+  if (cur.sets && !fleetOK()) { el.innerHTML = `<div class="sect">出撃艦隊</div><p class="bh">${esc(MY.J.fleets[MY.fleet].name)}</p>${rowHTML(T)}${teamBuffs(T.map(x => x.f.rule))}`; return; }
+  const F = Rec.measure(seats(MY.fleet), eqOf, MY.J.port), L = Rec.paths(graphNow(), n.letter, c => Rec.test(c, F)), p = L.reduce((t, x) => t + x.prob, 0), M = p > .9999 || cur.sets ? {html:''} : missHTML(e, F), R = cur.sets ? Rec.reachAll(graphNow(), c => Rec.test(c, F)) : {}, U = cur.sets && beyond(R).has(n.letter) ? cur.nodes.filter(x => x.unk && R[x.letter]) : [];
+  el.innerHTML = `<div class="sect">出撃艦隊</div><p class="bh">${esc(MY.J.fleets[MY.fleet].name)} · ${U.length && !p ? '' : bigP(p)}</p>${rowHTML(T, M.mark)}${M.html}${legs(L)}${U.length ? `<div class="cl">${U.map(x => `<span class="cd"><span class="at">${esc(x.letter)}</span>${WAIT}</span>`).join('')}</div>` : ''}${teamBuffs(T.map(x => x.f.rule))}`;
 }
 function drawRec(){
   const el = $('nrec'), n = cur && cur.nodes[curNode]; if (!el || !n || n.start) return;
-  const e = routeOf(n); drawMine(n, e);
+  const e = cur.sets ? knownOf([cur]) === 2 && waysTo(n.letter).length ? {} : null : routeOf(n); drawMine(n, e);
   if (!e || e.never) { el.innerHTML = ''; return; }
   const none = MY.list && !MY.list.length;
   const head = `<div class="sect">おすすめ編成</div>${none ? '' : `<div class="seg" role="group" aria-label="選ぶ基準">${Rec.CRIT.map(([k, t]) => `<button type="button" data-crit="${k}" aria-pressed="${k === crit}">${t}</button>`).join('')}</div>`}`;
   if (!MY.list) { el.innerHTML = head + (MY.p ? '<p class="faint">計算中</p>' : '<p class="faint">マイ母港のデータを読み込めませんでした。</p>'); return; }
-  const key = [cur.title, stateKey(), n.letter, none ? '' : crit].join('|'), G = graphNow();
+  const key = [cur.title, cur.start || '', stateKey(), n.letter, none ? '' : crit].join('|'), G = graphNow();
   if (!(key in MY.memo)) {
     el.innerHTML = head + '<p class="faint">計算中</p>';
     const raw = MY.raw; setTimeout(() => { if (MY.raw !== raw || key in MY.memo) return; MY.memo[key] = none ? Rec.shape(G, n.letter) : Rec.solve(G, n.letter, MY.list, eqOf, MY.J.port, crit, cur.nodes.filter(x => foeOf(x).sub).map(x => x.letter)); drawRec(); }, 20);
@@ -1564,7 +1596,7 @@ function drawRec(){
     const L = Rec.paths(G, n.letter, c => Rec.test(c, r.F));
     h += rowHTML(r.T);
     const use = k => r.T.reduce((t, x) => t + x.f[k], 0);
-    h += `<p class="bh">${bigP(r.p)}</p>${metHTML(L)}${legs(L)}${foeHTML(L, r.asw)}<p class="sup">最大補給 燃料 ${use('oil')} · 弾薬 ${use('ammo')}</p>`;
+    h += `<p class="bh">${bigP(r.p)}</p>${metHTML(L)}${legs(L)}${cur.sets ? '' : foeHTML(L, r.asw)}<p class="sup">最大補給 燃料 ${use('oil')} · 弾薬 ${use('ammo')}</p>`;
   }
   if (r.lack && r.lack.length) {
     const t = r.lack.map(x => x.ty !== undefined ? `${x.ty ? Rec.TYN[x.ty] || '' : '艦船'} ${x.n}隻` : Rec.boxText({[x.q]:[x.lo, x.hi]})[0]).join(', ');
@@ -1587,7 +1619,7 @@ $('side').addEventListener('click', e => {
   if (c) { crit = c.dataset.crit; try { localStorage.setItem('wsgr.rec', crit); } catch {} drawRec(); $('nrec').querySelector(`[data-crit="${crit}"]`)?.focus({preventScroll:true}); e.stopPropagation(); return; }
   if (!e.target.closest('#recsave')) return;
   e.stopPropagation(); syncMine();
-  const n = cur.nodes[curNode], r = MY.memo[[cur.title, stateKey(), n.letter, crit].join('|')]; if (!r || !r.p) return;
+  const n = cur.nodes[curNode], r = MY.memo[[cur.title, cur.start || '', stateKey(), n.letter, crit].join('|')]; if (!r || !r.p) return;
   const J = My.read(), ids = r.T.map(x => x.s.id), slots = [...ids, 0, 0, 0, 0, 0, 0].slice(0, 6), spare = J.fleets.findIndex(x => !x.slots.some(Boolean));
   if (spare < 0 && J.fleets.length >= 12) { toast('艦隊は12個まで保存できます。', 'マイ母港', 'fleet.html'); return; }
   const it = {name:`${LB(cur)} ${n.letter}`, slots};
@@ -1762,7 +1794,7 @@ function metaOf(n){
 }
 
 function condText(b){
-  if (cur.sets) return '';
+  if (cur.sets && b.default) return '';
   if (b.default) return '<span class="muted">その他（基本）</span>';
   return (b.conds.length > 1 ? `次の${b.conds.length}つのうち${b.need}つを満たす： ` : '') + b.conds.map(c => c.ko ? esc(c.ko) : esc(c.zh) + '<span class="nok">未翻訳</span>').join(', ');
 }
@@ -1774,17 +1806,19 @@ function showCard(i){
   if (V === 'F') {
     h += `<button class="lens" id="cardm" aria-label="${n.start ? '出発マス' : `${esc(n.letter)}マス`}の詳細を見る" title="詳しく見る">${LENS}</button></div>`;
     if (cur.sets && !n.start) h += wayShort(n);
-    else if (n.branches.length) {
+    if (cur.sets && n.unk) h += `<div class="end">${WAIT}</div>`;
+    else if (n.branches.length && !(cur.sets && !n.start && n.branches.length === 1)) {
       const single = n.branches.length === 1 && n.branches[0].default && !n.branches[0].rules.length;
       h += single ? `<ul class="br"><li><span></span><span class="to">→ ${esc(n.branches[0].to)}</span></li></ul>`
-        : `<ul class="br">${n.branches.map(b => `<li><span>${condText(b)}${b.weight ? `<span class="w">重み ${b.weight}</span>` : ''}${b.rules.length ? `<span class="w">${b.rules.map(esc).join('<br>')}</span>` : ''}</span><span class="to">→ ${esc(b.to)}</span></li>`).join('')}</ul>`;
-    } else h += `<div class="end">${n.start ? '分岐の情報なし' : (n.boss ? 'ボスマス' : '終点（ボスではない）')}</div>`;
+        : `${n.known === 2 ? `<div class="end">${GUESS}</div>` : ''}<ul class="br">${n.branches.map(b => `<li><span>${condText(b)}${b.weight ? `<span class="w">重み ${b.weight}</span>` : ''}${b.rules.length ? `<span class="w">${b.rules.map(esc).join('<br>')}</span>` : ''}</span><span class="to">→ ${esc(b.to)}</span></li>`).join('')}</ul>`;
+    } else if (!cur.sets) h += `<div class="end">${n.start ? '分岐の情報なし' : (n.boss ? 'ボスマス' : '終点（ボスではない）')}</div>`;
   } else {
     h += `<button class="x" id="cardx" aria-label="概要を閉じる" title="閉じる"></button></div>`;
     if (meta.length) h += `<div class="meta">${meta.join(' · ')}</div>`;
     const rows = [];
     if (n.ship_exp || n.user_exp) rows.push(row('経験値', `艦船 ${n.ship_exp} · 提督 ${n.user_exp}`));
     if (!cur.sets) rows.push(row('敵編成', n.formations.length ? `${n.formations.length}種` : '<span class="faint">なし</span>'));
+    else if (n.formations.length) rows.push(row('敵編成', n.formations.length > 1 ? `${n.formations.length}種` : esc(n.formations[0].summary)));
     rows.push(row('固有ドロップ', n.drops.length ? `${n.drops.length}隻` : '<span class="faint">なし</span>'));
     h += `<dl class="cdl">${rows.join('')}</dl><button class="btn more" id="cardm">詳しく見る</button>`;
   }
@@ -1837,14 +1871,14 @@ function showNode(i){
     const single = n.branches.length === 1 && n.branches[0].default && !n.branches[0].rules.length;
     const li = n.branches.map(b => {
       let s = '';
-      if (cur.sets) s = '';
+      if (cur.sets && b.default) s = '';
       else if (b.default) s += '<span class="muted">その他（基本）</span>';
       else s += (b.conds.length > 1 ? `次の${b.conds.length}つのうち${b.need}つを満たす： ` : '') + b.conds.map(c => c.ko ? esc(c.ko) : esc(c.zh) + '<span class="nok">未翻訳</span>').join(', ');
       if (b.weight) s += ` <span class="w">· 重み ${b.weight}</span>`;
       if (b.rules.length) s += `<div class="small" style="margin-top:2px">${b.rules.map(esc).join('<br>')}</div>`;
       return `<li><span class="to">→ ${esc(b.to)}</span><span>${s}</span></li>`;
     }).join('');
-    h += fold(single ? '次のマス' : '分岐', single ? '' : `${n.branches.length}本`, `<ul class="br">${li}</ul>`);
+    h += fold(single ? '次のマス' : '分岐', single ? '' : `${n.branches.length}本`, (n.unk || n.known === 2 && !single ? `<p class="faint small">${n.unk ? WAIT : GUESS}</p>` : '') + `<ul class="br">${li}</ul>`);
   } else if (!n.start) {
     h += `<div class="empty" style="margin-top:12px">${n.boss ? 'ボスマス' : '終点（ボスではない）'}</div>`;
   }
@@ -1916,7 +1950,7 @@ $('scrim').onclick = closeLayer;
 
 
 const REPORT_URL = 'https://script.google.com/macros/s/AKfycbw8Cs7SevLoHokhxTA_SeG_HWf3u8lZtfBdMRVijZXzU1EHS_qK4_LsywpC9nRGTyns/exec';
-const REPORT_TAG = 'wsgrMapGuide-report-v1', SITE_UPDATED = '2026-12-31', K_DEV = 'wsgr_map_devid', REPORT_MAX = 1000;
+const REPORT_TAG = 'wsgrMapGuide-report-v1', SITE_UPDATED = '2027-01-01', K_DEV = 'wsgr_map_devid', REPORT_MAX = 1000;
 $('upd').textContent = SITE_UPDATED;
 const REPORT_ERR = {
   cooldown: '先ほど送信されました。2分後にもう一度お試しください。',
