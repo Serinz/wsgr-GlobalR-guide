@@ -7,7 +7,7 @@
 <link rel="icon" type="image/png" sizes="32x32" href="../img/ui/icon-32.png">
 <link rel="icon" type="image/png" sizes="192x192" href="../img/ui/icon-192.png">
 <link rel="apple-touch-icon" href="../img/ui/icon-180.png">
-<link rel="stylesheet" href="dogam.css?v=d1b57c4a">
+<link rel="stylesheet" href="dogam.css?v=ec78f49b">
 </head>
 <body>
 <nav class="bar"><a href="sea.html">海域</a><a href="ship.html">艦船</a><a href="equip.html">装備</a><a href="goods.html#dish">料理</a><a href="goods.html#desk">収蔵品</a><a href="school.html">学院</a><a href="#" class="on">クイズ</a><a href="fleet.html">マイ母港</a><span class="ver num" id="ver"></span><details class="lgm"><summary>日本語</summary><nav aria-label="Language"><a class="lg" href="../quiz.html" lang="ko" hreflang="ko">한국어</a><a class="lg" href="../en/quiz.html" lang="en" hreflang="en">English</a><a class="lg" href="../ru/quiz.html" lang="ru" hreflang="ru">Русский</a></nav></details><a href="credits.html" class="cr" aria-label="クレジット" title="クレジット">ⓘ</a></nav>
@@ -25,12 +25,12 @@
   </article>
 </main>
 <div id="toast" role="status" hidden></div>
-<script src="lang.js?v=d1b57c4a"></script>
-<script src="names.js?v=d1b57c4a"></script>
-<script src="dogam.js?v=d1b57c4a"></script>
+<script src="lang.js?v=ec78f49b"></script>
+<script src="names.js?v=ec78f49b"></script>
+<script src="dogam.js?v=ec78f49b"></script>
 <script>
 
-const KEY = 'wsgr.quiz', KIND = [['o', '正解'], ['x', '不正解'], ['', '残り']];
+const KEY = 'wsgr.quiz', KIND = [['o', '正解'], ['x', '不正解'], ['', '残り']], SURE = ['確信度：低', '確信度：中', '確信度：高'];
 let Q = [], SET = [[1]], REC = {}, cur = 1, kind = null, tm = 0, pick = [];
 const read = () => { try { const j = JSON.parse(localStorage.getItem(KEY)); REC = j && typeof j === 'object' ? j : {}; } catch (e) { REC = {}; } };
 read();
@@ -56,15 +56,15 @@ function drawPick(){
 }
 function near(d){ const a = hits(); return d > 0 ? a.find(n => n > cur) : a.findLast(n => n < cur); }
 function draw(){
-  const [t, a, ok, ex] = Q[cur - 1], fin = done(cur), g = fin ? got(cur) : [], see = $('show').checked, no = !has(cur), end = !no && (fin || see), all_ = end_(grp(cur));
+  const [t, a, ok, ex, gu] = Q[cur - 1], fin = done(cur), g = fin ? got(cur) : [], see = $('show').checked, no = !has(cur), end = !no && (fin || see), all_ = end_(grp(cur));
   document.title = `クイズ ${cur} · WSGirlobalR 図鑑`;
   $('no').textContent = `${text() ? '検索 · ' : kind !== null ? KIND.find(x => x[0] === kind)[1] + ' · ' : ''}${cur} / ${all_} ▾`; $('no2').textContent = `${cur} / ${all_}`;
   $('set').value = grp(cur); $('showl').hidden = no;
   $('qb').innerHTML = `<h1>${esc(t)}</h1>${end && ok.length !== 1 ? `<p class="cnt" role="status">${ok.length ? `正解${ok.length}つ` : '正解の選択肢はありません。'}</p>` : ''}
-    <div class="qa">${a.map((s, i) => { const o = end && ok.includes(i), x = end && !ok.includes(i) && g.includes(i), p = !end && !no && pick.includes(i);
-      return `<button type="button" data-i="${i}" class="${o ? 'o' : x ? 'x' : ''}"${no || end ? ' aria-disabled="true"' : ` aria-pressed="${p}"`}><u>${'ABCD'[i]}</u><span>${esc(s)}</span>${o ? '<em aria-label="正解">✓</em>' : x ? '<em aria-label="不正解">✕</em>' : ''}</button>`; }).join('')}</div>
+    <div class="qa">${a.map((s, i) => { const o = end && ok.includes(i), x = end && !ok.includes(i) && g.includes(i), p = !end && !no && pick.includes(i), e = no && gu?.[0].includes(i);
+      return `<button type="button" data-i="${i}" class="${o ? 'o' : x ? 'x' : e ? 'e' : ''}"${no || end ? ' aria-disabled="true"' : ` aria-pressed="${p}"`}><u>${'ABCD'[i]}</u><span>${esc(s)}</span>${o ? '<em aria-label="正解">✓</em>' : x ? '<em aria-label="不正解">✕</em>' : e ? '<em>予想</em>' : ''}</button>`; }).join('')}</div>
     ${no || end ? '' : '<button type="button" class="send" id="send">提出</button>'}
-    ${!no && grp(cur) ? '<p class="cnt gs">この区分の正解は推測で選んだものです。間違っていても責任は負えません。</p>' : ''}${no ? '<div class="qe na txt"><h2>正解と解説はどこへ</h2><p>クライアントが変わり、正解と解説がゲームファイルから丸ごと消えました。今や答えを知っているのはサーバーだけです。訳していないのではなく、訳す文章がないのです。</p><p>問題と選択肢だけでも載せました。それなのに正解が書けません。340番までは全部あったのに。</p><p>正解が集まり次第、追加します。</p></div>' : ''}${end ? `<div class="qe txt"><h2>解説</h2><p>${esc(ex).replace(/\n+/g, '</p><p>')}</p></div>` : ''}${fin ? '<button type="button" class="again" id="again">もう一度解く</button>' : ''}`;
+    ${no && gu ? `<div class="gu"><p><span>予想の答え</span><b>${gu[0].map(i => 'ABCD'[i]).join(', ')}</b><span>${SURE[gu[1]]}</span></p><p class="cnt">推測で選んだ答えです。間違っていても責任は負えません。</p></div>` : ''}${no ? '<div class="qe na txt"><h2>正解と解説はどこへ</h2><p>クライアントが変わり、正解と解説がゲームファイルから丸ごと消えました。今や答えを知っているのはサーバーだけです。訳していないのではなく、訳す文章がないのです。</p><p>問題と選択肢だけでも載せました。それなのに正解が書けません。340番までは全部あったのに。</p><p>正解が集まり次第、追加します。</p></div>' : ''}${end ? `<div class="qe txt"><h2>解説</h2><p>${esc(ex).replace(/\n+/g, '</p><p>')}</p></div>` : ''}${fin ? '<button type="button" class="again" id="again">もう一度解く</button>' : ''}`;
   $('prev').disabled = !near(-1); $('next').disabled = !near(1);
 }
 const all = () => { draw(); drawPick(); };

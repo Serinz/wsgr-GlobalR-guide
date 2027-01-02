@@ -7,7 +7,7 @@
 <link rel="icon" type="image/png" sizes="32x32" href="img/ui/icon-32.png">
 <link rel="icon" type="image/png" sizes="192x192" href="img/ui/icon-192.png">
 <link rel="apple-touch-icon" href="img/ui/icon-180.png">
-<link rel="stylesheet" href="dogam.css?v=d1b57c4a">
+<link rel="stylesheet" href="dogam.css?v=ec78f49b">
 </head>
 <body>
 <nav class="bar"><a href="sea.html">해역</a><a href="ship.html">함선</a><a href="equip.html">장비</a><a href="goods.html#dish">요리</a><a href="goods.html#desk">전시품</a><a href="school.html">학원</a><a href="#" class="on">퀴즈</a><a href="fleet.html">내 모항</a><span class="ver num" id="ver"></span><details class="lgm"><summary>한국어</summary><nav aria-label="Language"><a class="lg" href="en/quiz.html" lang="en" hreflang="en">English</a><a class="lg" href="ja/quiz.html" lang="ja" hreflang="ja">日本語（中国版）</a><a class="lg" href="ru/quiz.html" lang="ru" hreflang="ru">Русский</a></nav></details><a href="credits.html" class="cr" aria-label="크레딧" title="크레딧">ⓘ</a></nav>
@@ -25,16 +25,17 @@
   </article>
 </main>
 <div id="toast" role="status" hidden></div>
-<script src="lang.js?v=d1b57c4a"></script>
-<script src="names.js?v=d1b57c4a"></script>
-<script src="dogam.js?v=d1b57c4a"></script>
+<script src="lang.js?v=ec78f49b"></script>
+<script src="names.js?v=ec78f49b"></script>
+<script src="dogam.js?v=ec78f49b"></script>
 <script>
-/* 퀴즈. 자료 q = [[문제, 보기 4개, 정답 번호들, 해설], ...], set = [[첫 번호, 판, 날짜], ...]. 주소 #<번호> = 그 문제
+/* 퀴즈. 자료 q = [[문제, 보기 4개, 정답 번호들, 해설, 예상 답], ...], set = [[첫 번호, 판, 날짜], ...]. 주소 #<번호> = 그 문제
    정답 번호가 null 인 문제는 서버만 정답을 아는 새 문제다. 고를 수 없고 기록에도 세지 않는다. 검색은 묶음을 가리지 않는다
+   그런 문제에는 예상 답 [[보기 번호], 확신도 0~2] 이 붙어 있고, 늘 보여 준다
    게임처럼 보기를 여러 개 고르거나 하나도 안 고르고 '제출'한다. 정답과 똑같이 골라야 '맞힘'이다
    기록 REC[번호] = 제출한 보기 + '.' ('02.' = A, C / '.' = 안 고름). 점이 없는 것은 누르는 즉시 채점하던 때의 기록이다(정답을 다 찾았으면 끝난 문제)
    '정답 표시'는 기록을 건드리지 않고, 화면을 새로 열면 꺼져 있다 */
-const KEY = 'wsgr.quiz', KIND = [['o', '맞힘'], ['x', '틀림'], ['', '남음']];
+const KEY = 'wsgr.quiz', KIND = [['o', '맞힘'], ['x', '틀림'], ['', '남음']], SURE = ['확신도 낮음', '확신도 보통', '확신도 높음'];
 let Q = [], SET = [[1]], REC = {}, cur = 1, kind = null, tm = 0, pick = [];
 const read = () => { try { const j = JSON.parse(localStorage.getItem(KEY)); REC = j && typeof j === 'object' ? j : {}; } catch (e) { REC = {}; } };
 read();
@@ -60,15 +61,15 @@ function drawPick(){
 }
 function near(d){ const a = hits(); return d > 0 ? a.find(n => n > cur) : a.findLast(n => n < cur); }
 function draw(){
-  const [t, a, ok, ex] = Q[cur - 1], fin = done(cur), g = fin ? got(cur) : [], see = $('show').checked, no = !has(cur), end = !no && (fin || see), all_ = end_(grp(cur));
+  const [t, a, ok, ex, gu] = Q[cur - 1], fin = done(cur), g = fin ? got(cur) : [], see = $('show').checked, no = !has(cur), end = !no && (fin || see), all_ = end_(grp(cur));
   document.title = `퀴즈 ${cur} · WSGirlobalR 도감`;
   $('no').textContent = `${text() ? '검색 · ' : kind !== null ? KIND.find(x => x[0] === kind)[1] + ' · ' : ''}${cur} / ${all_} ▾`; $('no2').textContent = `${cur} / ${all_}`;
   $('set').value = grp(cur); $('showl').hidden = no;
   $('qb').innerHTML = `<h1>${esc(t)}</h1>${end && ok.length !== 1 ? `<p class="cnt" role="status">${ok.length ? `정답 ${ok.length}개` : '정답인 보기가 없습니다.'}</p>` : ''}
-    <div class="qa">${a.map((s, i) => { const o = end && ok.includes(i), x = end && !ok.includes(i) && g.includes(i), p = !end && !no && pick.includes(i);
-      return `<button type="button" data-i="${i}" class="${o ? 'o' : x ? 'x' : ''}"${no || end ? ' aria-disabled="true"' : ` aria-pressed="${p}"`}><u>${'ABCD'[i]}</u><span>${esc(s)}</span>${o ? '<em aria-label="정답">✓</em>' : x ? '<em aria-label="오답">✕</em>' : ''}</button>`; }).join('')}</div>
+    <div class="qa">${a.map((s, i) => { const o = end && ok.includes(i), x = end && !ok.includes(i) && g.includes(i), p = !end && !no && pick.includes(i), e = no && gu?.[0].includes(i);
+      return `<button type="button" data-i="${i}" class="${o ? 'o' : x ? 'x' : e ? 'e' : ''}"${no || end ? ' aria-disabled="true"' : ` aria-pressed="${p}"`}><u>${'ABCD'[i]}</u><span>${esc(s)}</span>${o ? '<em aria-label="정답">✓</em>' : x ? '<em aria-label="오답">✕</em>' : e ? '<em>예상</em>' : ''}</button>`; }).join('')}</div>
     ${no || end ? '' : '<button type="button" class="send" id="send">제출</button>'}
-    ${!no && grp(cur) ? '<p class="cnt gs">이 묶음의 정답은 추측으로 찍은 것입니다. 틀려도 책임지지 못합니다.</p>' : ''}${no ? '<div class="qe na txt"><h2>정답과 해설은 어디로</h2><p>클라이언트가 바뀌면서 정답과 해설이 게임 파일에서 통째로 사라졌습니다. 이제 답은 서버만 압니다. 번역을 안 한 것이 아니라, 번역할 글이 없습니다.</p><p>문제와 보기는 한 줄도 빠짐없이 옮겼습니다. 그런데 정답을 적을 수가 없습니다. 340번까지는 다 있었는데 말입니다.</p><p>정답이 모이는 대로 추가하겠습니다.</p></div>' : ''}${end ? `<div class="qe txt"><h2>해설</h2><p>${esc(ex).replace(/\n+/g, '</p><p>')}</p></div>` : ''}${fin ? '<button type="button" class="again" id="again">다시 풀기</button>' : ''}`;
+    ${no && gu ? `<div class="gu"><p><span>예상 답</span><b>${gu[0].map(i => 'ABCD'[i]).join(', ')}</b><span>${SURE[gu[1]]}</span></p><p class="cnt">추측으로 고른 답입니다. 틀려도 책임지지 못합니다.</p></div>` : ''}${no ? '<div class="qe na txt"><h2>정답과 해설은 어디로</h2><p>클라이언트가 바뀌면서 정답과 해설이 게임 파일에서 통째로 사라졌습니다. 이제 답은 서버만 압니다. 번역을 안 한 것이 아니라, 번역할 글이 없습니다.</p><p>문제와 보기는 한 줄도 빠짐없이 옮겼습니다. 그런데 정답을 적을 수가 없습니다. 340번까지는 다 있었는데 말입니다.</p><p>정답이 모이는 대로 추가하겠습니다.</p></div>' : ''}${end ? `<div class="qe txt"><h2>해설</h2><p>${esc(ex).replace(/\n+/g, '</p><p>')}</p></div>` : ''}${fin ? '<button type="button" class="again" id="again">다시 풀기</button>' : ''}`;
   $('prev').disabled = !near(-1); $('next').disabled = !near(1);
 }
 const all = () => { draw(); drawPick(); };
